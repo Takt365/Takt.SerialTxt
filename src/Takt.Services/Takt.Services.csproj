@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(TaktWindowsTfms)</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Takt.Services</RootNamespace>
+    <AssemblyName>Takt.Services</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Takt.Models\Takt.Models.csproj" />
+    <ProjectReference Include="..\Takt.Infrastructure\Takt.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.1" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
+    <PackageReference Include="Serilog" Version="4.4.2" />
+    <PackageReference Include="SqlSugarCore" Version="5.1.4.222" />
+    <PackageReference Include="System.Management" Version="11.0.1" />
+    <PackageReference Include="System.Text.Json" Version="11.0.1" />
+  </ItemGroup>
+</Project>

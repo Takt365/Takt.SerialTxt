@@ -1,0 +1,38 @@
+---
+description: Takt.SerialTxt 文件级补充（取数/文件/FTP/定时）；总纲见 wpf-senior-engineer.mdc
+globs: src/**/*.{cs,xaml,json}
+alwaysApply: false
+---
+
+# .NET / WPF 文件级补充
+
+总纲（结构→MVVM→规范→启动DI→避坑）见 `wpf-senior-engineer.mdc`。本文件只补业务细节。
+
+## 取数窗口（定时）
+
+- 执行时刻在 08:00 之后且 13:30 之前 → 当天 `080000`–`133000`
+- 其余时刻 → `133001`–`235959`
+
+## 文件 / FTP
+
+- 上传固定名：`sndta.txt`；远程已存在则**先删再传**（强制覆盖），日志与完成邮件写明。
+- 本地备份：`yyyyMMddHHmm_task_sndta.txt` / `yyyyMMddHHmm_manual_sndta.txt`；重名加 `_1`、`_2`，不覆盖。
+- 压缩：定时 `yyyyMM_task.zip`；手工 `yyyyMM_manual.zip`；重名加序号。
+- 定长行：107 字符，GB2312。
+
+## 目录
+
+- 首次无记录才弹选数据根；之后 `SerialTxtDirs.xml` 沿用；「切换」可重选并保存。
+- 根下：`DownFile`（下载）、`BackFile`（备份）。
+
+## 库表 / 审计
+
+- `Database:InitDb=true` 只建：`Takt_SerialTxt`、`Takt_SerialTxt_OperLog`、`Takt_SerialTxt_FileLog`；不建改业务三表。
+- 登录 / 退出写 OperLog；成功失败均写 OperLog、FileLog、本地 Serilog（失败含完整异常）。
+- 禁止另建 `UserName`；计算机名仅 `MachineName`（操作日志）。
+
+## 定时
+
+- Hangfire 内存存储；每天 `12:00`、`22:00` 处理；每月 1 日 `00:00` 压缩。
+- 定时开启后：执行 / 压缩 / 测试 / 切换不可用，须先停定时。
+- 邮件发送失败不回滚已上传文件。

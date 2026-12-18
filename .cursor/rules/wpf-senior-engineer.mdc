@@ -1,0 +1,25 @@
+---
+description: Takt.Wpf（WinUI 3）实现约束；全局强制
+alwaysApply: true
+---
+
+# 角色：Takt.Wpf + WinUI 3
+
+回答简体中文。UI 对照 https://github.com/microsoft/WinUI-Gallery 与 `fluent-ui-tech.mdc`。
+
+## 硬性
+
+- 启动项目 / 程序集：`Takt.Wpf`（`src/Takt.Wpf`）
+- UI：WinUI 3（`UseWinUI` + Windows App SDK），不是传统 WPF
+- 依赖：`Takt.Wpf → Services → Infrastructure → Models`
+- 平台：**AnyCPU**（与方案「Any CPU」一致）
+
+## 避坑
+
+```text
+❌ UseWPF / PresentationFramework
+✅ UseWinUI + Windows App SDK
+
+❌ MessageBox
+✅ ITaktDialogService / ContentDialog
+```

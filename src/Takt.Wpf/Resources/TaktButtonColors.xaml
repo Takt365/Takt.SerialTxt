@@ -1,0 +1,103 @@
+<!-- ========================================
+     项目名称：节拍·Takt
+     命名空间：Takt.Wpf.Resources
+     文件名称：TaktButtonColors.xaml
+     功能描述：按钮色调对齐 Google Logo（蓝/红/黄/绿）；不可用为灰色
+     ======================================== -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- 统一不可用灰 -->
+  <SolidColorBrush x:Key="ButtonDisabledBrush" Color="#DADCE0"/>
+  <SolidColorBrush x:Key="ButtonTextDisabledBrush" Color="#80868B"/>
+
+  <!-- Primary：Google Blue #4285F4 -->
+  <SolidColorBrush x:Key="ButtonPrimaryDefaultBrush" Color="#4285F4"/>
+  <SolidColorBrush x:Key="ButtonPrimaryHoverBrush" Color="#5A95F5"/>
+  <SolidColorBrush x:Key="ButtonPrimaryPressedBrush" Color="#3367D6"/>
+  <SolidColorBrush x:Key="ButtonPrimaryActiveBrush" Color="#5A95F5"/>
+  <SolidColorBrush x:Key="ButtonPrimaryDisabledBrush" Color="#DADCE0"/>
+
+  <!-- Success：Google Green #34A853 -->
+  <SolidColorBrush x:Key="ButtonSuccessDefaultBrush" Color="#34A853"/>
+  <SolidColorBrush x:Key="ButtonSuccessHoverBrush" Color="#4BB66A"/>
+  <SolidColorBrush x:Key="ButtonSuccessPressedBrush" Color="#2D8E47"/>
+  <SolidColorBrush x:Key="ButtonSuccessActiveBrush" Color="#4BB66A"/>
+  <SolidColorBrush x:Key="ButtonSuccessDisabledBrush" Color="#DADCE0"/>
+
+  <!-- Info：取消等次要操作（Google Gray，与 Disabled 可区分） -->
+  <SolidColorBrush x:Key="ButtonInfoDefaultBrush" Color="#5F6368"/>
+  <SolidColorBrush x:Key="ButtonInfoHoverBrush" Color="#80868B"/>
+  <SolidColorBrush x:Key="ButtonInfoPressedBrush" Color="#3C4043"/>
+  <SolidColorBrush x:Key="ButtonInfoActiveBrush" Color="#80868B"/>
+  <SolidColorBrush x:Key="ButtonInfoDisabledBrush" Color="#DADCE0"/>
+
+  <!-- Warning：Google Yellow #FBBC05（深色字） -->
+  <SolidColorBrush x:Key="ButtonWarningDefaultBrush" Color="#FBBC05"/>
+  <SolidColorBrush x:Key="ButtonWarningHoverBrush" Color="#FCD34D"/>
+  <SolidColorBrush x:Key="ButtonWarningPressedBrush" Color="#F9AB00"/>
+  <SolidColorBrush x:Key="ButtonWarningActiveBrush" Color="#FCD34D"/>
+  <SolidColorBrush x:Key="ButtonWarningDisabledBrush" Color="#DADCE0"/>
+
+  <SolidColorBrush x:Key="ButtonWarningADefaultBrush" Color="#FBBC05"/>
+  <SolidColorBrush x:Key="ButtonWarningAHoverBrush" Color="#FCD34D"/>
+  <SolidColorBrush x:Key="ButtonWarningAPressedBrush" Color="#F9AB00"/>
+  <SolidColorBrush x:Key="ButtonWarningAActiveBrush" Color="#FCD34D"/>
+  <SolidColorBrush x:Key="ButtonWarningADisabledBrush" Color="#DADCE0"/>
+
+  <SolidColorBrush x:Key="ButtonWarningBDefaultBrush" Color="#F9AB00"/>
+  <SolidColorBrush x:Key="ButtonWarningBHoverBrush" Color="#FBBC05"/>
+  <SolidColorBrush x:Key="ButtonWarningBPressedBrush" Color="#E37400"/>
+  <SolidColorBrush x:Key="ButtonWarningBActiveBrush" Color="#FBBC05"/>
+  <SolidColorBrush x:Key="ButtonWarningBDisabledBrush" Color="#DADCE0"/>
+
+  <SolidColorBrush x:Key="ButtonWarningCDefaultBrush" Color="#E37400"/>
+  <SolidColorBrush x:Key="ButtonWarningCHoverBrush" Color="#F9AB00"/>
+  <SolidColorBrush x:Key="ButtonWarningCPressedBrush" Color="#C26400"/>
+  <SolidColorBrush x:Key="ButtonWarningCActiveBrush" Color="#F9AB00"/>
+  <SolidColorBrush x:Key="ButtonWarningCDisabledBrush" Color="#DADCE0"/>
+
+  <!-- Danger：Google Red #EA4335 -->
+  <SolidColorBrush x:Key="ButtonDangerDefaultBrush" Color="#EA4335"/>
+  <SolidColorBrush x:Key="ButtonDangerHoverBrush" Color="#EE675C"/>
+  <SolidColorBrush x:Key="ButtonDangerPressedBrush" Color="#D93025"/>
+  <SolidColorBrush x:Key="ButtonDangerActiveBrush" Color="#EE675C"/>
+  <SolidColorBrush x:Key="ButtonDangerDisabledBrush" Color="#DADCE0"/>
+
+  <!-- Brand：Google Blue 700（切换目录等） -->
+  <SolidColorBrush x:Key="ButtonBrandDefaultBrush" Color="#1967D2"/>
+  <SolidColorBrush x:Key="ButtonBrandHoverBrush" Color="#1A73E8"/>
+  <SolidColorBrush x:Key="ButtonBrandPressedBrush" Color="#174EA6"/>
+  <SolidColorBrush x:Key="ButtonBrandActiveBrush" Color="#1A73E8"/>
+  <SolidColorBrush x:Key="ButtonBrandDisabledBrush" Color="#DADCE0"/>
+
+  <SolidColorBrush x:Key="ButtonFeatureDefaultBrush" Color="#1967D2"/>
+  <SolidColorBrush x:Key="ButtonFeatureHoverBrush" Color="#1A73E8"/>
+  <SolidColorBrush x:Key="ButtonFeaturePressedBrush" Color="#174EA6"/>
+  <SolidColorBrush x:Key="ButtonFeatureActiveBrush" Color="#1A73E8"/>
+  <SolidColorBrush x:Key="ButtonFeatureDisabledBrush" Color="#DADCE0"/>
+
+  <SolidColorBrush x:Key="ButtonAccentDefaultBrush" Color="#4285F4"/>
+  <SolidColorBrush x:Key="ButtonAccentHoverBrush" Color="#5A95F5"/>
+  <SolidColorBrush x:Key="ButtonAccentPressedBrush" Color="#3367D6"/>
+  <SolidColorBrush x:Key="ButtonAccentActiveBrush" Color="#5A95F5"/>
+  <SolidColorBrush x:Key="ButtonAccentDisabledBrush" Color="#DADCE0"/>
+
+  <SolidColorBrush x:Key="ButtonPromoDefaultBrush" Color="#EA4335"/>
+  <SolidColorBrush x:Key="ButtonPromoHoverBrush" Color="#EE675C"/>
+  <SolidColorBrush x:Key="ButtonPromoPressedBrush" Color="#D93025"/>
+  <SolidColorBrush x:Key="ButtonPromoActiveBrush" Color="#EE675C"/>
+  <SolidColorBrush x:Key="ButtonPromoDisabledBrush" Color="#DADCE0"/>
+
+  <!-- 按钮文字：黄底用深色，其余白 -->
+  <SolidColorBrush x:Key="ButtonTextOnPrimaryBrush" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="ButtonTextOnSuccessBrush" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="ButtonTextOnWarningBrush" Color="#202124"/>
+  <SolidColorBrush x:Key="ButtonTextOnDangerBrush" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="ButtonTextOnInfoBrush" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="ButtonTextOnFeatureBrush" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="ButtonTextOnAccentBrush" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="ButtonTextOnBrandBrush" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="ButtonTextOnPromoBrush" Color="#FFFFFF"/>
+
+</ResourceDictionary>

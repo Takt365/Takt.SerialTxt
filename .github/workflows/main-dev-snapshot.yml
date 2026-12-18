@@ -1,0 +1,88 @@
+# 在推送到 main/master 后：把「推送前的尖端」保存为 dev_<UTC时间戳> 分支，并只保留最近 7 条此类备份（更早的 dev_* 快照分支会被删除）。
+# 主分支本身不被改名；仅新增指向旧尖端的远程分支。
+# 参照 Takt.Wise master-dev-snapshot.yml；本仓库默认分支为 main，同时兼容 master。
+name: Main snapshot to dev
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  actions: write
+  contents: write
+
+concurrency:
+  group: main-dev-snapshot-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    if: >-
+      github.event.before != github.event.after &&
+      github.event.before != '0000000000000000000000000000000000000000'
+    steps:
+      - name: Checkout (for remote auth)
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+        env:
+          FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+      - name: Push previous tip and prune old dev snapshots
+        shell: bash
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+
+          # 首次推送（强制推送后），BEFORE_SHA 可能是全零或不存在
+          if [[ "${BEFORE_SHA}" == "0000000000000000000000000000000000000000" ]]; then
+            echo "Initial push, no previous commit to snapshot"
+            exit 0
+          fi
+
+          # 检查 BEFORE_SHA 是否存在
+          if ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+            echo "Previous commit ${BEFORE_SHA} not found (force push detected), skipping snapshot"
+            exit 0
+          fi
+
+          TS="$(date -u +%Y%m%d%H%M%S)"
+          BRANCH="dev_${TS}"
+          echo "Snapshot previous tip ${BEFORE_SHA} -> origin/${BRANCH}"
+
+          # 尝试推送快照分支，如果失败则跳过（可能是 workflow 权限问题）
+          if git push origin "${BEFORE_SHA}:refs/heads/${BRANCH}" 2>&1; then
+            echo "Snapshot branch created: ${BRANCH}"
+          else
+            echo "Warning: Failed to create snapshot branch ${BRANCH}, skipping"
+            echo "This may be due to workflow file changes in the commit"
+            exit 0
+          fi
+
+          # 仅处理本工作流创建的 dev_YYYYMMDDHHMMSS 形态，避免误删其他 dev_ 分支
+          # 排除 main/master 和 changelog 分支（永远不被删除）
+          mapfile -t all < <(
+            git ls-remote --heads origin 'refs/heads/dev_*' \
+              | awk '{print $2}' \
+              | sed 's|^refs/heads/||' \
+              | { grep -E '^dev_[0-9]{14}$' || true; } \
+              | grep -vE '^(main|master|changelog)$' \
+              | sort
+          )
+
+          count="${#all[@]}"
+          echo "Found ${count} dev_ snapshot branch(es)"
+          if (( count <= 7 )); then
+            echo "Nothing to prune (max 7)"
+            exit 0
+          fi
+          delete_count=$((count - 7))
+          for ((i = 0; i < delete_count; i++)); do
+            old="${all[i]}"
+            echo "Deleting old snapshot: origin/${old}"
+            git push origin --delete "${old}"
+          done

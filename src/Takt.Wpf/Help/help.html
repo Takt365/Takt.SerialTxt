@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>成品序号 — 帮助</title>
+  <style>
+    :root { color-scheme: light; --fg: #202124; --muted: #5f6368; --bd: #dadce0; --bg: #fff; --accent: #4285F4; }
+    @media (prefers-color-scheme: dark) {
+      :root { color-scheme: dark; --fg: #e8eaed; --muted: #9aa0a6; --bd: #3c4043; --bg: #202124; --accent: #8ab4f8; }
+    }
+    :root[data-theme="light"] { color-scheme: light; --fg: #202124; --muted: #5f6368; --bd: #dadce0; --bg: #fff; --accent: #4285F4; }
+    :root[data-theme="dark"] { color-scheme: dark; --fg: #e8eaed; --muted: #9aa0a6; --bd: #3c4043; --bg: #202124; --accent: #8ab4f8; }
+    body { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; margin: 0; background: var(--bg); color: var(--fg); line-height: 1.55; }
+    header { padding: 20px 24px; border-bottom: 1px solid var(--bd); }
+    header h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    header p { margin: 0; color: var(--muted); }
+    nav { padding: 12px 24px; border-bottom: 1px solid var(--bd); display: flex; flex-wrap: wrap; gap: 12px; }
+    nav a { color: var(--accent); text-decoration: none; }
+    main { max-width: 880px; padding: 20px 24px 48px; }
+    h2 { font-size: 1.2rem; margin-top: 1.6em; border-bottom: 1px solid var(--bd); padding-bottom: 6px; }
+    table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+    th, td { border: 1px solid var(--bd); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+    code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.92em; }
+    ul { padding-left: 1.25rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>成品序号 — 使用帮助</h1>
+    <p>算节拍 · 调平衡 · 稳产线</p>
+    <p>从内部库展开出货序号，写出定长 sndta.txt 并上传 FTP。</p>
+  </header>
+  <nav>
+    <a href="#about">关于</a>
+    <a href="#first">首次运行</a>
+    <a href="#ui">界面按钮</a>
+    <a href="#rules">业务规则</a>
+    <a href="#config">配置文件</a>
+  </nav>
+  <main>
+    <h2 id="about">关于</h2>
+    <table>
+      <thead><tr><th>项</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td>项目名称</td><td>Takt.SerialTxt</td></tr>
+        <tr><td>产品名称</td><td>成品序号</td></tr>
+        <tr><td>开发者</td><td>节拍科技有限公司</td></tr>
+        <tr><td>版本号</td><td>0.1.0.0</td></tr>
+        <tr><td>许可</td><td>专有软件。未经授权不得复制、修改、分发或用于其他用途。</td></tr>
+        <tr><td>版权</td><td>Copyright (c) 2025-2026 节拍科技有限公司。保留所有权利。</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="first">首次运行</h2>
+    <ol>
+      <li>启动后登录（显示当前域用户）。</li>
+      <li>若尚未选择过目录，会弹出选择<strong>数据根目录</strong>（起点：文档目录）。例如选 <code>C:\takt</code>，程序使用或创建：
+        <ul>
+          <li><code>C:\takt\DownFile</code>（下载）</li>
+          <li><code>C:\takt\BackFile</code>（备份）</li>
+        </ul>
+        选择结果写入 <code>SerialTxtDirs.xml</code>；下次启动自动沿用，不再弹窗。
+      </li>
+      <li>进入主界面后即可操作。</li>
+    </ol>
+
+    <h2 id="ui">界面按钮</h2>
+    <table>
+      <thead><tr><th>按钮</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>定时</td><td>启停定时：每天 12:00、22:00 处理；每月 1 日 00:00 压缩备份</td></tr>
+        <tr><td>手工执行</td><td>自选起止时间取数并上传</td></tr>
+        <tr><td>手工压缩</td><td>自选年月，生成 yyyyMM_manual.zip</td></tr>
+        <tr><td>测试 FTP</td><td>只测连接与列目录，不上传</td></tr>
+        <tr><td>切换目录</td><td>重选数据根目录并保存</td></tr>
+        <tr><td>帮助</td><td>打开本帮助文件</td></tr>
+      </tbody>
+    </table>
+    <p>定时开启后：手工执行、手工压缩、测试 FTP、切换目录不可用，须先停止定时。</p>
+
+    <h2 id="rules">业务规则</h2>
+    <p><strong>取数窗口（定时）</strong></p>
+    <ul>
+      <li>执行时刻在 08:00 之后且 13:30 之前 → 当天 080000–133000</li>
+      <li>其余时刻 → 133001–235959</li>
+    </ul>
+    <p><strong>文件</strong></p>
+    <ul>
+      <li>上传固定名：<code>sndta.txt</code>；远程已存在则<strong>先删除再上传</strong>（强制覆盖），日志与完成邮件会写明</li>
+      <li>本地备份：<code>yyyyMMddHHmm_task_sndta.txt</code> / <code>yyyyMMddHHmm_manual_sndta.txt</code>；重名加 _1、_2，不覆盖</li>
+      <li>压缩：定时 yyyyMM_task.zip；手工 yyyyMM_manual.zip；重名加序号</li>
+    </ul>
+    <p><strong>定长行</strong>：107 字符，GB2312（日付 8 · 出荷伝票番号 9 · 明細番号 3 · 品目コード 10 · 合計数量 7 · シリアルNO 7 · 箱の入り数 3 · 仕入先 20 · 品番テキスト 40）</p>
+    <p><strong>邮件</strong>：主题品牌 [DTA IT部 - DB成品序列号]；发送失败不回滚已上传文件。</p>
+
+    <h2 id="config">配置文件</h2>
+    <table>
+      <thead><tr><th>文件</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td><code>appsettings.json</code></td><td>连接串 LeanSerial、InitDb、文件名</td></tr>
+        <tr><td><code>SerialTxtFtpSetting.xml</code></td><td>FTP（密文密码）</td></tr>
+        <tr><td><code>SerialTxtMail.xml</code></td><td>SMTP 与完成/压缩通知</td></tr>
+        <tr><td><code>SerialTxtDirs.xml</code></td><td>数据根目录（运行期）</td></tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

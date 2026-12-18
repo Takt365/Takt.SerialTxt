@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  复制为程序目录下的 SerialTxtFtpSetting.xml 后填写真实值。
+  本文件可入库；SerialTxtFtpSetting.xml 含密码密文，禁止入库。
+  PasswordEncrypted：Windows DPAPI（CurrentUser）Base64 密文。
+  现网 Lean.Serial 未启用 FTPS，Encryption 使用 None。远程目录 DTA_SerialData 只校验不创建。
+  每次 FTP 都会重新读取，改完即生效。
+-->
+<Root>
+  <Ftp>
+    <Server Host="rosu2.teac.co.jp" Port="21"
+            Encryption="None"
+            DataConnection="Passive"
+            TimeoutSeconds="60"
+            Encoding="utf-8" />
+    <Credentials UserName="dta_ftp" PasswordEncrypted="" />
+    <Paths RemoteRoot="/DTA_SerialData" CreateRemoteDir="false"
+           FilePattern="sndta.txt" />
+    <Retry MaxAttempts="3" RetryDelaySeconds="5" />
+  </Ftp>
+</Root>

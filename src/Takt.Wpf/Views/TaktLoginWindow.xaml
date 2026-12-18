@@ -1,0 +1,128 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="Takt.Wpf.Views.TaktLoginWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:views="using:Takt.Wpf.Views"
+    Title="登录">
+  <Window.SystemBackdrop>
+    <MicaBackdrop />
+  </Window.SystemBackdrop>
+  <Grid Background="{ThemeResource ApplicationBackgroundBrush}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <TitleBar x:Name="AppTitleBar" Title="登录">
+      <TitleBar.IconSource>
+        <ImageIconSource ImageSource="ms-appx:///Assets/takt-serial.png" />
+      </TitleBar.IconSource>
+    </TitleBar>
+    <Grid Grid.Row="1" Padding="16">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="1.2*" />
+      </Grid.ColumnDefinitions>
+      <Border
+          Padding="32"
+          CornerRadius="8,0,0,8"
+          Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+          BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+          BorderThickness="1,1,0,1">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
+          <Image Source="ms-appx:///Assets/takt-serial.png" Width="128" Height="128" Stretch="Uniform" />
+          <TextBlock Text="{x:Bind ProductName}" Style="{StaticResource TitleTextBlockStyle}" HorizontalAlignment="Center" />
+          <TextBlock
+              Text="{x:Bind Tagline}"
+              Style="{StaticResource SubtitleTextBlockStyle}"
+              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+              HorizontalAlignment="Center"
+              TextWrapping="WrapWholeWords" />
+          <TextBlock
+              Text="{x:Bind Slogan}"
+              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+              HorizontalAlignment="Center"
+              TextWrapping="WrapWholeWords"
+              Margin="0,8,0,0" />
+        </StackPanel>
+      </Border>
+      <Border
+          Grid.Column="1"
+          Padding="24"
+          CornerRadius="0,8,8,0"
+          Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+          BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+          BorderThickness="1">
+        <Grid>
+          <StackPanel
+              Orientation="Horizontal"
+              HorizontalAlignment="Right"
+              VerticalAlignment="Top"
+              Spacing="4"
+              Canvas.ZIndex="1">
+            <ToggleSwitch
+                x:Name="ThemeSwitch"
+                VerticalAlignment="Center"
+                Toggled="OnThemeSwitchToggled"  OnContent="" OffContent="" MinWidth="0"/>
+            <Button
+                Command="{x:Bind ViewModel.ShowHostInfoCommand}"
+                ToolTipService.ToolTip="关于"
+                Style="{StaticResource SubtleButtonStyle}"
+                VerticalAlignment="Center"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                Width="36"
+                Height="36"
+                Padding="0"
+                MinWidth="0">
+              <Viewbox Width="16" Height="16" Stretch="Uniform">
+                <SymbolIcon Symbol="ContactInfo" />
+              </Viewbox>
+            </Button>
+          </StackPanel>
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Stretch" Width="320" Spacing="8">
+            <TextBlock Text="欢迎" Style="{StaticResource TitleTextBlockStyle}" HorizontalAlignment="Center" Margin="0,0,0,8" />
+            <TextBlock Text="用户" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Grid>
+              <TextBox
+                  Text="{x:Bind ViewModel.UserDisplayName, Mode=OneWay}"
+                  IsReadOnly="True"
+                  TextAlignment="Left"
+                  HorizontalContentAlignment="Left"
+                  Padding="32,8,12,8" />
+              <Viewbox
+                  Width="16"
+                  Height="16"
+                  HorizontalAlignment="Left"
+                  VerticalAlignment="Center"
+                  Margin="10,0,0,0"
+                  IsHitTestVisible="False"
+                  Stretch="Uniform">
+                <SymbolIcon Symbol="Contact" />
+              </Viewbox>
+            </Grid>
+            <TextBlock Text="{x:Bind ViewModel.StatusText, Mode=OneWay}" TextWrapping="WrapWholeWords" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8" Margin="0,8,0,0">
+              <Button Command="{x:Bind ViewModel.CancelCommand}" Style="{StaticResource InfoButtonStyle}" ToolTipService.ToolTip="取消" MinWidth="96">
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <SymbolIcon Symbol="Cancel" VerticalAlignment="Center" />
+          <TextBlock Text="取消" />
+        </StackPanel>
+      </Button>
+              <Button Command="{x:Bind ViewModel.LoginCommand}" Style="{StaticResource PrimaryButtonStyle}" ToolTipService.ToolTip="登录" MinWidth="96">
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <SymbolIcon Symbol="Permissions" VerticalAlignment="Center" />
+          <TextBlock Text="登录" />
+        </StackPanel>
+      </Button>
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+    <Border Grid.Row="2" Padding="12,8" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+      <views:TaktCopyrightFooter />
+    </Border>
+  </Grid>
+</Window>

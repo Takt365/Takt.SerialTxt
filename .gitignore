@@ -1,0 +1,26 @@
+## Build
+**/bin/
+**/obj/
+.vs/
+
+## 打包产物
+artifacts/
+
+## 日志
+**/logs/
+*.log
+
+## 本地临时
+*.user
+*.suo
+
+## 含真实连接串或密码，禁止入库
+src/Takt.Wpf/appsettings.json
+appsettings.*.local.json
+src/Takt.Wpf/SerialTxtFtpSetting.xml
+src/Takt.Wpf/SerialTxtMail.xml
+**/SerialTxtFtpSetting.xml
+**/SerialTxtMail.xml
+!**/SerialTxtFtpSetting.example.xml
+!**/SerialTxtMail.example.xml
+.build-check/

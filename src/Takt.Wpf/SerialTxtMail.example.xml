@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  复制为程序目录下的 SerialTxtMail.xml 后填写真实值。
+  本文件可入库；SerialTxtMail.xml 含密码密文，禁止入库。
+  /Root/Upload 只使用 Recipients/To。完成报告主题由程序生成。
+  Sender/@PasswordEncrypted：Windows DPAPI（CurrentUser）Base64 密文。
+-->
+<Root>
+  <Smtp Server="mail.teac.com.cn" Port="465" Encryption="SslOnConnect" TimeoutSeconds="120" />
+  <Upload>
+    <Sender Address="itsup@teac.com.cn" Name="DTA IT部 - DB成品序列号"
+            UserName="itsup@teac.com.cn" PasswordEncrypted="" />
+    <Recipients>
+      <To>
+        <Add Address="davische@teac.com.cn" Name="电脑课 程建红" />
+      </To>
+      <Cc />
+      <Bcc />
+    </Recipients>
+    <Subject>[DTA IT部 - DB成品序列号] yyyy-MM-dd 上传报告</Subject>
+  </Upload>
+</Root>

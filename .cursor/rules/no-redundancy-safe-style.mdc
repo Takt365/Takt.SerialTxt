@@ -1,0 +1,64 @@
+---
+description: 无冗余、规范、安全的代码风格（全局强制）
+alwaysApply: true
+---
+
+# 无冗余 · 规范 · 安全
+
+## 硬性要求
+
+- 只改任务需要的代码；禁止顺手重构、禁止扩写无关注释/文档/README。
+- 禁止重复逻辑、重复状态、重复配置键；能复用现有方法/服务就复用。
+- 禁止构造期/初始化往 UI 状态栏、日志、弹窗写“提示性废话”；无操作时状态必须是「就绪」。
+- 禁止猜测业务与 API；结论与实现必须对照真实工程代码。
+- 回答用简体中文；改动说明简短，不写空话。
+
+## 安全
+
+- 不写死密钥；连接串/密码只来自配置，日志与状态栏必须脱敏。
+- FTP / 邮件密码须为 DPAPI 密文（`Takt.Dpapi\pwd`）；禁止明文进仓库、规则或文档。
+- 不提交 `appsettings.json`、`SerialTxtFtpSetting.xml`、`SerialTxtMail.xml`、`SerialTxtDirs.xml`；仓库只留 `*.example.*`。
+- 外部输入（路径、SQL 相关参数）先校验再使用；禁止字符串拼接拼 SQL。
+- 文件/目录操作先判存在与权限边界；禁止任意路径穿越式拼接。
+- 异常要有明确消息与可追踪日志；禁止空 `catch`、禁止吞掉后假装成功。
+- 事务：写库失败必须回滚；部分成功不得提交。
+
+## 风格（对照本仓库）
+
+- 分层依赖单向：`Wpf → Services → Infrastructure → Models`；禁止反向引用。
+- 命名与现有一致：类型/文件 `Takt*` 前缀；接口 `ITakt*Service`。
+- ViewModel 用 CommunityToolkit 源生成；能 `partial OnXxxChanged` 就不要再手写一遍通知。
+- 配置默认值写在 `appsettings.json` + Options；不要在多处硬编码同一默认值。
+- 删除死代码与无用 using；新增文件必须有与仓库一致的文件头注释。
+- **禁止** `/// <inheritdoc />`（及任何仅引用父成员的空壳注释）；实现处必须写完整清晰的 `/// <summary>`，含必要的 `param` / `returns` / `remarks`。
+
+## 反例
+
+```csharp
+// ❌ 构造里污染全局状态
+SetStatus("请先配置 FTP");
+
+// ✅ 启动保持就绪；仅用户操作后更新
+_appStatus.Set("就绪");
+```
+
+```csharp
+// ❌ 定时开启后仍允许手工执行/压缩/测 FTP
+RunManual();
+
+// ✅ 定时开启时禁用手工；须先停定时
+if (_scheduler.IsRunning) return;
+```
+
+```csharp
+// ❌ 空壳继承注释
+/// <inheritdoc />
+public void Set(string message) { ... }
+
+// ✅ 实现处写完整说明
+/// <summary>
+/// 写入状态栏左侧文案；空白时回落为「就绪」。
+/// </summary>
+/// <param name="message">状态文案。</param>
+public void Set(string message) { ... }
+```

@@ -1,0 +1,26 @@
+﻿#Requires -Version 5.1
+<#
+.SYNOPSIS
+  从 Directory.Build.props 读取 Product / Version，以 KEY=VALUE 行输出（供 package.bat 使用）。
+#>
+$ErrorActionPreference = 'Stop'
+$propsPath = Join-Path $PSScriptRoot '..\Directory.Build.props'
+[xml]$xml = Get-Content -LiteralPath $propsPath -Encoding UTF8
+
+$productNode = $xml.SelectSingleNode('//Product')
+$versionNode = $xml.SelectSingleNode('//Version')
+$product = if ($null -ne $productNode) { $productNode.InnerText.Trim() } else { '' }
+$version = if ($null -ne $versionNode) { $versionNode.InnerText.Trim() } else { '' }
+
+if ([string]::IsNullOrWhiteSpace($product)) {
+    Write-Error 'Directory.Build.props 缺少 Product。'
+    exit 1
+}
+if ([string]::IsNullOrWhiteSpace($version)) {
+    Write-Error 'Directory.Build.props 缺少 Version。'
+    exit 1
+}
+
+Write-Output "PRODUCT=$product"
+Write-Output "VERSION=$version"
+exit 0

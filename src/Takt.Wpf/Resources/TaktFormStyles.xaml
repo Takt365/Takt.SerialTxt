@@ -1,0 +1,55 @@
+<!-- ========================================
+     项目名称：节拍·Takt.SerialTxt
+     命名空间：Takt.Wpf.Resources
+     文件名称：TaktFormStyles.xaml
+     创建时间：2026-12-15
+     创建人：Takt365(Cursor AI)
+     功能描述：表单通用样式（对齐 Takt.Fluent.Resources.TaktFormStyles，WinUI ThemeResource）
+
+     版权信息：Copyright (c) 2026 Takt All rights reserved.
+     免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+     ======================================== -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- 表单字段错误消息（有标签列） -->
+  <Style x:Key="ErrorTextStyle" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Margin" Value="112,4,0,0" />
+    <Setter Property="MinHeight" Value="20" />
+  </Style>
+
+  <!-- 登录页字段错误消息（有图标输入框） -->
+  <Style x:Key="LoginErrorTextStyle" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="MinHeight" Value="20" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+
+  <!-- 统一错误消息 Border（服务端/系统错误） -->
+  <Style x:Key="ErrorMessageBorderStyle" TargetType="Border">
+    <Setter Property="Background" Value="{ThemeResource ControlFillColorSecondaryBrush}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="12" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Margin" Value="0,12,0,0" />
+  </Style>
+
+  <!-- 统一错误消息文本 -->
+  <Style x:Key="ErrorMessageTextStyle" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Margin" Value="8,0,0,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- ContentDialog：相对 XamlRoot 水平/垂直居中 -->
+  <Style TargetType="ContentDialog">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+</ResourceDictionary>

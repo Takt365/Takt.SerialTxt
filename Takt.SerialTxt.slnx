@@ -1,0 +1,19 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/Takt.Models/Takt.Models.csproj">
+      <Platform Solution="*|Any CPU" Project="AnyCPU" />
+    </Project>
+    <Project Path="src/Takt.Infrastructure/Takt.Infrastructure.csproj">
+      <Platform Solution="*|Any CPU" Project="AnyCPU" />
+    </Project>
+    <Project Path="src/Takt.Services/Takt.Services.csproj">
+      <Platform Solution="*|Any CPU" Project="AnyCPU" />
+    </Project>
+    <Project Path="src/Takt.Wpf/Takt.Wpf.csproj">
+      <Platform Solution="*|Any CPU" Project="AnyCPU" />
+    </Project>
+  </Folder>
+</Solution>

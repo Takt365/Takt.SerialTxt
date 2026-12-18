@@ -1,0 +1,101 @@
+# 云端自包含发布：产出 Takt.Wpf.exe（win-x86 / win-x64 / win-arm64）
+# 对齐本仓库 publish.bat：--self-contained + WindowsAppSDKSelfContained + Unpackaged
+name: Publish
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CONFIG: Release
+  TFM: net10.0-windows10.0.26100.0
+  PROJECT: src/Takt.Wpf/Takt.Wpf.csproj
+  ARTIFACT_PREFIX: Takt.SerialTxt
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+
+      - name: Prepare appsettings.json
+        shell: pwsh
+        run: |
+          $example = 'src/Takt.Wpf/appsettings.example.json'
+          $target = 'src/Takt.Wpf/appsettings.json'
+          if (-not (Test-Path -LiteralPath $target)) {
+            if (-not (Test-Path -LiteralPath $example)) {
+              throw "missing $example"
+            }
+            Copy-Item -LiteralPath $example -Destination $target
+            Write-Host "Copied appsettings.example.json -> appsettings.json"
+          }
+
+      - name: Publish win-x86 / win-x64 / win-arm64
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $PWD 'artifacts/publish'
+          if (Test-Path -LiteralPath $root) {
+            Remove-Item -LiteralPath $root -Recurse -Force
+          }
+          New-Item -ItemType Directory -Force -Path $root | Out-Null
+
+          foreach ($rid in @('win-x86', 'win-x64', 'win-arm64')) {
+            $out = Join-Path $root $rid
+            New-Item -ItemType Directory -Force -Path $out | Out-Null
+            Write-Host "=== publish $rid ($env:TFM) ==="
+            & dotnet publish $env:PROJECT `
+              -c $env:CONFIG `
+              -f $env:TFM `
+              -r $rid `
+              --self-contained true `
+              -p:PublishTrimmed=false `
+              -p:WindowsAppSDKSelfContained=true `
+              -p:WindowsPackageType=None `
+              -o $out
+            if ($LASTEXITCODE -ne 0) {
+              throw "dotnet publish failed: $rid"
+            }
+            $exe = Join-Path $out 'Takt.Wpf.exe'
+            if (-not (Test-Path -LiteralPath $exe)) {
+              throw "missing $exe"
+            }
+            Write-Host "OK: $exe"
+          }
+
+          # 额外产出 windows-x86_64（与 win-x64 同内容，供下载命名）
+          $x64 = Join-Path $root 'win-x64'
+          $alias = Join-Path $root 'windows-x86_64'
+          if (Test-Path -LiteralPath $alias) {
+            Remove-Item -LiteralPath $alias -Recurse -Force
+          }
+          Copy-Item -LiteralPath $x64 -Destination $alias -Recurse
+          Write-Host "OK: $alias\Takt.Wpf.exe"
+
+      - name: Upload publish artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_PREFIX }}-publish-${{ github.sha }}
+          path: artifacts/publish
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <!-- 同时支持 .NET 8 / 9 / 10 -->
+    <TaktNetTfms>net8.0;net9.0;net10.0</TaktNetTfms>
+    <TaktWindowsTfms>net8.0-windows;net9.0-windows;net10.0-windows</TaktWindowsTfms>
+    <TaktWinUiTfms>net8.0-windows10.0.26100.0;net9.0-windows10.0.26100.0;net10.0-windows10.0.26100.0</TaktWinUiTfms>
+    <Version>0.1.0.0</Version>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <FileVersion>0.1.0.0</FileVersion>
+    <InformationalVersion>0.1.0.0</InformationalVersion>
+    <Product>成品序号</Product>
+    <Company>节拍科技有限公司</Company>
+    <Copyright>Copyright (c) 2025-$([System.DateTime]::Now.ToString('yyyy')) 节拍科技有限公司。保留所有权利。</Copyright>
+  </PropertyGroup>
+</Project>

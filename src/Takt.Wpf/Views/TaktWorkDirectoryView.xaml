@@ -1,0 +1,39 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Takt.Wpf.Views.TaktWorkDirectoryView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    >
+  <StackPanel Spacing="16">
+    <TextBlock Text="工作目录" Style="{StaticResource SubtitleTextBlockStyle}" />
+    <StackPanel Spacing="4">
+      <TextBlock Text="当前目录：" FontWeight="SemiBold" />
+      <Grid Margin="16,0,0,0" ColumnSpacing="12" RowSpacing="2">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="88" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock Text="下载" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{Binding DownloadDirectoryText}" TextWrapping="WrapWholeWords" IsTextSelectionEnabled="True" />
+        <TextBlock Grid.Row="1" Text="备份" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding BackupDirectoryText}" TextWrapping="WrapWholeWords" IsTextSelectionEnabled="True" />
+      </Grid>
+    </StackPanel>
+    <Button
+        Click="OnSwitchDirectoryClick"
+        IsEnabled="{Binding CanManualOrTest}"
+        Style="{StaticResource BrandButtonStyle}"
+        HorizontalAlignment="Left"
+        ToolTipService.ToolTip="重选下载与备份目录" MinWidth="96">
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <SymbolIcon Symbol="Folder" VerticalAlignment="Center" />
+          <TextBlock Text="切换" />
+        </StackPanel>
+      </Button>
+    <TextBlock Text="{Binding Message}" TextWrapping="WrapWholeWords" Visibility="{Binding MessageVisibility}" />
+  </StackPanel>
+</UserControl>
