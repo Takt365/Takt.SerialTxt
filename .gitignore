@@ -23,4 +23,3 @@ src/Takt.Wpf/SerialTxtMail.xml
 **/SerialTxtMail.xml
 !**/SerialTxtFtpSetting.example.xml
 !**/SerialTxtMail.example.xml
-.build-check/

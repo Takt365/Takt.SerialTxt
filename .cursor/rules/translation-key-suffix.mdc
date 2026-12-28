@@ -1,0 +1,31 @@
+---
+description: 界面翻译键必须带统一后缀
+globs: src/**/*.{cs,xaml}
+alwaysApply: true
+---
+
+# 翻译键后缀
+
+四个应用的界面翻译键统一写成 `ui.text.{名称}.{后缀}`，全小写，至少四段。禁止有的键带后缀、有的键不带后缀。
+
+## 后缀
+
+- `hint`：提示文本、ToolTip
+- `placeholder`：输入框占位
+- `required`：必填校验
+- `invalid`：无效校验
+- `label`：按钮、字段、列头等可见标签
+- `title`：窗口、页签、对话框标题
+- `menu`：导航菜单
+- `error`：失败与错误
+- `success`：成功与完成
+- `confirm`：确认询问
+- `status`：进行中状态
+- `empty`：空状态
+- `message`：其余提示消息
+- `fragment`：拼接片段
+
+## 用法
+
+- 同一动作的按钮文字用 `label`，悬停提示用 `hint`，即使原文相同也分成两个键。
+- 当前键只用 `ui.text.{名称}.{后缀}`。`TaktUiKeyCatalog` 只登记当前键与简体原文对照。

@@ -29,8 +29,8 @@ alwaysApply: true
 - 命名与现有一致：类型/文件 `Takt*` 前缀；接口 `ITakt*Service`。
 - ViewModel 用 CommunityToolkit 源生成；能 `partial OnXxxChanged` 就不要再手写一遍通知。
 - 配置默认值写在 `appsettings.json` + Options；不要在多处硬编码同一默认值。
-- 删除死代码与无用 using；新增文件必须有与仓库一致的文件头注释。
-- **禁止** `/// <inheritdoc />`（及任何仅引用父成员的空壳注释）；实现处必须写完整清晰的 `/// <summary>`，含必要的 `param` / `returns` / `remarks`。
+- 删除死代码与无用 using。
+- 文件头与 XML 注释按 `file-header-xml-doc.mdc` 强制执行：必须写完整文件头；`summary` / `remarks` / `param` / `returns` 必须多行；禁止单行 `/// <summary>文字</summary>`；禁止 `/// <inheritdoc />`。
 
 ## 反例
 

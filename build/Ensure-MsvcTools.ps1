@@ -3,7 +3,11 @@
 .SYNOPSIS
   安装流程：检测 MSVC 生成工具；缺少则用 winget 安装 Visual Studio Build Tools（含 C++ 工作负载）。
   不要求已安装完整 Visual Studio IDE。
+  -RequireArm64：打包 ARM（win-arm64）时额外要求 MSVC ARM64 生成工具。
 #>
+param(
+    [switch]$RequireArm64
+)
 $ErrorActionPreference = 'Stop'
 
 function Write-TaktInfo([string]$Message) {
@@ -55,9 +59,54 @@ function Test-MsvcToolsPresent {
     return $false, $null
 }
 
+function Test-MsvcArm64Present {
+    foreach ($msvcRoot in (Get-MsvcRoots)) {
+        $versions = @(Get-ChildItem -LiteralPath $msvcRoot -Directory -ErrorAction SilentlyContinue)
+        foreach ($version in $versions) {
+            foreach ($hostArch in @('Hostx64', 'Hostx86', 'Hostarm64')) {
+                $cl = Join-Path $version.FullName "bin\$hostArch\arm64\cl.exe"
+                if (Test-Path -LiteralPath $cl) {
+                    return $true, $cl
+                }
+            }
+        }
+    }
+
+    return $false, $null
+}
+
+function Assert-MsvcArm64Ready {
+    if (-not $RequireArm64) {
+        return
+    }
+
+    $armOk, $armPath = Test-MsvcArm64Present
+    if ($armOk) {
+        Write-TaktInfo "组件已具备：MSVC ARM64 生成工具 ($armPath)"
+        return
+    }
+
+    Write-TaktWarn '缺少组件：MSVC ARM64 生成工具（Microsoft.VisualStudio.Component.VC.Tools.ARM64）'
+    Write-TaktWarn '打包 win-arm64 需要该组件。'
+    $winget = Get-Command winget -ErrorAction SilentlyContinue
+    if ($winget) {
+        $override = '--wait --passive --add Microsoft.VisualStudio.Component.VC.Tools.ARM64 --includeRecommended'
+        & winget install --id Microsoft.VisualStudio.BuildTools -e --accept-package-agreements --accept-source-agreements --override $override
+    }
+
+    $armOk, $armPath = Test-MsvcArm64Present
+    if (-not $armOk) {
+        Write-TaktError '尚未检测到 MSVC ARM64 生成工具。请在 Visual Studio Installer 中勾选「MSVC v143 - VS 2022 C++ ARM64/ARM64EC 生成工具」或对应 ARM64 工具集。'
+        exit 1
+    }
+
+    Write-TaktInfo "已安装：MSVC ARM64 生成工具 ($armPath)"
+}
+
 $ok, $path = Test-MsvcToolsPresent
 if ($ok) {
     Write-TaktInfo "组件已具备：MSVC 生成工具 ($path)"
+    Assert-MsvcArm64Ready
     exit 0
 }
 
@@ -90,4 +139,5 @@ if (-not $ok) {
 }
 
 Write-TaktInfo "已安装：MSVC 生成工具 ($path)"
+Assert-MsvcArm64Ready
 exit 0

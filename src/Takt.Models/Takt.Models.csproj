@@ -5,8 +5,11 @@
     <Nullable>enable</Nullable>
     <RootNamespace>Takt.Models</RootNamespace>
     <AssemblyName>Takt.Models</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="SqlSugarCore" Version="5.1.4.222" />
+    <PackageReference Include="EPPlus" Version="8.7.3" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
 </Project>

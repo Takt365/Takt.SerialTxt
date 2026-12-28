@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================
+     项目名称：节拍·Takt.SerialTxt
+     命名空间：Takt.Wpf.Controls
+     文件名称：TaktGridToolbar.xaml
+     创建时间：2026-12-19
+     创建人：Takt365(Cursor AI)
+     功能描述：通用工具栏：左侧页面按钮，右侧转置、高级查询、列显隐、刷新。
+
+     版权信息：Copyright (c) 2026 Takt All rights reserved.
+     免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+     ======================================== -->
+<UserControl
+    x:Class="Takt.Wpf.Controls.TaktGridToolbar"
+    x:Name="ucRoot"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Takt.Wpf.Localization"
+    xmlns:controls="using:Takt.Wpf.Controls">
+  <Grid>
+    <ContentPresenter Content="{Binding ToolbarContent, ElementName=ucRoot}" HorizontalAlignment="Left" VerticalAlignment="Center" />
+    <controls:TaktButtonGroup HorizontalAlignment="Right" VerticalAlignment="Center">
+      <Button
+          x:Name="btnTranspose"
+          Style="{StaticResource TaktToolbarTransposeButtonStyle}"
+          Click="OnTransposeClick"
+          Visibility="Collapsed"
+          ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.transpose.hint'}">
+        <FontIcon Glyph="&#xE8AB;" FontSize="12" />
+      </Button>
+      <Button x:Name="btnAdvancedQuery" Style="{StaticResource TaktToolbarAdvancedQueryButtonStyle}" Click="OnAdvancedQueryClick" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.advancedquery.hint'}">
+        <SymbolIcon Symbol="Filter" />
+      </Button>
+      <Button x:Name="btnColumnVisibility" Style="{StaticResource TaktToolbarColumnButtonStyle}" Click="OnColumnVisibilityClick" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.columnvisibilitysettings.hint'}">
+        <SymbolIcon Symbol="ViewAll" />
+      </Button>
+      <Button x:Name="btnRefresh"
+          Style="{StaticResource TaktToolbarRefreshButtonStyle}"
+          ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.refresh.hint'}">
+        <FontIcon Glyph="&#xE72C;" FontSize="12" />
+      </Button>
+    </controls:TaktButtonGroup>
+  </Grid>
+</UserControl>

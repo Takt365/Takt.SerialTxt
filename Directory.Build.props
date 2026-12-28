@@ -4,12 +4,17 @@
     <TaktNetTfms>net8.0;net9.0;net10.0</TaktNetTfms>
     <TaktWindowsTfms>net8.0-windows;net9.0-windows;net10.0-windows</TaktWindowsTfms>
     <TaktWinUiTfms>net8.0-windows10.0.26100.0;net9.0-windows10.0.26100.0;net10.0-windows10.0.26100.0</TaktWinUiTfms>
+    <!-- 编译 RID：win-x86，win-x64，win-arm64；打包版本：x86_64，arm64 -->
+    <TaktPublishRids>win-x86;win-x64;win-arm64</TaktPublishRids>
+    <!-- 编译与发布只保留 en-US、ja-JP、zh-CN、zh-HK。NuGet 卫星目录按包内 locale 精确匹配：ja、zh-Hans、zh、zh-Hant、zh-TW。 -->
+    <SatelliteResourceLanguages>en-US;ja-JP;ja;zh-CN;zh-Hans;zh;zh-HK;zh-Hant;zh-TW</SatelliteResourceLanguages>
     <Version>0.1.0.0</Version>
     <AssemblyVersion>0.1.0.0</AssemblyVersion>
     <FileVersion>0.1.0.0</FileVersion>
     <InformationalVersion>0.1.0.0</InformationalVersion>
-    <Product>成品序号</Product>
+    <Product>序号数据</Product>
     <Company>节拍科技有限公司</Company>
+    <Authors>Takt365</Authors>
     <Copyright>Copyright (c) 2025-$([System.DateTime]::Now.ToString('yyyy')) 节拍科技有限公司。保留所有权利。</Copyright>
   </PropertyGroup>
 </Project>

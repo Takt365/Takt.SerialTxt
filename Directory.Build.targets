@@ -1,0 +1,85 @@
+<Project>
+  <!--
+    unpackaged WinUI 的 dotnet publish 不会带上应用自己的 pri 与 xbf。
+    安装后登录窗 LoadComponent 会因找不到 ms-appx 资源而 XamlParseException。
+  -->
+  <Target Name="AddUnpackagedWinUiPriToPublish"
+          BeforeTargets="ComputeResolvedFilesToPublishList"
+          Condition="'$(UseWinUI)' == 'true' AND '$(WindowsPackageType)' == 'None' AND '$(ProjectPriFullPath)' != ''">
+    <ItemGroup>
+      <ResolvedFileToPublish Include="$(ProjectPriFullPath)" Condition="Exists('$(ProjectPriFullPath)')">
+        <RelativePath>$(ProjectPriFileName)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+
+  <Target Name="CopyUnpackagedWinUiXamlResources"
+          AfterTargets="Publish"
+          Condition="'$(UseWinUI)' == 'true' AND '$(WindowsPackageType)' == 'None'">
+    <ItemGroup>
+      <_TaktXamlPublish Include="$(OutputPath)**\*.xbf" />
+      <_TaktXamlPublish Include="$(OutputPath)$(AssemblyName).pri" Condition="Exists('$(OutputPath)$(AssemblyName).pri')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_TaktXamlPublish)"
+          DestinationFiles="@(_TaktXamlPublish->'$(PublishDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+  <!--
+    SatelliteResourceLanguages 只阻止复制未列出的卫星资源。
+    上次编译留下的语言目录，以及发布时带上的 WinUI .mui 目录，需要从输出中去掉。
+  -->
+  <UsingTask TaskName="RemoveUnusedSatelliteDirs"
+             TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <RootDirectory ParameterType="System.String" Required="true" />
+      <Keep ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.Collections.Generic" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Linq" />
+      <Using Namespace="System.Text.RegularExpressions" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+var keep = new HashSet<string>(
+    (Keep ?? string.Empty).Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries),
+    StringComparer.OrdinalIgnoreCase);
+var culture = new Regex("^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$", RegexOptions.CultureInvariant);
+if (!System.IO.Directory.Exists(RootDirectory))
+    return true;
+foreach (var dir in System.IO.Directory.GetDirectories(RootDirectory))
+{
+    var name = Path.GetFileName(dir);
+    if (keep.Contains(name) || !culture.IsMatch(name))
+        continue;
+    if (System.IO.Directory.GetDirectories(dir).Length > 0)
+        continue;
+    var files = System.IO.Directory.GetFiles(dir);
+    var onlySatellite = files.All(file =>
+    {
+        var fileName = Path.GetFileName(file);
+        return fileName.EndsWith(".resources.dll", StringComparison.OrdinalIgnoreCase)
+            || fileName.EndsWith(".mui", StringComparison.OrdinalIgnoreCase);
+    });
+    if (files.Length == 0 || onlySatellite)
+        System.IO.Directory.Delete(dir, true);
+}
+]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="RemoveUnusedSatelliteResourceDirectories"
+          AfterTargets="Build"
+          Condition="'$(SatelliteResourceLanguages)' != '' AND '$(OutDir)' != '' AND Exists('$(OutDir)')">
+    <RemoveUnusedSatelliteDirs RootDirectory="$(OutDir)" Keep="$(SatelliteResourceLanguages);en-us" />
+  </Target>
+
+  <Target Name="RemoveUnusedPublishSatelliteResourceDirectories"
+          AfterTargets="Publish"
+          Condition="'$(SatelliteResourceLanguages)' != '' AND '$(PublishDir)' != '' AND Exists('$(PublishDir)')">
+    <RemoveUnusedSatelliteDirs RootDirectory="$(PublishDir)" Keep="$(SatelliteResourceLanguages);en-us" />
+  </Target>
+</Project>

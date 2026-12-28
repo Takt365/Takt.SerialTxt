@@ -1,49 +1,60 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<!-- 主窗口：4×2（窗体标题|操作按钮 / 菜单页眉|窗体页眉 / 菜单项|主区域 / 菜单页脚|状态栏） -->
+<!-- ========================================
+     项目名称：节拍·Takt.SerialTxt
+     命名空间：Takt.Wpf.Views
+     文件名称：TaktMainWindow.xaml
+     创建时间：2026-12-15
+     创建人：Takt365(Cursor AI)
+     功能描述：主窗口：语言、主题图标下拉与退出
+
+     版权信息：Copyright (c) 2026 Takt All rights reserved.
+     免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+     ======================================== -->
 <Window
     x:Class="Takt.Wpf.Views.TaktMainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Takt.Wpf.Localization"
     xmlns:views="using:Takt.Wpf.Views"
+    xmlns:controls="using:Takt.Wpf.Controls"
     Title="">
   <Window.SystemBackdrop>
     <MicaBackdrop />
   </Window.SystemBackdrop>
 
-  <Grid x:Name="RootLayout">
+  <Grid x:Name="grdRootLayout">
     <Grid.RowDefinitions>
-      <RowDefinition Height="32" />
+      <RowDefinition Height="48" />
       <RowDefinition Height="48" />
       <RowDefinition Height="*" />
       <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
     <Grid.ColumnDefinitions>
-      <ColumnDefinition x:Name="PaneColumn" Width="240" />
+      <ColumnDefinition x:Name="colPane" Width="240" />
       <ColumnDefinition Width="*" />
     </Grid.ColumnDefinitions>
 
-    <!-- R0C0 窗体标题 -->
+    <!-- R0 标题栏：标题靠左，系统最小化、最大化、关闭靠右 -->
     <Grid
-        x:Name="AppTitleBar"
+        x:Name="grdAppTitleBar"
         Grid.Row="0"
         Grid.Column="0"
         Grid.ColumnSpan="2"
-        Padding="12,0,148,0"
-        ColumnSpacing="8"
+        Padding="16,0,148,0"
         Background="Transparent">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition x:Name="TitlePaneSpacer" Width="240" />
-        <ColumnDefinition Width="*" />
-      </Grid.ColumnDefinitions>
-      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+      <StackPanel
+          Orientation="Horizontal"
+          Spacing="8"
+          HorizontalAlignment="Left"
+          VerticalAlignment="Center"
+          IsHitTestVisible="False">
         <Image Width="16" Height="16" VerticalAlignment="Center" Source="ms-appx:///Assets/takt-serial.png" />
         <TextBlock
-            x:Name="AppTitleText"
+            x:Name="tbAppTitle"
             VerticalAlignment="Center"
             TextTrimming="CharacterEllipsis"
             Style="{ThemeResource CaptionTextBlockStyle}" />
       </StackPanel>
-      <!-- R0C1 操作按钮：右侧 Padding 留给系统按钮 -->
     </Grid>
 
     <!-- R1C0 菜单页眉 -->
@@ -54,51 +65,89 @@
         BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
         Background="{ThemeResource LayerFillColorDefaultBrush}">
       <Button
-          x:Name="PaneToggleButton"
+          x:Name="btnPaneToggle"
           HorizontalAlignment="Stretch"
           VerticalAlignment="Stretch"
           HorizontalContentAlignment="Left"
           Padding="12,0,0,0"
-          Style="{StaticResource SubtleButtonStyle}"
+          Style="{StaticResource PaneChromeButtonStyle}"
           Click="OnPaneToggleClick"
-          ToolTipService.ToolTip="开合导航">
+          ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.openandclosenavigation.hint'}">
         <FontIcon Glyph="&#xE700;" FontSize="16" />
       </Button>
     </Border>
 
-    <!-- R1C1 窗体页眉 -->
+    <!-- R1C1 主窗体页眉：选中菜单标题靠左，语言按钮组靠右 -->
     <Grid
+        x:Name="grdHeaderBar"
         Grid.Row="1"
         Grid.Column="1"
-        Padding="16,0"
+        Padding="16,0,16,0"
         BorderThickness="0,0,0,1"
         BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="8">
-        <ToggleSwitch
-            x:Name="ThemeSwitch"
-            VerticalAlignment="Center"
-            OnContent=""
-            OffContent=""
-            MinWidth="0"
-            Toggled="OnThemeSwitchToggled" />
+      <TextBlock
+          x:Name="tbPageTitle"
+          HorizontalAlignment="Left"
+          VerticalAlignment="Center"
+          TextTrimming="CharacterEllipsis"
+          Margin="0,0,132,0"
+          Style="{ThemeResource SubtitleTextBlockStyle}" />
+      <controls:TaktButtonGroup HorizontalAlignment="Right" VerticalAlignment="Center">
         <Button
-            x:Name="ExitButton"
-            Style="{StaticResource DangerButtonStyle}"
-            Click="OnExitClick"
-            ToolTipService.ToolTip="退出程序"
+            x:Name="btnLanguage"
+            ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.language.hint'}"
+            Style="{StaticResource DefaultIconPlainLanguageSmall}"
             VerticalAlignment="Center"
-            Padding="10,6">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <FontIcon Glyph="&#xE7E8;" FontSize="16" />
-            <TextBlock Text="退出" VerticalAlignment="Center" />
-          </StackPanel>
+            HorizontalContentAlignment="Center"
+            VerticalContentAlignment="Center"
+            Width="36"
+            Height="36"
+            Padding="0"
+            MinWidth="0">
+          <Button.Flyout>
+            <MenuFlyout x:Name="flyLanguage" />
+          </Button.Flyout>
+          <FontIcon Glyph="&#xE774;" FontSize="16" />
         </Button>
-      </StackPanel>
+        <Button
+            x:Name="btnTheme"
+            ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.theme.hint'}"
+            Style="{StaticResource DefaultIconPlainThemeSmall}"
+            VerticalAlignment="Center"
+            HorizontalContentAlignment="Center"
+            VerticalContentAlignment="Center"
+            Width="36"
+            Height="36"
+            Padding="0"
+            MinWidth="0">
+          <Button.Flyout>
+            <MenuFlyout x:Name="flyTheme">
+              <MenuFlyoutItem x:Name="mfiThemeLight" />
+              <MenuFlyoutItem x:Name="mfiThemeDark" />
+            </MenuFlyout>
+          </Button.Flyout>
+          <FontIcon x:Name="icoTheme" Glyph="&#xE706;" FontSize="16" Foreground="{ThemeResource ButtonThemeDefaultBrush}" />
+        </Button>
+        <Button
+            x:Name="btnExit"
+            Style="{StaticResource DefaultIconPlainExitSmall}"
+            Click="OnExitClick"
+            ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.exitprogram.hint'}"
+            VerticalAlignment="Center"
+            HorizontalContentAlignment="Center"
+            VerticalContentAlignment="Center"
+            Width="36"
+            Height="36"
+            Padding="0"
+            MinWidth="0">
+          <FontIcon Glyph="&#xE7E8;" FontSize="16" />
+        </Button>
+      </controls:TaktButtonGroup>
     </Grid>
 
     <!-- R2C0 菜单项 -->
     <NavigationView
-        x:Name="RootNav"
+        x:Name="navRoot"
         Grid.Row="2"
         Grid.Column="0"
         IsBackButtonVisible="Collapsed"
@@ -111,47 +160,43 @@
         IsPaneOpen="True"
         ItemInvoked="OnNavigationItemInvoked">
       <NavigationView.MenuItems>
-        <NavigationViewItem x:Name="FtpNavItem" Content="FTP服务器" Tag="Ftp" ToolTipService.ToolTip="FTP服务器">
+        <NavigationViewItem UseSystemFocusVisuals="False" x:Name="nviHome" Content="{loc:TaktDynamicResource Key='ui.text.home.menu'}" Tag="Home" IsSelected="True" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.home.hint'}">
+          <NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;" FontSize="16" /></NavigationViewItem.Icon>
+        </NavigationViewItem>
+        <NavigationViewItem UseSystemFocusVisuals="False" x:Name="nviSettings" Content="{loc:TaktDynamicResource Key='ui.text.systemsettings.menu'}" Tag="Settings" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.systemsettings.hint'}">
           <NavigationViewItem.Icon>
-            <FontIcon Glyph="&#xE968;" FontSize="16" />
+            <FontIcon Glyph="&#xE713;" FontSize="16" />
           </NavigationViewItem.Icon>
         </NavigationViewItem>
-        <NavigationViewItem x:Name="DirsNavItem" Content="工作目录" Tag="Dirs" ToolTipService.ToolTip="工作目录">
-          <NavigationViewItem.Icon>
-            <FontIcon Glyph="&#xE8B7;" FontSize="16" />
-          </NavigationViewItem.Icon>
-        </NavigationViewItem>
-        <NavigationViewItem x:Name="SystemNavItem" Content="系统信息" Tag="System" ToolTipService.ToolTip="系统信息">
-          <NavigationViewItem.Icon>
-            <FontIcon Glyph="&#xE7C3;" FontSize="16" />
-          </NavigationViewItem.Icon>
-        </NavigationViewItem>
-        <NavigationViewItem x:Name="ScheduleNavItem" Content="定时任务" Tag="Schedule" IsSelected="True" ToolTipService.ToolTip="定时任务">
+        <NavigationViewItem UseSystemFocusVisuals="False" x:Name="nviSchedule" Content="{loc:TaktDynamicResource Key='ui.text.scheduledtasks.menu'}" Tag="Schedule" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.scheduledtasks.hint'}">
           <NavigationViewItem.Icon>
             <FontIcon Glyph="&#xE823;" FontSize="16" />
           </NavigationViewItem.Icon>
         </NavigationViewItem>
-        <NavigationViewItem x:Name="HelpNavItem" Content="系统帮助" SelectsOnInvoked="False" ToolTipService.ToolTip="系统帮助">
+        <NavigationViewItem UseSystemFocusVisuals="False" x:Name="nviReport" Content="{loc:TaktDynamicResource Key='ui.text.serialnumberreport.menu'}" Tag="Report" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.serialnumberreport.hint'}">
+          <NavigationViewItem.Icon>
+            <FontIcon Glyph="&#xE9F9;" FontSize="16" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+        <NavigationViewItem UseSystemFocusVisuals="False" x:Name="nviPerm" Content="{loc:TaktDynamicResource Key='ui.text.permissionmanagement.menu'}" Tag="Perm" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.permissionmanagement.hint'}">
+          <NavigationViewItem.Icon>
+            <FontIcon Glyph="&#xE72E;" FontSize="16" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+        <NavigationViewItem UseSystemFocusVisuals="False" x:Name="nviLanguage" Content="{loc:TaktDynamicResource Key='ui.text.languageandtranslation.menu'}" Tag="Language" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.languageandtranslation.hint'}">
+          <NavigationViewItem.Icon>
+            <FontIcon Glyph="&#xE774;" FontSize="16" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+        <NavigationViewItem UseSystemFocusVisuals="False" x:Name="nviLog" Content="{loc:TaktDynamicResource Key='ui.text.systemlog.menu'}" Tag="Log" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.systemlog.hint'}">
+          <NavigationViewItem.Icon>
+            <FontIcon Glyph="&#xE81C;" FontSize="16" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+        <NavigationViewItem UseSystemFocusVisuals="False" x:Name="nviHelp" Content="{loc:TaktDynamicResource Key='ui.text.help.menu'}" Tag="Help" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.help.hint'}">
           <NavigationViewItem.Icon>
             <FontIcon Glyph="&#xE897;" FontSize="16" />
           </NavigationViewItem.Icon>
-          <NavigationViewItem.MenuItems>
-            <NavigationViewItem Content="查看文档" Tag="HelpView" ToolTipService.ToolTip="查看帮助文档">
-              <NavigationViewItem.Icon>
-                <FontIcon Glyph="&#xE8A5;" FontSize="16" />
-              </NavigationViewItem.Icon>
-            </NavigationViewItem>
-            <NavigationViewItem Content="查看许可" Tag="HelpLicense" ToolTipService.ToolTip="查看许可">
-              <NavigationViewItem.Icon>
-                <FontIcon Glyph="&#xE8D7;" FontSize="16" />
-              </NavigationViewItem.Icon>
-            </NavigationViewItem>
-            <NavigationViewItem Content="关于程序" Tag="HelpAbout" ToolTipService.ToolTip="关于本软件">
-              <NavigationViewItem.Icon>
-                <FontIcon Glyph="&#xE946;" FontSize="16" />
-              </NavigationViewItem.Icon>
-            </NavigationViewItem>
-          </NavigationViewItem.MenuItems>
         </NavigationViewItem>
       </NavigationView.MenuItems>
       <Grid />
@@ -165,10 +210,14 @@
         BorderThickness="1,0,0,0"
         BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
         Background="{ThemeResource ApplicationBackgroundBrush}">
-      <views:TaktFtpServerView x:Name="FtpView" Visibility="Collapsed" />
-      <views:TaktWorkDirectoryView x:Name="DirsView" Visibility="Collapsed" />
-      <views:TaktSystemInfoView x:Name="SystemView" Visibility="Collapsed" />
-      <views:TaktSerialView x:Name="ScheduleView" Visibility="Visible" />
+      <views:TaktHomeView x:Name="ucHome" Visibility="Visible" />
+      <views:TaktSystemSettingsView x:Name="ucSettings" Visibility="Collapsed" />
+      <views:TaktSystemLogView x:Name="ucLog" Visibility="Collapsed" />
+      <views:TaktSerialView x:Name="ucSchedule" Visibility="Collapsed" />
+      <views:TaktSerialReportView x:Name="ucReport" Visibility="Collapsed" />
+      <views:TaktPermView x:Name="ucPerm" Visibility="Collapsed" />
+      <views:TaktLocaleManageView x:Name="ucLocale" Visibility="Collapsed" />
+      <views:TaktHelpView x:Name="ucHelp" Visibility="Collapsed" />
     </Grid>
 
     <!-- R3C0 菜单页脚 -->
@@ -177,16 +226,16 @@
         Grid.Column="0"
         BorderThickness="0,1,1,0"
         BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
-        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+        Background="{ThemeResource LayerFillColorDefaultBrush}">
       <Button
-          x:Name="UserNavButton"
+          x:Name="btnUserNav"
           HorizontalAlignment="Stretch"
           HorizontalContentAlignment="Left"
           Padding="12,10"
-          Style="{StaticResource SubtleButtonStyle}"
+          Style="{StaticResource PaneChromeButtonStyle}"
           Click="OnUserFooterClick"
-          ToolTipService.ToolTip="当前登录用户与本机信息">
-        <FontIcon Glyph="&#xE77B;" FontSize="16" />
+          ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.currentloggedinuserandmachineinformation.hint'}">
+        <controls:TaktAvatarView x:Name="ucUserAvatar" Width="28" Height="28" />
       </Button>
     </Border>
 

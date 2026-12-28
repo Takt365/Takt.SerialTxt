@@ -8,7 +8,7 @@
 <Root>
   <Smtp Server="mail.teac.com.cn" Port="465" Encryption="SslOnConnect" TimeoutSeconds="120" />
   <Upload>
-    <Sender Address="itsup@teac.com.cn" Name="DTA IT部 - DB成品序列号"
+    <Sender Address="itsup@teac.com.cn" Name="DTA IT部 - 数据库成品序列号"
             UserName="itsup@teac.com.cn" PasswordEncrypted="" />
     <Recipients>
       <To>
@@ -17,6 +17,6 @@
       <Cc />
       <Bcc />
     </Recipients>
-    <Subject>[DTA IT部 - DB成品序列号] yyyy-MM-dd 上传报告</Subject>
+    <Subject>[DTA IT部 - 数据库成品序列号] yyyy-MM-dd 上传报告</Subject>
   </Upload>
 </Root>

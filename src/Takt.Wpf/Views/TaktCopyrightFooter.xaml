@@ -1,4 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================
+     项目名称：节拍·Takt.SerialTxt
+     命名空间：Takt.Wpf.Views
+     文件名称：TaktCopyrightFooter.xaml
+     创建时间：2026-12-19
+     创建人：Takt365(Cursor AI)
+     功能描述：主窗底部版权页脚。
+
+     版权信息：Copyright (c) 2026 Takt All rights reserved.
+     免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+     ======================================== -->
 <UserControl
     x:Class="Takt.Wpf.Views.TaktCopyrightFooter"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -9,7 +20,7 @@
       <ColumnDefinition Width="Auto" />
     </Grid.ColumnDefinitions>
     <TextBlock
-        x:Name="CopyrightTextBlock"
+        x:Name="tbCopyright"
         Grid.Column="0"
         TextWrapping="NoWrap"
         TextTrimming="CharacterEllipsis"
@@ -19,7 +30,7 @@
         FontSize="12"
         VerticalAlignment="Center" />
     <TextBlock
-        x:Name="VersionTextBlock"
+        x:Name="tbVersion"
         Grid.Column="1"
         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
         FontSize="12"

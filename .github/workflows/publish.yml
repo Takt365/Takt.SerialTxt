@@ -1,4 +1,4 @@
-# 云端自包含发布：产出 Takt.Wpf.exe（win-x86 / win-x64 / win-arm64）
+# 云端自包含发布：产出 Takt.Wpf.exe（.NET 8/9/10 × win-x86 / win-x64 / win-arm64）
 # 对齐本仓库 publish.bat：--self-contained + WindowsAppSDKSelfContained + Unpackaged
 name: Publish
 
@@ -18,7 +18,6 @@ concurrency:
 
 env:
   CONFIG: Release
-  TFM: net10.0-windows10.0.26100.0
   PROJECT: src/Takt.Wpf/Takt.Wpf.csproj
   ARTIFACT_PREFIX: Takt.SerialTxt
 
@@ -50,47 +49,50 @@ jobs:
             Write-Host "Copied appsettings.example.json -> appsettings.json"
           }
 
-      - name: Publish win-x86 / win-x64 / win-arm64
+      - name: Publish net8 / net9 / net10 × win-x86 / win-x64 / win-arm64
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          [xml]$props = Get-Content -LiteralPath 'Directory.Build.props' -Encoding UTF8
+          $tfms = @($props.Project.PropertyGroup.TaktWinUiTfms -split ';' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+          if ($tfms.Count -eq 0) {
+            throw 'Directory.Build.props missing TaktWinUiTfms'
+          }
+          $rids = @($props.Project.PropertyGroup.TaktPublishRids -split ';' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+          if ($rids.Count -eq 0) {
+            throw 'Directory.Build.props missing TaktPublishRids'
+          }
+
           $root = Join-Path $PWD 'artifacts/publish'
           if (Test-Path -LiteralPath $root) {
             Remove-Item -LiteralPath $root -Recurse -Force
           }
           New-Item -ItemType Directory -Force -Path $root | Out-Null
 
-          foreach ($rid in @('win-x86', 'win-x64', 'win-arm64')) {
-            $out = Join-Path $root $rid
-            New-Item -ItemType Directory -Force -Path $out | Out-Null
-            Write-Host "=== publish $rid ($env:TFM) ==="
-            & dotnet publish $env:PROJECT `
-              -c $env:CONFIG `
-              -f $env:TFM `
-              -r $rid `
-              --self-contained true `
-              -p:PublishTrimmed=false `
-              -p:WindowsAppSDKSelfContained=true `
-              -p:WindowsPackageType=None `
-              -o $out
-            if ($LASTEXITCODE -ne 0) {
-              throw "dotnet publish failed: $rid"
+          foreach ($tfm in $tfms) {
+            foreach ($rid in $rids) {
+              $out = Join-Path $root (Join-Path $tfm $rid)
+              New-Item -ItemType Directory -Force -Path $out | Out-Null
+              Write-Host "=== publish $tfm $rid ==="
+              & dotnet publish $env:PROJECT `
+                -c $env:CONFIG `
+                -f $tfm `
+                -r $rid `
+                --self-contained true `
+                -p:PublishTrimmed=false `
+                -p:WindowsAppSDKSelfContained=true `
+                -p:WindowsPackageType=None `
+                -o $out
+              if ($LASTEXITCODE -ne 0) {
+                throw "dotnet publish failed: $tfm $rid"
+              }
+              $exe = Join-Path $out 'Takt.Wpf.exe'
+              if (-not (Test-Path -LiteralPath $exe)) {
+                throw "missing $exe"
+              }
+              Write-Host "OK: $exe"
             }
-            $exe = Join-Path $out 'Takt.Wpf.exe'
-            if (-not (Test-Path -LiteralPath $exe)) {
-              throw "missing $exe"
-            }
-            Write-Host "OK: $exe"
           }
-
-          # 额外产出 windows-x86_64（与 win-x64 同内容，供下载命名）
-          $x64 = Join-Path $root 'win-x64'
-          $alias = Join-Path $root 'windows-x86_64'
-          if (Test-Path -LiteralPath $alias) {
-            Remove-Item -LiteralPath $alias -Recurse -Force
-          }
-          Copy-Item -LiteralPath $x64 -Destination $alias -Recurse
-          Write-Host "OK: $alias\Takt.Wpf.exe"
 
       - name: Upload publish artifacts
         uses: actions/upload-artifact@v4

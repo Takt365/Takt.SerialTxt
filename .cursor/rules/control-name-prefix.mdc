@@ -1,0 +1,61 @@
+---
+description: 控件 x:Name 必须带统一类型前缀
+globs: src/**/*.{cs,xaml}
+alwaysApply: true
+---
+
+# 控件命名前缀
+
+四个应用 `Views` / `Controls` 里的 `x:Name` 统一为「类型前缀 + 语义名」。禁止再用 `LanguageButton`、`KeywordBox` 这种后缀写法。
+
+## 前缀
+
+- `btn`：Button、HyperlinkButton、ToggleButton、DropDownButton
+- `txt`：TextBox、AutoSuggestBox
+- `pwd`：PasswordBox
+- `cmb`：ComboBox
+- `num`：NumberBox
+- `chk`：CheckBox
+- `rdo`：RadioButton
+- `tgl`：ToggleSwitch
+- `dtp`：CalendarDatePicker、DatePicker
+- `tim`：TimePicker
+- `tb`：TextBlock
+- `grd`：Grid
+- `pnl`：StackPanel
+- `brd`：Border
+- `nav`：NavigationView
+- `nvi`：NavigationViewItem
+- `tab`：TabView
+- `tbi`：TabViewItem
+- `fly`：MenuFlyout
+- `mfi`：MenuFlyoutItem
+- `ico`：FontIcon、SymbolIcon
+- `bar`：TitleBar
+- `web`：WebView2
+- `uc`：UserControl 与自定义控件实例
+- `dg`：DataGrid
+- `pic`：PersonPicture
+- `cp`：ContentPresenter
+- `col`：ColumnDefinition
+- `xf`：TranslateTransform
+
+## 用法
+
+- 交互控件必须有 `x:Name`。
+- 输入框按类别使用上表前缀，禁止全部叫 `txt`。
+- `ControlTemplate`、`VisualState` 内部件保持模板原名。
+- `DataTemplate` 内重复实例不加 `x:Name`。
+- 样式键如 `LanguageButtonStyle` 不是控件名，不改。
+
+```xml
+<!-- ❌ 禁止 -->
+<Button x:Name="LanguageButton" />
+<TextBox x:Name="KeywordBox" />
+<ComboBox />
+
+<!-- ✅ 必须 -->
+<Button x:Name="btnLanguage" />
+<TextBox x:Name="txtKeyword" />
+<ComboBox x:Name="cmbGrantRole" />
+```

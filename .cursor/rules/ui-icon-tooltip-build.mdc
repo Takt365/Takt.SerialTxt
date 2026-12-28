@@ -1,0 +1,41 @@
+---
+description: 图标语义一致、控件必须有提示文本、每改一处就编译
+globs: src/**/*.{cs,xaml}
+alwaysApply: true
+---
+
+# 图标 · 提示文本 · 编译
+
+四个应用 `Takt.SerialScan` / `Takt.EcnTxt` / `Takt.SerialTxt` / `Takt.MesAccdb` 共用本规则。
+
+## 图标
+
+- 图标必须符合按钮语义，禁止拿相近图标凑合。
+- 同一动作在四个应用、菜单、登录页、工具栏保持同一图标。
+- 浏览用文件夹，读取并预览用预览，查询用放大镜。浏览图标不得与查询、预览混用。
+- `SymbolIcon` 以实际画出的字形为准，不以枚举名字为准。WinUI `Symbol.OpenFile`、`Symbol.Preview` 若画出的不是文件夹或预览，改用对应 `FontIcon` 字形。
+
+## 提示文本
+
+- 按钮、导航项、图标按钮、开关必须设置 `ToolTipService.ToolTip`。
+- 提示文本走本地化键，与按钮动作一致。禁止空白提示，禁止用无关文案。
+- 提示文本里数据库称谓必须统一：一律写「数据库」，不写「DB」。设变目标库写「设变数据库」。
+
+```xml
+<!-- ❌ 禁止 -->
+<Button Content="浏览" />
+
+<!-- ✅ 必须 -->
+<Button ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.browse.hint'}">
+  <StackPanel Orientation="Horizontal" Spacing="8">
+    <FontIcon Glyph="&#xE8DA;" FontSize="16" />
+    <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.browse.label'}" />
+  </StackPanel>
+</Button>
+```
+
+## 编译
+
+- 每修改一处，立即编译受影响项目。
+- 编译失败先修到 0 错误，再改下一处。
+- 未编译通过，不得报告该项已完成。

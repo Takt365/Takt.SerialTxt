@@ -1,0 +1,35 @@
+---
+description: 强制禁止任何兼容代码
+globs: src/**/*.{cs,xaml}
+alwaysApply: true
+---
+
+# 禁止兼容代码
+
+强制：本应用为全新项目。不允许任何兼容代码。只保留当前结构、当前键、当前权限、当前表字段。
+
+## 禁止
+
+- 兼容、迁移、回填、别名、双匹配、旧键旧码、旧种子、旧列改名、旧表字段回填。
+- 为旧数据补角色、补 UserType、补空列、补空权限。
+- 同一匹配里同时写当前码与旧码、当前键与旧键。
+- `Legacy`、`Migrate`、`Backfill`、`兼容`、`旧键`、`旧码`、`旧种子` 这类兼容实现与注释。
+- 仅授予父菜单时展开全部子页签、用其他菜单权限顶替当前页签权限。
+- 为历史库、历史配置、历史权限、历史翻译键保留兼容分支或开关。
+
+## 保留
+
+- 当前 CodeFirst 建表与当前列 DEFAULT。
+- 当前种子：缺失则插入，已存在不改写业务字段。
+- 当前多语言：缺译文时回落 zh-CN。
+- 当前业务字段。
+
+```csharp
+// ❌ 禁止
+if (byName.TryGetValue(item.UserName, out var row) && string.IsNullOrWhiteSpace(row.UserType))
+    row.UserType = item.UserType;
+
+// ✅ 必须
+if (byName.ContainsKey(item.UserName))
+    continue;
+```

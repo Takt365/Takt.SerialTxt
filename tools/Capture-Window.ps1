@@ -4,7 +4,8 @@
     [Parameter(Mandatory = $true)]
     [string]$OutputPath,
     [string]$WindowTitleContains = "",
-    [int]$ProcessId = 0
+    [int]$ProcessId = 0,
+    [switch]$PreferScreenCapture
 )
 
 Add-Type -AssemblyName System.Drawing
@@ -57,19 +58,41 @@ public static class TaktCaptureNative {
 }
 "@
 
-function Test-MostlyUniform([System.Drawing.Bitmap]$bmp) {
+function Get-CaptureStats([System.Drawing.Bitmap]$bmp) {
     $counts = @{}
-    $stepX = [Math]::Max(1, [int]($bmp.Width / 12))
-    $stepY = [Math]::Max(1, [int]($bmp.Height / 12))
+    $stepX = [Math]::Max(1, [int]($bmp.Width / 16))
+    $stepY = [Math]::Max(1, [int]($bmp.Height / 16))
+    $total = 0
+    $bright = 0
+    $hasUiBlue = $false
+    $hasDarkText = $false
     for ($y = 8; $y -lt $bmp.Height; $y += $stepY) {
         for ($x = 8; $x -lt $bmp.Width; $x += $stepX) {
             $c = $bmp.GetPixel($x, $y)
+            $total++
+            if ($c.R -gt 245 -and $c.G -gt 245 -and $c.B -gt 245) { $bright++ }
+            if ($c.B -gt 160 -and $c.R -lt 140 -and $c.G -lt 190) { $hasUiBlue = $true }
+            if ($c.R -lt 70 -and $c.G -lt 70 -and $c.B -lt 70) { $hasDarkText = $true }
             $key = "{0},{1},{2}" -f $c.R, $c.G, $c.B
             if (-not $counts.ContainsKey($key)) { $counts[$key] = 0 }
             $counts[$key]++
         }
     }
-    return ($counts.Count -lt 8)
+    return [pscustomobject]@{
+        Unique = $counts.Count
+        BrightRatio = if ($total -gt 0) { $bright / [double]$total } else { 1 }
+        HasUiBlue = $hasUiBlue
+        HasDarkText = $hasDarkText
+    }
+}
+
+function Test-BadCapture([System.Drawing.Bitmap]$bmp) {
+    $s = Get-CaptureStats $bmp
+    # 纯白/纯色空白；主界面控件少时采样色可能只有 6~9 种，不能按 10 色卡死
+    if ($s.Unique -le 2) { return $true }
+    if ($s.BrightRatio -ge 0.995 -and -not $s.HasUiBlue -and -not $s.HasDarkText) { return $true }
+    if ($s.Unique -gt 90 -and -not $s.HasUiBlue -and -not $s.HasDarkText) { return $true }
+    return $false
 }
 
 $proc = $null
@@ -84,15 +107,34 @@ if ($null -eq $proc) {
 
 $hwnd = [IntPtr]::Zero
 $title = ""
-$deadline = (Get-Date).AddSeconds(20)
+$deadline = (Get-Date).AddSeconds(25)
 while ((Get-Date) -lt $deadline) {
     $windows = [TaktCaptureNative]::FindWindows([uint32]$proc.Id, $WindowTitleContains)
     if ($windows.Count -gt 0) {
-        $hwnd = $windows[0]
-        $sb = New-Object System.Text.StringBuilder 512
-        [void][TaktCaptureNative]::GetWindowText($hwnd, $sb, $sb.Capacity)
-        $title = $sb.ToString()
-        break
+        $bestArea = 0
+        foreach ($candidate in $windows) {
+            $tmp = New-Object System.Text.StringBuilder 512
+            [void][TaktCaptureNative]::GetWindowText($candidate, $tmp, $tmp.Capacity)
+            $candidateTitle = $tmp.ToString()
+            if (-not [string]::IsNullOrWhiteSpace($WindowTitleContains) -and
+                $candidateTitle.IndexOf($WindowTitleContains, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) {
+                continue
+            }
+            $rectCandidate = New-Object TaktCaptureNative+RECT
+            [void][TaktCaptureNative]::GetWindowRect($candidate, [ref]$rectCandidate)
+            $cw = $rectCandidate.Right - $rectCandidate.Left
+            $ch = $rectCandidate.Bottom - $rectCandidate.Top
+            if ($cw -lt 200 -or $ch -lt 200) { continue }
+            $area = $cw * $ch
+            if ($area -gt $bestArea) {
+                $hwnd = $candidate
+                $bestArea = $area
+                $title = $candidateTitle
+            }
+        }
+        if ($hwnd -ne [IntPtr]::Zero) {
+            break
+        }
     }
     Start-Sleep -Milliseconds 400
     $proc.Refresh()
@@ -101,42 +143,76 @@ if ($hwnd -eq [IntPtr]::Zero) {
     throw "No window found for process '$ProcessName' title*'$WindowTitleContains'."
 }
 
-[void][TaktCaptureNative]::ShowWindow($hwnd, 9) # SW_RESTORE
-[void][TaktCaptureNative]::SetWindowPos(
-    $hwnd, [TaktCaptureNative]::HWND_TOPMOST, 0, 0, 0, 0,
-    [TaktCaptureNative]::SWP_NOMOVE -bor [TaktCaptureNative]::SWP_NOSIZE -bor [TaktCaptureNative]::SWP_SHOWWINDOW)
-[void][TaktCaptureNative]::SetForegroundWindow($hwnd)
-Start-Sleep -Milliseconds 600
-
-$rect = New-Object TaktCaptureNative+RECT
-[void][TaktCaptureNative]::GetWindowRect($hwnd, [ref]$rect)
-$w = $rect.Right - $rect.Left
-$h = $rect.Bottom - $rect.Top
+$w = 0
+$h = 0
+for ($attempt = 1; $attempt -le 6; $attempt++) {
+    [void][TaktCaptureNative]::ShowWindow($hwnd, 9)
+    [void][TaktCaptureNative]::SetWindowPos(
+        $hwnd, [TaktCaptureNative]::HWND_TOPMOST, 0, 0, 0, 0,
+        [TaktCaptureNative]::SWP_NOMOVE -bor [TaktCaptureNative]::SWP_NOSIZE -bor [TaktCaptureNative]::SWP_SHOWWINDOW)
+    [void][TaktCaptureNative]::SetForegroundWindow($hwnd)
+    Start-Sleep -Milliseconds 800
+    $rect = New-Object TaktCaptureNative+RECT
+    [void][TaktCaptureNative]::GetWindowRect($hwnd, [ref]$rect)
+    $w = $rect.Right - $rect.Left
+    $h = $rect.Bottom - $rect.Top
+    if ($w -gt 1 -and $h -gt 1) {
+        break
+    }
+    $windows = [TaktCaptureNative]::FindWindows([uint32]$proc.Id, $WindowTitleContains)
+    $bestArea = 0
+    foreach ($candidate in $windows) {
+        $rectCandidate = New-Object TaktCaptureNative+RECT
+        [void][TaktCaptureNative]::GetWindowRect($candidate, [ref]$rectCandidate)
+        $cw = $rectCandidate.Right - $rectCandidate.Left
+        $ch = $rectCandidate.Bottom - $rectCandidate.Top
+        if ($cw -lt 200 -or $ch -lt 200) { continue }
+        $area = $cw * $ch
+        if ($area -gt $bestArea) {
+            $hwnd = $candidate
+            $bestArea = $area
+        }
+    }
+}
 if ($w -le 1 -or $h -le 1) {
     throw "Invalid window size ${w}x${h}."
 }
 
 $bmp = New-Object System.Drawing.Bitmap $w, $h
-$g = [System.Drawing.Graphics]::FromImage($bmp)
-$hdc = $g.GetHdc()
-$ok = [TaktCaptureNative]::PrintWindow($hwnd, $hdc, 2)
-$g.ReleaseHdc($hdc)
-$g.Dispose()
+$ok = $false
+if (-not $PreferScreenCapture) {
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $hdc = $g.GetHdc()
+    $ok = [TaktCaptureNative]::PrintWindow($hwnd, $hdc, 2)
+    $g.ReleaseHdc($hdc)
+    $g.Dispose()
+}
 
-if ((-not $ok) -or (Test-MostlyUniform $bmp)) {
+if ($PreferScreenCapture -or (-not $ok) -or (Test-BadCapture $bmp)) {
     $bmp.Dispose()
     $bmp = New-Object System.Drawing.Bitmap $w, $h
     $g2 = [System.Drawing.Graphics]::FromImage($bmp)
-    $hdcDest = $g2.GetHdc()
-    $hdcSrc = [TaktCaptureNative]::GetWindowDC($hwnd)
     $blt = $false
-    if ($hdcSrc -ne [IntPtr]::Zero) {
-        $blt = [TaktCaptureNative]::BitBlt($hdcDest, 0, 0, $w, $h, $hdcSrc, 0, 0, [TaktCaptureNative]::SRCCOPY)
-        [void][TaktCaptureNative]::ReleaseDC($hwnd, $hdcSrc)
+    if (-not $PreferScreenCapture) {
+        $hdcDest = $g2.GetHdc()
+        $hdcSrc = [TaktCaptureNative]::GetWindowDC($hwnd)
+        if ($hdcSrc -ne [IntPtr]::Zero) {
+            $blt = [TaktCaptureNative]::BitBlt($hdcDest, 0, 0, $w, $h, $hdcSrc, 0, 0, [TaktCaptureNative]::SRCCOPY)
+            [void][TaktCaptureNative]::ReleaseDC($hwnd, $hdcSrc)
+        }
+        $g2.ReleaseHdc($hdcDest)
     }
-    $g2.ReleaseHdc($hdcDest)
-    if ((-not $blt) -or (Test-MostlyUniform $bmp)) {
+    if ($PreferScreenCapture -or (-not $blt) -or (Test-BadCapture $bmp)) {
+        Start-Sleep -Milliseconds 400
+        [void][TaktCaptureNative]::SetForegroundWindow($hwnd)
+        Start-Sleep -Milliseconds 300
+        [void][TaktCaptureNative]::GetWindowRect($hwnd, [ref]$rect)
         $g2.CopyFromScreen($rect.Left, $rect.Top, 0, 0, (New-Object System.Drawing.Size $w, $h))
+        if (Test-BadCapture $bmp) {
+            $g2.Dispose()
+            $bmp.Dispose()
+            throw "Capture looks empty or like desktop wallpaper (WinUI). Retry after opaque backdrop."
+        }
     }
     $g2.Dispose()
 }

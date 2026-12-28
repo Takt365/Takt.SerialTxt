@@ -8,14 +8,15 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Takt.Models\Takt.Models.csproj" />
-    <ProjectReference Include="..\Takt.Infrastructure\Takt.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.1" />
+    <PackageReference Include="Mapster" Version="10.0.14" />
+    <PackageReference Include="FluentValidation" Version="12.2.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
     <PackageReference Include="Serilog" Version="4.4.2" />
     <PackageReference Include="SqlSugarCore" Version="5.1.4.222" />
-    <PackageReference Include="System.Management" Version="11.0.1" />
-    <PackageReference Include="System.Text.Json" Version="11.0.1" />
+    <PackageReference Include="System.Management" Version="8.0.0" Condition="!$(TargetFramework.StartsWith('net10'))" />
+    <PackageReference Include="System.Management" Version="11.0.1" Condition="$(TargetFramework.StartsWith('net10'))" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
 </Project>

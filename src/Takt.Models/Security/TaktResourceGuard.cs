@@ -12,6 +12,7 @@
 
 using System.Runtime;
 using System.Runtime.CompilerServices;
+using Takt.Models.Common;
 
 namespace Takt.Models.Security;
 
@@ -35,8 +36,12 @@ public static class TaktResourceGuard
     /// <summary>
     /// 按行号周期性预检栈（迭代长循环防栈耗尽）。
     /// </summary>
-    /// <param name="lineNo">当前行号（1 起）。</param>
-    /// <param name="interval">间隔；默认每 256 行。</param>
+    /// <param name="lineNo">
+    /// 当前行号（1 起）。
+    /// </param>
+    /// <param name="interval">
+    /// 间隔；默认每 256 行。
+    /// </param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void EnsureExecutionStackEvery(int lineNo, int interval = 256)
     {
@@ -49,7 +54,9 @@ public static class TaktResourceGuard
     /// <summary>
     /// 大分配前用 <see cref="MemoryFailPoint"/> 预留内存；不足则转为 <see cref="OutOfMemoryException"/>。
     /// </summary>
-    /// <param name="megabytes">需预留的兆字节数。</param>
+    /// <param name="megabytes">
+    /// 需预留的兆字节数。
+    /// </param>
     /// <exception cref="OutOfMemoryException">可用内存不足。</exception>
     public static void EnsureFreeMemoryMiB(int megabytes)
     {
@@ -66,7 +73,9 @@ public static class TaktResourceGuard
         catch (InsufficientMemoryException ex)
         {
             throw new OutOfMemoryException(
-                $"可用内存不足（预检需要约 {megabytes} MiB），已中止以防内存溢出。",
+                TaktUiRuntime.Fill(
+                    "ui.text.insufficientmemoryavailablepreflightrequ2f6e9a.message",
+                    ("megabytes", megabytes.ToString())),
                 ex);
         }
         catch (OutOfMemoryException)
@@ -78,10 +87,18 @@ public static class TaktResourceGuard
     /// <summary>
     /// 按即将读入的文件字节估算预留 MiB（含解析对象开销系数），并执行内存预检。
     /// </summary>
-    /// <param name="fileBytes">文件字节数。</param>
-    /// <param name="overheadFactor">相对文件大小的倍数；默认 4。</param>
-    /// <param name="baseMiB">固定附加预留。</param>
-    /// <param name="capMiB">单次预检上限，避免 MemoryFailPoint 参数过大。</param>
+    /// <param name="fileBytes">
+    /// 文件字节数。
+    /// </param>
+    /// <param name="overheadFactor">
+    /// 相对文件大小的倍数；默认 4。
+    /// </param>
+    /// <param name="baseMiB">
+    /// 固定附加预留。
+    /// </param>
+    /// <param name="capMiB">
+    /// 单次预检上限，避免 MemoryFailPoint 参数过大。
+    /// </param>
     public static void EnsureFreeMemoryForFile(
         long fileBytes,
         int overheadFactor = 4,
@@ -100,10 +117,18 @@ public static class TaktResourceGuard
     /// <summary>
     /// 按行数估算导出/序列化预留，并执行内存预检。
     /// </summary>
-    /// <param name="rowCount">行数。</param>
-    /// <param name="bytesPerRow">粗估每行字节。</param>
-    /// <param name="baseMiB">固定附加预留。</param>
-    /// <param name="capMiB">上限。</param>
+    /// <param name="rowCount">
+    /// 行数。
+    /// </param>
+    /// <param name="bytesPerRow">
+    /// 粗估每行字节。
+    /// </param>
+    /// <param name="baseMiB">
+    /// 固定附加预留。
+    /// </param>
+    /// <param name="capMiB">
+    /// 上限。
+    /// </param>
     public static void EnsureFreeMemoryForRows(
         int rowCount,
         int bytesPerRow = 512,

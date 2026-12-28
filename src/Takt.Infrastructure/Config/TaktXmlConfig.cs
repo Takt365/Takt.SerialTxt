@@ -1,5 +1,5 @@
 // ========================================
-// 项目名称：节拍·Takt.MesAccdb
+// 项目名称：节拍·Takt.SerialTxt
 // 命名空间：Takt.Infrastructure.Config
 // 文件名称：TaktXmlConfig.cs
 // 创建时间：2026-12-15
@@ -14,6 +14,8 @@ using System.Xml;
 using Serilog;
 using Takt.Infrastructure.Security;
 using Takt.Models.Options;
+using Takt.Models.Helpers;
+using Takt.Models.Security;
 
 namespace Takt.Infrastructure.Config;
 
@@ -27,31 +29,47 @@ namespace Takt.Infrastructure.Config;
 /// </remarks>
 public static class TaktXmlConfig
 {
-    /// <summary>FTP 配置文件名。</summary>
+    /// <summary>
+    /// FTP 配置文件名。
+    /// </summary>
     public const string FtpSettingFileName = "SerialTxtFtpSetting.xml";
 
-    /// <summary>邮件配置文件名（上传完成 + 设变提醒）。</summary>
+    /// <summary>
+    /// 邮件配置文件名（上传完成 + 设变提醒）。
+    /// </summary>
     public const string MailFileName = "SerialTxtMail.xml";
 
-    /// <summary>定时任务配置文件名。</summary>
+    /// <summary>
+    /// 定时任务配置文件名。
+    /// </summary>
     public const string TaskFileName = "SerialTxtTask.xml";
 
-    /// <summary>下载/备份目录记忆文件名。</summary>
+    /// <summary>
+    /// 下载/备份目录记忆文件名。
+    /// </summary>
     public const string DirsFileName = "SerialTxtDirs.xml";
 
-    /// <summary>SerialTxtFtpSetting.xml 的程序目录绝对路径。</summary>
+    /// <summary>
+    /// SerialTxtFtpSetting.xml 的程序目录绝对路径。
+    /// </summary>
     public static string FtpSettingPath
         => Path.Combine(AppContext.BaseDirectory, FtpSettingFileName);
 
-    /// <summary>SerialTxtMail.xml 的程序目录绝对路径。</summary>
+    /// <summary>
+    /// SerialTxtMail.xml 的程序目录绝对路径。
+    /// </summary>
     public static string MailPath
         => Path.Combine(AppContext.BaseDirectory, MailFileName);
 
-    /// <summary>SerialTxtTask.xml 的程序目录绝对路径。</summary>
+    /// <summary>
+    /// SerialTxtTask.xml 的程序目录绝对路径。
+    /// </summary>
     public static string TaskPath
         => Path.Combine(AppContext.BaseDirectory, TaskFileName);
 
-    /// <summary>SerialTxtDirs.xml 的程序目录绝对路径。</summary>
+    /// <summary>
+    /// SerialTxtDirs.xml 的程序目录绝对路径。
+    /// </summary>
     public static string DirsPath
         => Path.Combine(AppContext.BaseDirectory, DirsFileName);
 
@@ -73,22 +91,22 @@ public static class TaktXmlConfig
 
         var portText = Read(path, server, "Port");
         var port = 21;
-        if (!string.IsNullOrWhiteSpace(portText) && int.TryParse(portText.Trim(), out var parsedPort) && parsedPort is > 0 and <= 65535)
+        if (!TaktStringHelper.IsNullOrWhiteSpace(portText) && int.TryParse(portText.Trim(), out var parsedPort) && parsedPort is > 0 and <= 65535)
             port = parsedPort;
 
         var timeoutText = Read(path, server, "TimeoutSeconds");
         var timeout = 60;
-        if (!string.IsNullOrWhiteSpace(timeoutText) && int.TryParse(timeoutText.Trim(), out var parsedTimeout) && parsedTimeout > 0)
+        if (!TaktStringHelper.IsNullOrWhiteSpace(timeoutText) && int.TryParse(timeoutText.Trim(), out var parsedTimeout) && parsedTimeout > 0)
             timeout = parsedTimeout;
 
         var maxAttemptsText = Read(path, retry, "MaxAttempts");
         var maxAttempts = 3;
-        if (!string.IsNullOrWhiteSpace(maxAttemptsText) && int.TryParse(maxAttemptsText.Trim(), out var parsedAttempts) && parsedAttempts > 0)
+        if (!TaktStringHelper.IsNullOrWhiteSpace(maxAttemptsText) && int.TryParse(maxAttemptsText.Trim(), out var parsedAttempts) && parsedAttempts > 0)
             maxAttempts = parsedAttempts;
 
         var retryDelayText = Read(path, retry, "RetryDelaySeconds");
         var retryDelay = 5;
-        if (!string.IsNullOrWhiteSpace(retryDelayText) && int.TryParse(retryDelayText.Trim(), out var parsedDelay) && parsedDelay >= 0)
+        if (!TaktStringHelper.IsNullOrWhiteSpace(retryDelayText) && int.TryParse(retryDelayText.Trim(), out var parsedDelay) && parsedDelay >= 0)
             retryDelay = parsedDelay;
 
         var createRemote = Read(path, paths, "CreateRemoteDir");
@@ -104,7 +122,7 @@ public static class TaktXmlConfig
             TimeoutSeconds = timeout,
             Encoding = FirstNonEmpty(Read(path, server, "Encoding"), "utf-8"),
             User = Read(path, credentials, "UserName"),
-            Password = TaktDpapi.Unprotect(Read(path, credentials, "PasswordEncrypted")),
+            Password = RequirePassword(path, Read(path, credentials, "PasswordEncrypted")),
             RemoteDir = FirstNonEmpty(Read(path, paths, "RemoteRoot"), "/DTA_SerialData"),
             CreateRemoteDir = createRemoteDir,
             FilePattern = FirstNonEmpty(Read(path, paths, "FilePattern"), "sndta.txt"),
@@ -126,7 +144,7 @@ public static class TaktXmlConfig
         var modeText = Read(path, "/Root/Task", "Mode");
         var dateText = Read(path, "/Root/Task", "Date");
         var timeText = Read(path, "/Root/Task", "Time");
-        if (string.IsNullOrWhiteSpace(modeText) || string.IsNullOrWhiteSpace(dateText) || string.IsNullOrWhiteSpace(timeText))
+        if (TaktStringHelper.IsNullOrWhiteSpace(modeText) || TaktStringHelper.IsNullOrWhiteSpace(dateText) || TaktStringHelper.IsNullOrWhiteSpace(timeText))
             return false;
         if (!DateTime.TryParse(dateText, out var date))
             return false;
@@ -155,25 +173,30 @@ public static class TaktXmlConfig
         downloadDirectory = string.Empty;
         backupDirectory = string.Empty;
         var path = DirsPath;
-        if (!File.Exists(path))
-            return false;
-
-        rootDirectory = (Read(path, "/Root/Dirs", "Root") ?? string.Empty).Trim();
-        downloadDirectory = (Read(path, "/Root/Dirs", "Download") ?? string.Empty).Trim();
-        backupDirectory = (Read(path, "/Root/Dirs", "Backup") ?? string.Empty).Trim();
-        if (string.IsNullOrWhiteSpace(downloadDirectory) || string.IsNullOrWhiteSpace(backupDirectory))
-            return false;
-
-        if (string.IsNullOrWhiteSpace(rootDirectory))
+        if (File.Exists(path))
         {
-            var downloadParent = Path.GetDirectoryName(Path.GetFullPath(downloadDirectory));
-            var backupParent = Path.GetDirectoryName(Path.GetFullPath(backupDirectory));
-            if (!string.IsNullOrWhiteSpace(downloadParent)
+            rootDirectory = (Read(path, "/Root/Dirs", "Root") ?? string.Empty).Trim();
+            downloadDirectory = (Read(path, "/Root/Dirs", "Download") ?? string.Empty).Trim();
+            backupDirectory = (Read(path, "/Root/Dirs", "Backup") ?? string.Empty).Trim();
+        }
+
+        if (TaktStringHelper.IsNullOrWhiteSpace(downloadDirectory) || TaktStringHelper.IsNullOrWhiteSpace(backupDirectory))
+        {
+            if (!TaktAppSettingsConfig.TryLoadDirectories(out downloadDirectory, out backupDirectory))
+                return false;
+            rootDirectory = string.Empty;
+        }
+
+        if (TaktStringHelper.IsNullOrWhiteSpace(rootDirectory))
+        {
+            var downloadParent = Path.GetDirectoryName(Takt.Models.Security.TaktPathGuard.RequireLocalPath(downloadDirectory));
+            var backupParent = Path.GetDirectoryName(Takt.Models.Security.TaktPathGuard.RequireLocalPath(backupDirectory));
+            if (!TaktStringHelper.IsNullOrWhiteSpace(downloadParent)
                 && string.Equals(downloadParent, backupParent, StringComparison.OrdinalIgnoreCase))
                 rootDirectory = downloadParent;
         }
 
-        return !string.IsNullOrWhiteSpace(rootDirectory);
+        return !TaktStringHelper.IsNullOrWhiteSpace(rootDirectory);
     }
 
     /// <summary>
@@ -193,6 +216,7 @@ public static class TaktXmlConfig
         node.SetAttribute("Backup", backupDirectory.Trim());
         root.AppendChild(node);
         doc.Save(path);
+        TaktAppSettingsConfig.SaveDirectories(downloadDirectory, backupDirectory);
         Log.Information(
             "目录已保存 File={File} Root={Root} Download={Download} Backup={Backup}",
             path,
@@ -215,8 +239,8 @@ public static class TaktXmlConfig
         doc.AppendChild(root);
         var node = doc.CreateElement("Task");
         node.SetAttribute("Mode", task.Mode);
-        node.SetAttribute("Date", task.Date.ToString("yyyy-MM-dd"));
-        node.SetAttribute("Time", task.Time.ToString(@"hh\:mm\:ss"));
+        node.SetAttribute("Date", TaktDateHelper.FormatDate(task.Date));
+        node.SetAttribute("Time", TaktDateHelper.FormatClock(task.Time));
         node.SetAttribute("WeekDays", task.IsWeekly ? task.NormalizeWeekDays() : string.Empty);
         node.SetAttribute("MonthDay", task.IsMonthly ? task.MonthDay.ToString() : string.Empty);
         root.AppendChild(node);
@@ -226,8 +250,8 @@ public static class TaktXmlConfig
             existed ? "覆盖" : "保存",
             path,
             task.Mode,
-            task.Date.ToString("yyyy-MM-dd"),
-            task.Time.ToString(@"hh\:mm\:ss"),
+            TaktDateHelper.FormatDate(task.Date),
+            TaktDateHelper.FormatClock(task.Time),
             task.WeekDays,
             task.MonthDay);
     }
@@ -272,12 +296,12 @@ public static class TaktXmlConfig
         var senderNode = rootNode + "/Sender";
         var portText = Read(path, smtpNode, "Port");
         var port = 587;
-        if (!string.IsNullOrWhiteSpace(portText) && int.TryParse(portText.Trim(), out var parsedPort) && parsedPort is > 0 and <= 65535)
+        if (!TaktStringHelper.IsNullOrWhiteSpace(portText) && int.TryParse(portText.Trim(), out var parsedPort) && parsedPort is > 0 and <= 65535)
             port = parsedPort;
 
         var timeoutText = Read(path, smtpNode, "TimeoutSeconds");
         var timeout = 30;
-        if (!string.IsNullOrWhiteSpace(timeoutText) && int.TryParse(timeoutText.Trim(), out var parsedTimeout) && parsedTimeout > 0)
+        if (!TaktStringHelper.IsNullOrWhiteSpace(timeoutText) && int.TryParse(timeoutText.Trim(), out var parsedTimeout) && parsedTimeout > 0)
             timeout = parsedTimeout;
 
         var cipher = Read(path, senderNode, "PasswordEncrypted");
@@ -314,7 +338,7 @@ public static class TaktXmlConfig
     /// </summary>
     private static string NormalizeSmtpSecurity(string raw)
     {
-        if (string.IsNullOrWhiteSpace(raw))
+        if (TaktStringHelper.IsNullOrWhiteSpace(raw))
             return "StartTls";
 
         var value = raw.Trim();
@@ -341,8 +365,7 @@ public static class TaktXmlConfig
         var list = new List<TaktMailAddress>();
         try
         {
-            var doc = new XmlDocument();
-            doc.Load(path);
+            var doc = TaktConfigGuard.LoadXml(path);
             var nodes = doc.SelectNodes(xpath);
             if (nodes is null)
                 return list;
@@ -367,16 +390,118 @@ public static class TaktXmlConfig
         return list;
     }
 
+    /// <summary>
+    /// 列出 FTP 与邮件配置中的 PasswordEncrypted。
+    /// </summary>
+    /// <returns>
+    /// 已存在文件中的密码节点。
+    /// </returns>
+    public static IReadOnlyList<TaktXmlPasswordSlot> ListPasswordSlots()
+    {
+        var slots = new List<TaktXmlPasswordSlot>();
+        AddSlot(slots, FtpSettingPath, "/Root/Ftp/Credentials", "FTP");
+        AddSlot(slots, MailPath, "/Root/Upload/Sender", "邮件");
+        AddSlot(slots, MailPath, "/Root/ecn/Sender", "邮件");
+        return slots;
+    }
+
+    /// <summary>
+    /// 把指定节点的 PasswordEncrypted 写成当前 Windows 用户密文。
+    /// </summary>
+    /// <param name="path">
+    /// XML 文件路径。
+    /// </param>
+    /// <param name="nodePath">
+    /// 含 PasswordEncrypted 的节点路径。
+    /// </param>
+    /// <param name="cipher">
+    /// 当前用户 DPAPI Base64 密文。
+    /// </param>
+    public static void SavePasswordEncrypted(string path, string nodePath, string cipher)
+    {
+        if (TaktStringHelper.IsNullOrWhiteSpace(cipher))
+            throw new InvalidOperationException("PasswordEncrypted 不能为空。");
+
+        var doc = TaktConfigGuard.LoadXml(path);
+        var node = doc.SelectSingleNode(nodePath) as XmlElement
+            ?? throw new InvalidOperationException("未找到密码节点 " + nodePath + "。");
+        node.SetAttribute("PasswordEncrypted", cipher.Trim());
+        doc.Save(path);
+        Log.Information(
+            "PasswordEncrypted 已按当前 Windows 用户重新加密 File={File} Node={Node} CipherLen={Len}",
+            path,
+            nodePath,
+            cipher.Trim().Length);
+    }
+
+    /// <summary>
+    /// 文件和节点都存在时加入密码槽。
+    /// </summary>
+    /// <param name="slots">
+    /// 结果列表。
+    /// </param>
+    /// <param name="path">
+    /// XML 文件路径。
+    /// </param>
+    /// <param name="nodePath">
+    /// 节点路径。
+    /// </param>
+    /// <param name="kind">
+    /// 密码用途，FTP 或邮件。
+    /// </param>
+    private static void AddSlot(List<TaktXmlPasswordSlot> slots, string path, string nodePath, string kind)
+    {
+        if (!File.Exists(path))
+            return;
+
+        var cipher = Read(path, nodePath, "PasswordEncrypted");
+        var account = Read(path, nodePath, "UserName");
+        if (TaktStringHelper.IsNullOrWhiteSpace(cipher) && TaktStringHelper.IsNullOrWhiteSpace(account))
+            return;
+
+        slots.Add(new TaktXmlPasswordSlot
+        {
+            FilePath = path,
+            NodePath = nodePath,
+            Kind = kind,
+            Account = account,
+            Cipher = cipher
+        });
+    }
+
+    /// <summary>
+    /// 解密 PasswordEncrypted。失败时抛出，不把空串当作密码。
+    /// </summary>
+    /// <param name="path">
+    /// 配置文件路径。
+    /// </param>
+    /// <param name="cipher">
+    /// PasswordEncrypted 密文。
+    /// </param>
+    /// <returns>
+    /// 明文密码。
+    /// </returns>
+    private static string RequirePassword(string path, string cipher)
+    {
+        var result = TaktDpapi.UnprotectDetailed(cipher);
+        if (!result.Success)
+        {
+            throw new InvalidOperationException(
+                Path.GetFileName(path) + " 的 PasswordEncrypted 必须是 Windows DPAPI（CurrentUser）Base64 密文，当前用户解密失败：" + result.Status + "。");
+        }
+
+        return result.PlainText;
+    }
+
     private static string Read(string path, string node, string attribute)
     {
         try
         {
-            var doc = new XmlDocument();
-            doc.Load(path);
+            var doc = TaktConfigGuard.LoadXml(path);
             var xn = doc.SelectSingleNode(node);
             if (xn is null)
                 return string.Empty;
-            if (string.IsNullOrEmpty(attribute))
+            if (TaktStringHelper.IsNullOrEmpty(attribute))
                 return xn.InnerText?.Trim() ?? string.Empty;
             return xn.Attributes?[attribute]?.Value?.Trim() ?? string.Empty;
         }
@@ -391,10 +516,47 @@ public static class TaktXmlConfig
     {
         foreach (var value in values)
         {
-            if (!string.IsNullOrWhiteSpace(value))
+            if (!TaktStringHelper.IsNullOrWhiteSpace(value))
                 return value.Trim();
         }
 
         return string.Empty;
     }
+}
+
+/// <summary>
+/// XML 中一处 PasswordEncrypted。
+/// </summary>
+/// <remarks>
+/// Kind 为 FTP 或邮件。Cipher 为 Windows DPAPI（CurrentUser）Base64。
+/// </remarks>
+public sealed class TaktXmlPasswordSlot
+{
+    /// <summary>
+    /// 配置文件绝对路径。
+    /// </summary>
+    public string FilePath { get; init; } = string.Empty;
+
+    /// <summary>
+    /// 含 PasswordEncrypted 的节点路径。
+    /// </summary>
+    public string NodePath { get; init; } = string.Empty;
+
+    /// <summary>
+    /// 密码用途。
+    /// </summary>
+    /// <remarks>
+    /// 取值：FTP、邮件。
+    /// </remarks>
+    public string Kind { get; init; } = string.Empty;
+
+    /// <summary>
+    /// 账号。
+    /// </summary>
+    public string Account { get; init; } = string.Empty;
+
+    /// <summary>
+    /// PasswordEncrypted 密文。
+    /// </summary>
+    public string Cipher { get; init; } = string.Empty;
 }

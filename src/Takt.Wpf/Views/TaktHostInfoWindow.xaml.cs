@@ -4,7 +4,7 @@
 // 文件名称：TaktHostInfoWindow.xaml.cs
 // 创建时间：2026-12-15
 // 创建人：Takt365(Cursor AI)
-// 功能描述：计算机信息弹窗（WinUI Gallery：Mica + TitleBar）。
+// 功能描述：登录关于窗：仅展示主机摘要，详细清单在系统信息页。
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -12,14 +12,18 @@
 
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
-using Takt.Wpf.Helpers;
 using Takt.Wpf.ViewModels;
+using Takt.Wpf.Services;
+using Takt.Wpf.Localization;
 
 namespace Takt.Wpf.Views;
 
 /// <summary>
-/// 计算机信息窗体。
+/// 登录关于窗。
 /// </summary>
+/// <remarks>
+/// 只保留主机摘要卡片。BIOS、进程、服务等详细清单在系统信息页。
+/// </remarks>
 public sealed partial class TaktHostInfoWindow : Window
 {
     /// <summary>
@@ -28,15 +32,19 @@ public sealed partial class TaktHostInfoWindow : Window
     public TaktLoginViewModel ViewModel { get; }
 
     /// <summary>
-    /// 构造函数。
+    /// 构造登录关于窗。
     /// </summary>
+    /// <param name="viewModel">
+    /// 登录视图模型。
+    /// </param>
     public TaktHostInfoWindow(TaktLoginViewModel viewModel)
     {
         ViewModel = viewModel;
         InitializeComponent();
         TaktThemeHelper.Register(this);
+        TaktUiLocalizer.Attach(this);
         ExtendsContentIntoTitleBar = true;
-        SetTitleBar(AppTitleBar);
+        SetTitleBar(barAppTitle);
         AppWindow.SetIcon("Assets/takt-serial.ico");
 
         if (AppWindow.Presenter is OverlappedPresenter presenter)
@@ -46,6 +54,6 @@ public sealed partial class TaktHostInfoWindow : Window
             presenter.IsResizable = false;
         }
 
-        TaktWindowPlacementHelper.CenterOnWorkArea(AppWindow, 520, 480);
+        TaktWindowPlacementHelper.CenterOnWorkArea(AppWindow, 640, 560);
     }
 }

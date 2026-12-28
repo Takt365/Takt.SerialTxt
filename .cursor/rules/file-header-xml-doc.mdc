@@ -1,0 +1,61 @@
+---
+description: 强制文件头与多行 XML 注释（全局强制）
+globs: src/**/*.{cs,xaml}
+alwaysApply: true
+---
+
+# 文件头 · 多行 XML
+
+适用范围：`src/**/*.cs`、`src/**/*.xaml`。新增文件必写；全局所有源文件缺头或缺注释必须补齐，不只当前改动文件。`obj`/`bin`/`artifacts`、生成代码、邮件/FTP 配置 XML 不套用本格式。
+
+## 文件头（强制）
+
+`.cs` 必须以如下文件头开头，字段一行都不能少。`项目名称` 固定为 `节拍·Takt.SerialTxt`。`文件名称` 必须等于当前文件名。`命名空间` 必须等于本文件 `namespace`。
+
+```csharp
+// ========================================
+// 项目名称：节拍·Takt.SerialTxt
+// 命名空间：Takt.Models.Entities
+// 文件名称：TaktSerialTxt.cs
+// 创建时间：2026-12-15
+// 创建人：Takt365(Cursor AI)
+// 功能描述：成品序号上传行，对应数据表 Takt_SerialTxt。
+//
+// 版权信息：Copyright (c) 2026 Takt  All rights reserved.
+// 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+// ========================================
+```
+
+`.xaml`：若有 `<?xml ...?>`，文件头紧跟其后；否则文件头在最前。字段与 `.cs` 相同。
+
+```xml
+<!-- ========================================
+     项目名称：节拍·Takt.SerialTxt
+     命名空间：Takt.Wpf.Resources
+     文件名称：TaktFormStyles.xaml
+     创建时间：2026-12-15
+     创建人：Takt365(Cursor AI)
+     功能描述：表单通用样式（对齐 Takt.Fluent.Resources.TaktFormStyles，WinUI ThemeResource）
+
+     版权信息：Copyright (c) 2026 Takt All rights reserved.
+     免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+     ======================================== -->
+```
+
+## XML 注释（强制多行）
+
+类型、构造、属性、方法、事件、常量必须写完整 XML。`summary` / `remarks` / `param` / `returns` 一律多行。禁止单行 `/// <summary>文字</summary>`。禁止 `/// <inheritdoc />`。标志位、编码、表名、取值范围写进 `remarks`。方法有参数写 `param`，有返回值写 `returns`。
+
+```csharp
+// ❌ 禁止
+/// <summary>成品序号上传行。</summary>
+/// <inheritdoc />
+
+// ✅ 必须
+/// <summary>
+/// 成品序号上传行。
+/// </summary>
+/// <remarks>
+/// 表名：Takt_SerialTxt。
+/// </remarks>
+```

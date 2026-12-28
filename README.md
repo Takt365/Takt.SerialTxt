@@ -1,18 +1,18 @@
-# 成品序号
+# 序号数据
 
 <p align="center">
-  <img src="docs/images/icon.png" alt="成品序号" width="96" />
+  <img src="src/Takt.Wpf/Assets/takt-serial.png" alt="序号数据" width="96" />
 </p>
 
 <p align="center"><strong>算节拍 · 调平衡 · 稳产线</strong></p>
 
 从内部库 `LeanSerial` 展开出货序号，同步业务表，写出定长 `sndta.txt` 并上传 FTP。  
-Windows 10 19041+ · WinUI 3 · 自包含发布
+Windows 10.0.17763 或更高 · WinUI 3 · 自包含发布
 
-工程名：**Takt.SerialTxt**　版本：**0.1.0.0**　开发者：**节拍科技有限公司**
+工程名：**Takt.SerialTxt**　版本：**0.1.0.0**　开发者：**Takt365**
 
 <p align="center">
-  <img src="docs/images/main.png" alt="主界面" width="860" />
+  <img src="src/Takt.Wpf/Docs/Images/zh-CN/main.png" alt="主界面" width="860" />
 </p>
 
 <p align="center"><em>左侧：FTP服务器 / 工作目录 / 系统信息 / 定时任务；帮助在栏底</em></p>
@@ -46,21 +46,21 @@ Windows 10 19041+ · WinUI 3 · 自包含发布
 
 ## 安装
 
-1. 运行 `Takt.SerialTxt-Setup-{版本}.exe`，或解压 `publish` 后运行 `Takt.Wpf.exe`。
+1. 运行 `Takt.SerialTxt-{版本}-win-x86_64.exe` 或 `Takt.SerialTxt-{版本}-win-arm64.exe`，或解压 `artifacts\publish\{tfm}\win-x86` / `win-x64` / `win-arm64` 后运行 `Takt.Wpf.exe`。
 2. 确认安装目录已有：
    - `appsettings.json`（连接串）
    - `SerialTxtFtpSetting.xml`（FTP）
    - `SerialTxtMail.xml`（邮件）
 3. FTP / 邮件密码须为 DPAPI 密文（`Takt.Dpapi\pwd` 生成），勿写明文。
 
-系统要求：Windows 10 19041+。自包含发布一般无需另装 .NET。
+目标安装版本：Windows 10.0.17763 或更高。安装程序先核对该机器已安装的 OS、架构、.NET Desktop Runtime 8.0 或更高、Visual C++ 可再发行组件；不匹配时提示当前版本、需要版本，以及如何安装和升级。
 
 ---
 
 ## 首次运行
 
 <p align="center">
-  <img src="docs/images/login.png" alt="登录窗口" width="640" />
+  <img src="src/Takt.Wpf/Docs/Images/zh-CN/login.png" alt="登录窗口" width="640" />
 </p>
 
 <p align="center"><em>登录窗：域用户、取消 / 登录</em></p>
@@ -106,7 +106,7 @@ Windows 10 19041+ · WinUI 3 · 自包含发布
 
 **库表**
 
-- `Database:InitDb=true` 时只建：`Takt_SerialTxt`、`Takt_SerialTxt_OperLog`、`Takt_SerialTxt_FileLog`
+- `Database:InitDb=true` 时只建：`Takt_Wpf_SerialTxt`、`Takt_Wpf_SerialTxt_OperLog`、`Takt_Wpf_SerialTxt_FileLog`
 - 不建、不改业务三表
 
 **邮件**：主题品牌 `[DTA IT部 - DB成品序列号]`；发送失败不回滚已上传文件。
@@ -134,26 +134,31 @@ src/
 ├── Takt.Infrastructure
 ├── Takt.Services
 └── Takt.Wpf          ← 启动项目
-docs/
-└── images/           ← README 截图
+    └── Docs
+        ├── Images/{语言}/     ← README 与手册共用截图
+        └── Guides/{语言}/index.html ← 应用内手册
 ```
 
 ---
 
 ## 开发与打包
 
+开发机需：Windows 10.0.17763 或更高。  
+目标安装版本：Windows 10.0.17763 或更高。
+
 | 脚本 | 作用 |
 |------|------|
 | `build.bat` | 检查 SDK / MSVC 后编译 |
 | `startup.bat` | 开发运行 |
-| `publish.bat` | 自包含发布 win-x86 / x64 / arm64 → `artifacts\publish` |
-| `package.bat` | 先 publish，再 Inno Setup 7 打出 Setup |
+| `publish.bat` | 自包含发布 .NET 8/9/10 × win-x86 / win-x64 / win-arm64 → `artifacts\publish\{tfm}\{rid}` |
+| `package.bat` | 先 publish，再打出 `-win-x86_64` 与 `-win-arm64` 两个安装包，支持 .NET 8 及以上 |
 | `tools\Capture-Window.ps1` | 捕获指定窗口到 PNG |
-| `tools\Capture-DocsScreenshots.ps1` | 启动程序并更新 `docs\images` 下 login / main |
+| `tools\Capture-DocsScreenshots.ps1` | 启动程序并更新 `src\Takt.Wpf\Docs\Images\{语言}` 下各页截图，并同步到输出目录 `Docs\Images` |
 
 ```text
 .\package.bat
-→ artifacts\setup\Takt.SerialTxt-Setup-{版本}.exe
+→ artifacts\setup\Takt.SerialTxt-{版本}-win-x86_64.exe
+→ artifacts\setup\Takt.SerialTxt-{版本}-win-arm64.exe
 ```
 
 打包前请关闭正在运行的本程序，避免 DLL 锁定。  
@@ -165,7 +170,7 @@ docs/
 
 左侧栏底部「帮助」手风琴展开后：
 
-- **文档**：应用内帮助窗，加载 `Help\help.html`
+- **文档**：应用内手册窗，加载 `Docs\Guides\{语言}\index.html`
 - **许可**：专有许可与版权说明
 - **关于**：产品名、版本、开发者；内含「服务条款」「许可状态」
 
@@ -173,11 +178,73 @@ docs/
 
 ## 截图
 
+应用内手册按当前语言加载 `src/Takt.Wpf/Docs/Guides/{语言}/index.html`。截图只放在 `src/Takt.Wpf/Docs/Images/{语言}/`，手册与 README 共用这一份。其余语言目录内容相同、界面语言不同。
+
+<p align="center">
+  <img src="src/Takt.Wpf/Docs/Images/zh-CN/login.png" alt="登录窗口" width="640" />
+</p>
+
+<p align="center">
+  <img src="src/Takt.Wpf/Docs/Images/zh-CN/main.png" alt="主界面" width="860" />
+</p>
+
+<p align="center">
+  <img src="src/Takt.Wpf/Docs/Images/zh-CN/ftp.png" alt="FTP服务器" width="860" />
+</p>
+
+<p align="center">
+  <img src="src/Takt.Wpf/Docs/Images/zh-CN/dirs.png" alt="工作目录" width="860" />
+</p>
+
+<p align="center">
+  <img src="src/Takt.Wpf/Docs/Images/zh-CN/system.png" alt="系统信息" width="860" />
+</p>
+
+<p align="center">
+  <img src="src/Takt.Wpf/Docs/Images/zh-CN/schedule.png" alt="定时任务" width="860" />
+</p>
+
+<p align="center">
+  <img src="src/Takt.Wpf/Docs/Images/zh-CN/report.png" alt="序号报表" width="860" />
+</p>
+
+<p align="center">
+  <img src="src/Takt.Wpf/Docs/Images/zh-CN/perm.png" alt="身份认证" width="860" />
+</p>
+
+<p align="center">
+  <img src="src/Takt.Wpf/Docs/Images/zh-CN/language.png" alt="本地化" width="860" />
+</p>
+
+<p align="center">
+  <img src="src/Takt.Wpf/Docs/Images/zh-CN/help.png" alt="查看文档" width="860" />
+</p>
+
+<p align="center">
+  <img src="src/Takt.Wpf/Docs/Images/zh-CN/license.png" alt="查看许可" width="860" />
+</p>
+
+<p align="center">
+  <img src="src/Takt.Wpf/Docs/Images/zh-CN/about.png" alt="关于" width="860" />
+</p>
+
 | 文件 | 说明 |
 |------|------|
-| `docs/images/icon.png` | 产品图标 |
-| `docs/images/login.png` | 登录窗口 |
-| `docs/images/main.png` | 主界面 |
+| `src/Takt.Wpf/Assets/takt-serial.png` | 产品图标 |
+| `src/Takt.Wpf/Docs/Images/{语言}/login.png` | 登录窗口 |
+| `src/Takt.Wpf/Docs/Images/{语言}/main.png` | 主界面 |
+| `src/Takt.Wpf/Docs/Images/{语言}/ftp.png` | FTP服务器 |
+| `src/Takt.Wpf/Docs/Images/{语言}/dirs.png` | 工作目录 |
+| `src/Takt.Wpf/Docs/Images/{语言}/system.png` | 系统信息 |
+| `src/Takt.Wpf/Docs/Images/{语言}/schedule.png` | 定时任务 |
+| `src/Takt.Wpf/Docs/Images/{语言}/report.png` | 序号报表 |
+| `src/Takt.Wpf/Docs/Images/{语言}/perm.png` | 身份认证 |
+| `src/Takt.Wpf/Docs/Images/{语言}/language.png` | 本地化 |
+| `src/Takt.Wpf/Docs/Images/{语言}/help.png` | 查看文档 |
+| `src/Takt.Wpf/Docs/Images/{语言}/license.png` | 查看许可 |
+| `src/Takt.Wpf/Docs/Images/{语言}/about.png` | 关于 |
+
+语言目录：`zh-CN`、`en-US`、`ja-JP`、`zh-HK`。
 
 更新截图：
 
@@ -192,8 +259,8 @@ docs/
 | 项 | 内容 |
 |----|------|
 | 项目名称 | Takt.SerialTxt |
-| 产品名称 | 成品序号 |
-| 开发者 | 节拍科技有限公司 |
+| 产品名称 | 序号数据 |
+| 开发者 | Takt365 |
 | 版本号 | 0.1.0.0 |
 | 许可 | 专有软件。未经授权不得复制、修改、分发或用于其他用途。 |
 | 版权 | Copyright (c) 2025-2026 节拍科技有限公司。保留所有权利。 |

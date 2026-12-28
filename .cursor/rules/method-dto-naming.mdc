@@ -1,0 +1,71 @@
+---
+description: 方法、函数与 Dto 文件必须统一命名
+globs: src/**/*.{cs,xaml}
+alwaysApply: true
+---
+
+# 方法 · 函数 · Dto 命名
+
+本应用 `src/**/*.cs` 必须遵守本规则。新增与改名必须一次对齐。
+
+## 方法与函数
+
+- 方法、局部函数、委托调用目标一律 PascalCase 动词或动宾：`LoadHelpAsync`、`RebuildColumns`。
+- 事件处理以 `On` 开头：`OnEditClick`、`OnSerialTextChanged`。XAML 事件绑定必须指向同名 `On` 方法。
+- 返回 `Task` / `Task<T>` 的异步方法必须以 `Async` 结尾：`WaitClosedAsync`。`async void` 事件处理保持 `OnXxx`。
+- 查询型布尔方法用 `Is` / `Has` / `Can` / `Should` / `Matches` / `Contains`：`IsSchemaReady`、`CanImport`、`MatchesHeader`。
+- 可能失败且用返回值表示成败的方法用 `Try`：`TryOpenQuiet`、`TryParseQty`。
+- 附加属性访问器保持 `Get` / `Set`：`GetHalfWidthEnglish`。
+- 参数与局部变量 camelCase。私有实例字段 `_camelCase`。静态字段与常量 PascalCase。
+- 禁止 camelCase 方法名、snake_case、下划线方法名。
+
+```csharp
+// ❌ 禁止
+private bool SchemaReady(string kind)
+private bool OpenQuiet()
+private static bool UseDatabaseValue(...)
+void Login_Click(...)
+
+// ✅ 必须
+private bool IsSchemaReady(string kind)
+private bool TryOpenQuiet()
+private static bool ShouldUseDatabaseValue(...)
+void OnLoginClick(...)
+```
+
+## Dto 文件
+
+- 传输对象只放在 `src/Takt.Models/Dtos`。
+- 一个 Dto 实现对应一个 Dtos 文件，文件名必须以 `Dtos` 结尾。
+- 文件名取类型名去掉 `Dto` 再加 `Dtos`：`TaktSerialRunDto` → `TaktSerialRunDtos.cs`。
+- 命名空间固定 `Takt.Models.Dtos`。
+- 禁止把全部 Dto 合并进 `TaktSerialTxtDtos.cs`。
+- 解析、对照、日志载荷等静态工具不是 Dto，放到 `src/Takt.Models/Helpers`。
+- 分页参数与分页结果放到 `src/Takt.Models/Helpers`：`TaktPagedQuery`、`TaktPagedResult`。QueryDto 继承 `TaktPagedQuery`。
+
+## Dto 类型名
+
+- 类型必须以 `Dto` 结尾。
+- 通用传输对象：`Takt` + 实体 + `Dto`。
+- 带业务作用的传输对象：`Takt` + 实体 + 作用 + `Dto`，例如 `TaktSerialFileRunDto`、`TaktSerialRunDto`、`TaktBackupCompressDto`。
+
+```csharp
+// ❌ 禁止
+public sealed class TaktSerialFileResult
+public sealed class TaktSerialRunResult
+
+// ✅ 必须
+public sealed class TaktSerialFileRunDto
+public sealed class TaktSerialRunDto
+```
+
+```csharp
+// ❌ 禁止
+Takt.Models/Dtos/TaktSerialTxtDtos.cs   // 多个实现合并在一个文件
+Takt.Models/Dtos/TaktSerialRunResult.cs
+
+// ✅ 必须
+Takt.Models/Dtos/TaktSerialFileRunDtos.cs
+Takt.Models/Dtos/TaktSerialRunDtos.cs
+Takt.Models/Dtos/TaktBackupCompressDtos.cs
+```
