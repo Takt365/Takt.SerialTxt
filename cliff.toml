@@ -1,4 +1,5 @@
-# git-cliff 配置：生成根目录 CHANGELOG.md（含每条提交的日期）
+# git-cliff 配置：生成 CHANGELOG.md。
+# 每条提交写入标题、完整正文提要与日期（Asia/Shanghai，YYYY-MM-DD）。
 # https://git-cliff.org/docs/configuration
 
 [changelog]
@@ -10,10 +11,15 @@ body = """
 {% endif %}\
 {% for group, commits in commits | group_by(attribute="group") %}
 ### {{ group | striptags | trim | upper_first }}
-{% for commit in commits %}
-- {% if commit.scope %}*({{ commit.scope }})* {% endif %}\
-{% if commit.breaking %}[**breaking**] {% endif %}\
-{{ commit.message | upper_first }} — {{ commit.author.timestamp | date(format="%Y-%m-%d", timezone="Asia/Shanghai") }}\
+{% for commit in commits -%}
+{% set title = commit.message | split(pat="\n") | first -%}
+- {% if commit.scope %}*({{ commit.scope }})* {% endif %}{% if commit.breaking %}[**breaking**] {% endif %}{{ title | upper_first }} — {{ commit.author.timestamp | date(format="%Y-%m-%d", timezone="Asia/Shanghai") }}
+{% if commit.body %}
+{{ commit.body | trim }}
+{% elif commit.message | length > title | length %}
+{% for line in commit.message | split(pat="\n") %}{% if not loop.first %}{{ line }}
+{% endif %}{% endfor %}
+{% endif %}
 {% endfor %}
 {% endfor %}
 """
@@ -26,7 +32,9 @@ conventional_commits = true
 filter_unconventional = false
 require_conventional = false
 split_commits = false
-commit_preprocessors = []
+commit_preprocessors = [
+  { pattern = "(?m)^Co-authored-by:.*$", replace = "" },
+]
 commit_parsers = [
   { message = "^feat", group = "Features" },
   { message = "^fix", group = "Bug Fixes" },

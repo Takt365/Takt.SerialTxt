@@ -1,5 +1,5 @@
-# 在推送到默认分支后，用 git-cliff 根据提交历史重写根目录 CHANGELOG.md 并自动提交。
-# cliff.toml 模板为每条提交附加 author.timestamp（Asia/Shanghai，YYYY-MM-DD）。
+# 在推送到默认分支后，用 git-cliff 根据提交历史重写 CHANGELOG.md 并自动提交。
+# cliff.toml 模板写入每条提交的标题、完整正文提要与日期（Asia/Shanghai，YYYY-MM-DD）。
 # 自动提交信息含 [skip ci]，避免与工作流形成循环触发。
 name: Changelog
 
@@ -8,6 +8,8 @@ on:
     branches:
       - main
       - master
+    tags:
+      - "v*"
   workflow_dispatch:
 
 permissions:
@@ -40,7 +42,7 @@ jobs:
         id: git-cliff
         with:
           config: cliff.toml
-          args: --current --tag ""
+          args: --tag-pattern "v[0-9].*"
         env:
           OUTPUT: CHANGELOG.md
           GITHUB_REPO: ${{ github.repository }}
