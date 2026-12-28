@@ -25,9 +25,9 @@ namespace Takt.Wpf.Localization;
 /// 界面翻译入口。
 /// </summary>
 /// <remarks>
-/// 登录前由种子目录装入缓存。
+/// 登录界面与登录窗出现前的文案取自四语言资源文件，不读翻译表。
 /// TransKey 使用至少三段的全小写英文键。
-/// 界面按翻译键从翻译表取当前语言译文。
+/// 其余界面按翻译键从翻译表取当前语言译文。
 /// </remarks>
 internal static class TaktLocalizer
 {
@@ -126,10 +126,14 @@ internal static class TaktLocalizer
     {
         if (TaktStringHelper.IsNullOrEmpty(zh))
             return zh ?? string.Empty;
+
+        var key = ResolveAny(zh);
+        if (TaktPreLoginText.TryGet(UiLanguage(), key, out var preLogin))
+            return FinishTranslation(preLogin, translate: _translation is not null);
+
         if (_translation is null)
             return FinishTranslation(ExpandEmbeddedKeys(zh, translate: false), translate: false);
 
-        var key = ResolveAny(zh);
         var translated = IsKnownKey(key)
             ? PreferResolvedText(_translation.GetText(key, SeedText(key)), key)
             : ExpandEmbeddedKeys(zh, translate: true);
@@ -149,10 +153,13 @@ internal static class TaktLocalizer
     /// 翻译值或 fallback。
     /// </returns>
     /// <remarks>
-    /// 登录前翻译服务尚未绑定时，按当前语言种子取值，避免界面露出翻译键。
+    /// 登录前资源键始终取资源文件。翻译服务尚未绑定时，其余键按当前语言种子取值，避免界面露出翻译键。
     /// </remarks>
     public static string Key(string key, string fallback)
     {
+        if (TaktPreLoginText.TryGet(UiLanguage(), key, out var preLogin))
+            return FinishTranslation(preLogin, translate: _translation is not null);
+
         if (_translation is not null)
             return FinishTranslation(PreferResolvedText(_translation.GetText(key, fallback), key), translate: true);
 
@@ -338,6 +345,10 @@ internal static class TaktLocalizer
     /// </returns>
     private static string ResolveAny(string text)
     {
+        var preLogin = TaktPreLoginText.ResolveKey(text);
+        if (!TaktStringHelper.IsNullOrEmpty(preLogin))
+            return preLogin!;
+
         if (TaktTranslationSeed.ContainsKey(text))
             return text;
 
@@ -359,7 +370,7 @@ internal static class TaktLocalizer
     /// </returns>
     private static bool IsKnownKey(string key)
     {
-        if (TaktTranslationSeed.ContainsKey(key))
+        if (TaktPreLoginText.ContainsKey(key) || TaktTranslationSeed.ContainsKey(key))
             return true;
         EnsureCache();
         return _knownKeys is not null && _knownKeys.Contains(key);
@@ -515,7 +526,21 @@ internal static class TaktLocalizer
     /// 当前语言种子。该语言没有而英文有时退回英文，全部没有则退回翻译键。
     /// </returns>
     private static string SeedText(string key)
-        => TaktTranslationSeed.Text(CurrentLanguage, key);
+        => TaktPreLoginText.TryGet(UiLanguage(), key, out var preLogin)
+            ? preLogin
+            : TaktTranslationSeed.Text(CurrentLanguage, key);
+
+    /// <summary>
+    /// 登录前资源与界面取文案所用的语言。
+    /// </summary>
+    /// <returns>
+    /// 已绑定语言服务时返回当前语言，否则返回操作系统界面语言。
+    /// </returns>
+    private static string UiLanguage()
+    {
+        var code = _language?.CurrentLanguage;
+        return TaktStringHelper.IsNullOrWhiteSpace(code) ? TaktPreLoginText.OsLanguage() : code;
+    }
 
     /// <summary>
     /// 译文仍是翻译键时改用种子文案。

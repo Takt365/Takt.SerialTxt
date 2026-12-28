@@ -173,9 +173,9 @@ public static class TaktRegexHelper
     /// 用户名正则。
     /// </summary>
     /// <remarks>
-    /// 只允许字母和数字，长度 1–100。
+    /// 只允许字母和数字，长度 1–20。
     /// </remarks>
-    public const string UserNamePattern = @"^[A-Za-z0-9]{1,100}$";
+    public const string UserNamePattern = @"^[A-Za-z0-9]{1,20}$";
 
     /// <summary>
     /// 判断用户名是否符合正则。
@@ -208,6 +208,46 @@ public static class TaktRegexHelper
     /// </returns>
     public static bool IsDisplayName(string? text)
         => IsMatch(text, DisplayNamePattern);
+
+    /// <summary>
+    /// 昵称正则。
+    /// </summary>
+    /// <remarks>
+    /// 不含控制字符，两端不为空白，长度 1–40。
+    /// </remarks>
+    public const string NickNamePattern = @"^[^\s\p{C}](?:[^\p{C}]{0,38}[^\s\p{C}])?$";
+
+    /// <summary>
+    /// 判断昵称是否符合正则。
+    /// </summary>
+    /// <param name="text">
+    /// 昵称。
+    /// </param>
+    /// <returns>
+    /// 符合 NickNamePattern 时为 true。
+    /// </returns>
+    public static bool IsNickName(string? text)
+        => IsMatch(text, NickNamePattern);
+
+    /// <summary>
+    /// 邮件地址正则。
+    /// </summary>
+    /// <remarks>
+    /// 长度 1–200，必须包含 @ 与域名。
+    /// </remarks>
+    public const string EmailPattern = @"^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{1,63}$";
+
+    /// <summary>
+    /// 判断邮件地址是否符合正则。
+    /// </summary>
+    /// <param name="text">
+    /// 邮件地址。
+    /// </param>
+    /// <returns>
+    /// 符合 EmailPattern 时为 true。
+    /// </returns>
+    public static bool IsEmail(string? text)
+        => IsMatch(text, EmailPattern) && (text ?? string.Empty).Trim().Length <= 200;
 
     /// <summary>
     /// 权限编码正则。

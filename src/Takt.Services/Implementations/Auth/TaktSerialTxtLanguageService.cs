@@ -37,8 +37,8 @@ namespace Takt.Services.Implementations.Auth;
 /// 语言服务。
 /// </summary>
 /// <remarks>
-/// 未手动切换时，按本机信息 OsUiLanguage（CultureInfo.InstalledUICulture）选定默认语言。
-/// 用户切换后的语言写入运行目录 TaktLanguage.xml。
+/// 启动时按本机信息 OsUiLanguage（CultureInfo.InstalledUICulture）选定当前语言。
+/// 用户切换只作用于本次进程，并写入运行目录 TaktLanguage.xml。
 /// 加载失败时本次会话保持已选定语言，没有则按系统界面语言选定。
 /// 语言种子由与 InitDb 平级的 Seed 写入。
 /// </remarks>
@@ -75,6 +75,10 @@ public sealed class TaktSerialTxtLanguageService : ITaktSerialTxtLanguageService
     /// 登录前是否已装入种子或数据库语言信息。
     /// </summary>
     private bool _localCatalogPrepared;
+    /// <summary>
+    /// 本次进程是否已由用户手动切换语言。
+    /// </summary>
+    private bool _userChosenThisSession;
 
     /// <summary>
     /// 构造语言服务。
@@ -89,7 +93,7 @@ public sealed class TaktSerialTxtLanguageService : ITaktSerialTxtLanguageService
     /// 全局唯一数据上下文。
     /// </param>
     /// <remarks>
-    /// 当前语言在 PrepareLocalCatalog 中按用户选择或系统界面语言选定。
+    /// 构造时即按系统界面语言选定当前语言，后续取译文只使用该语言。
     /// </remarks>
     public TaktSerialTxtLanguageService(ITaktRepository<TaktSerialTxtLanguage> repository, TaktDbOptions dbOptions, ITaktDbContext dbContext)
     {
@@ -110,11 +114,12 @@ public sealed class TaktSerialTxtLanguageService : ITaktSerialTxtLanguageService
     public event EventHandler? LanguageChanged;
 
     /// <summary>
-    /// 登录前加载内置语言信息，并按用户已选语言或系统界面语言选定当前语言。
+    /// 登录前加载内置语言信息，并按当前系统界面语言选定当前语言。
     /// </summary>
     /// <remarks>
     /// 仅在语言信息尚未从数据库加载时使用种子 en-US / ja-JP / zh-CN / zh-HK。
     /// osUiLanguage 来自本机信息 OsUiLanguage，对应 CultureInfo.InstalledUICulture。
+    /// 用户尚未在本次进程切换语言时，每次调用都重新核对系统界面语言。
     /// 登录页选定的语言在随后 EnsureAndLoad 中保留。
     /// </remarks>
     /// <param name="osUiLanguage">
@@ -122,22 +127,35 @@ public sealed class TaktSerialTxtLanguageService : ITaktSerialTxtLanguageService
     /// </param>
     public void PrepareLocalCatalog(string? osUiLanguage)
     {
-        _osUiLanguage = osUiLanguage;
+        if (!TaktStringHelper.IsNullOrWhiteSpace(osUiLanguage))
+            _osUiLanguage = osUiLanguage.Trim();
+        else if (TaktStringHelper.IsNullOrWhiteSpace(_osUiLanguage))
+            _osUiLanguage = CultureInfo.InstalledUICulture.Name;
+
+        var changed = false;
         lock (_gate)
         {
-            if (_localCatalogPrepared)
-                return;
+            if (!_localCatalogPrepared)
+            {
+                _languages = TaktLanguageSeed.Rows().ToList();
+                _localCatalogPrepared = true;
+            }
 
-            _languages = TaktLanguageSeed.Rows().ToList();
-            CurrentLanguage = ResolveCurrent(_languages);
-            _localCatalogPrepared = true;
+            if (!_userChosenThisSession)
+            {
+                var next = ResolveCurrent(_languages);
+                changed = !string.Equals(CurrentLanguage, next, StringComparison.OrdinalIgnoreCase);
+                CurrentLanguage = next;
+            }
         }
 
         ApplyUiCulture(CurrentLanguage);
+        if (changed)
+            LanguageChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>
-    /// 建表、加载语言信息；已选定且仍是否启用的语言保留，否则按用户已选语言或系统界面语言选定。
+    /// 建表、加载语言信息；已选定且仍是否启用的语言保留，否则按系统界面语言选定。
     /// </summary>
     /// <param name="userName">
     /// 应用用户名。
@@ -246,6 +264,7 @@ public sealed class TaktSerialTxtLanguageService : ITaktSerialTxtLanguageService
             throw new InvalidOperationException("ui.text.languagenotavailable.message" + languageCode);
         var changed = !string.Equals(CurrentLanguage, row.LanguageCode, StringComparison.OrdinalIgnoreCase);
         CurrentLanguage = row.LanguageCode;
+        _userChosenThisSession = true;
         ApplyUiCulture(CurrentLanguage);
         TrySavePersisted(CurrentLanguage);
         if (changed)
@@ -388,7 +407,7 @@ public sealed class TaktSerialTxtLanguageService : ITaktSerialTxtLanguageService
     }
 
     /// <summary>
-    /// 按用户已选语言、系统界面语言与是否启用语言信息选定当前语言。
+    /// 按当前系统界面语言与是否启用语言信息选定当前语言。
     /// </summary>
     /// <param name="rows">
     /// 语言信息。
@@ -396,18 +415,12 @@ public sealed class TaktSerialTxtLanguageService : ITaktSerialTxtLanguageService
     /// <returns>
     /// 当前语言代码。
     /// </returns>
+    /// <remarks>
+    /// 启动语言只取本机信息 OsUiLanguage，对应 CultureInfo.InstalledUICulture。
+    /// </remarks>
     private string ResolveCurrent(IReadOnlyList<TaktSerialTxtLanguage> rows)
     {
         var enabled = rows.Where(x => x.IsEnabled != 0).ToList();
-        var persisted = TryLoadPersisted();
-        if (!TaktStringHelper.IsNullOrWhiteSpace(persisted))
-        {
-            var persistedRow = enabled.FirstOrDefault(x =>
-                string.Equals(x.LanguageCode, persisted, StringComparison.OrdinalIgnoreCase));
-            if (persistedRow is not null)
-                return persistedRow.LanguageCode;
-        }
-
         return MapOsLanguage(enabled);
     }
 
@@ -503,34 +516,6 @@ public sealed class TaktSerialTxtLanguageService : ITaktSerialTxtLanguageService
     /// </returns>
     private static string PersistPath
         => Path.Combine(AppContext.BaseDirectory, PersistFileName);
-
-    /// <summary>
-    /// 读取用户手动选定的语言代码。
-    /// </summary>
-    /// <returns>
-    /// 语言代码；文件不存在、未标记用户选择或无效时为 null。
-    /// </returns>
-    private static string? TryLoadPersisted()
-    {
-        var path = PersistPath;
-        if (!File.Exists(path))
-            return null;
-
-        try
-        {
-            var doc = TaktConfigGuard.LoadXml(path);
-            var chosen = doc.SelectSingleNode("/Root/Language/@UserChosen")?.Value?.Trim();
-            if (!string.Equals(chosen, "1", StringComparison.Ordinal))
-                return null;
-            var value = doc.SelectSingleNode("/Root/Language/@Code")?.Value?.Trim();
-            return TaktStringHelper.IsNullOrWhiteSpace(value) ? null : value;
-        }
-        catch (Exception ex)
-        {
-            Log.Debug(ex, "读取语言失败 Path={Path}", path);
-            return null;
-        }
-    }
 
     /// <summary>
     /// 把当前语言写入 TaktLanguage.xml。

@@ -80,6 +80,9 @@ internal static class TaktLanguageDictionary
             next[row.TransKey] = ReadLanguageText(row.TransKey, languageCode, row.TransValue);
         }
 
+        foreach (var key in TaktPreLoginText.Keys)
+            next[key] = TaktPreLoginText.Text(languageCode, key);
+
         var merged = Application.Current.Resources.MergedDictionaries;
         if (_current is not null)
             merged.Remove(_current);
@@ -108,6 +111,9 @@ internal static class TaktLanguageDictionary
     /// </remarks>
     private static string ReadLanguageText(string key, string languageCode, string? stored)
     {
+        if (TaktPreLoginText.TryGet(languageCode, key, out var preLogin))
+            return preLogin;
+
         if (!TaktStringHelper.IsNullOrWhiteSpace(stored)
             && !string.Equals(stored, key, StringComparison.Ordinal)
             && !stored.Contains("ui.text.", StringComparison.Ordinal))
@@ -132,6 +138,11 @@ internal static class TaktLanguageDictionary
     {
         if (TaktStringHelper.IsNullOrEmpty(key))
             return key ?? string.Empty;
+        var languageCode = _language?.CurrentLanguage;
+        if (TaktStringHelper.IsNullOrWhiteSpace(languageCode))
+            languageCode = TaktPreLoginText.OsLanguage();
+        if (TaktPreLoginText.TryGet(languageCode, key, out var preLogin))
+            return preLogin;
         if (_current is not null && _current.TryGetValue(key, out var value) && value is string text && !TaktStringHelper.IsNullOrWhiteSpace(text)
             && !string.Equals(text, key, StringComparison.Ordinal)
             && !text.Contains("ui.text.", StringComparison.Ordinal))

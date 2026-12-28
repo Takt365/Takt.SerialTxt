@@ -29,7 +29,7 @@ namespace Takt.Services.Implementations.Auth;
 /// 运行日志服务实现。
 /// </summary>
 /// <remarks>
-/// 对应 TaktRuntimeLogDtos。读取 AppContext.BaseDirectory/logs 下 takt-serialtxt-*.log。
+/// 对应 TaktRuntimeLogDtos。读取 AppContext.BaseDirectory/Logs 下 takt-serialtxt-*.log。
 /// </remarks>
 public sealed class TaktRuntimeLogService : ITaktRuntimeLogService
 {
@@ -177,7 +177,7 @@ public sealed class TaktRuntimeLogService : ITaktRuntimeLogService
     /// </returns>
     private static List<TaktRuntimeLogDto> LoadRows()
     {
-        var logsDir = Path.Combine(AppContext.BaseDirectory, "logs");
+        var logsDir = Path.Combine(AppContext.BaseDirectory, "Logs");
         if (!Directory.Exists(logsDir))
             return [];
 

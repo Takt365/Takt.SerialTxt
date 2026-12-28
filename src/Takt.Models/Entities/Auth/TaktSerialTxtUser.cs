@@ -23,9 +23,12 @@ namespace Takt.Models.Entities.Auth;
 /// </summary>
 /// <remarks>
 /// 表名：Takt_Wpf_SerialTxt_User。
-/// UserName 唯一。
+/// UserCode 唯一，nvarchar(20)，非空。
+/// UserName nvarchar(100)，非空。
+/// NickName nvarchar(40)，非空。
+/// Email nvarchar(200)，非空。
+/// UserType nvarchar(20)，非空。字典编码：super=超级用户，guest=来宾用户，enduser=终端用户。
 /// 种子用户：admin、100313、100315、guest。
-/// UserType 字典编码：super=超级用户，guest=来宾用户，enduser=终端用户。
 /// 角色编码保存在角色用户表。
 /// PasswordHash 为占位字段，当前登录不校验密码。
 /// Avatar 保存头像相对路径。空字符串表示默认图标。支持本地 svg、gif、png、jpg。
@@ -33,35 +36,53 @@ namespace Takt.Models.Entities.Auth;
 /// IsDeleted：0=未删除，1=已删除。
 /// </remarks>
 [SugarTable("Takt_Wpf_SerialTxt_User", "系统用户表")]
-[SugarIndex("IX_Takt_Wpf_SerialTxt_User_Name", nameof(UserName), OrderByType.Asc, true)]
+[SugarIndex("IX_Takt_Wpf_SerialTxt_User_Name", nameof(UserCode), OrderByType.Asc, true)]
 public class TaktSerialTxtUser : TaktAuditEntityBase
 {
     /// <summary>
-    /// 主键 Id。
-    /// </summary>
-    [SugarColumn(ColumnName = "Id", ColumnDescription = "主键 Id", ColumnDataType = "bigint", IsPrimaryKey = true, IsIdentity = true)]
-    public long Id { get; set; } = 0;
-
-    /// <summary>
-    /// 用户名。
+    /// 用户编码。
     /// </summary>
     /// <remarks>
     /// 登录使用该字段，不是 Windows 系统用户。权限按角色用户与角色菜单计算。
+    /// nvarchar(20)，非空。
     /// </remarks>
-    [SugarColumn(ColumnName = "UserName", ColumnDescription = "用户名", Length = 100, ColumnDataType = "nvarchar", IsNullable = false)]
+    [SugarColumn(ColumnName = "UserCode", ColumnDescription = "用户编码", Length = 20, ColumnDataType = "nvarchar", IsNullable = false)]
+    public string UserCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 用户名称。
+    /// </summary>
+    /// <remarks>
+    /// nvarchar(100)，非空。
+    /// </remarks>
+    [SugarColumn(ColumnName = "UserName", ColumnDescription = "用户名称", Length = 100, ColumnDataType = "nvarchar", IsNullable = false)]
     public string UserName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 显示名称。
+    /// 昵称。
     /// </summary>
-    [SugarColumn(ColumnName = "DisplayName", ColumnDescription = "显示名称", Length = 100, ColumnDataType = "nvarchar", IsNullable = false)]
-    public string DisplayName { get; set; } = string.Empty;
+    /// <remarks>
+    /// nvarchar(40)，非空。
+    /// </remarks>
+    [SugarColumn(ColumnName = "NickName", ColumnDescription = "昵称", Length = 40, ColumnDataType = "nvarchar", IsNullable = false)]
+    public string NickName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 邮件地址。
+    /// </summary>
+    /// <remarks>
+    /// 用于接收通知，例如扫描错误时的解锁密码。
+    /// nvarchar(200)，非空。
+    /// </remarks>
+    [SugarColumn(ColumnName = "Email", ColumnDescription = "邮件地址", Length = 200, ColumnDataType = "nvarchar", IsNullable = false)]
+    public string Email { get; set; } = string.Empty;
 
     /// <summary>
     /// 用户类型。
     /// </summary>
     /// <remarks>
     /// 字典编码：super=超级用户，guest=来宾用户，enduser=终端用户。界面显示字典名称。
+    /// nvarchar(20)，非空。
     /// </remarks>
     [SugarColumn(ColumnName = "UserType", ColumnDescription = "用户类型", Length = 20, ColumnDataType = "nvarchar", IsNullable = false)]
     public string UserType { get; set; } = string.Empty;

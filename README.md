@@ -109,7 +109,7 @@ Windows 10.0.17763 或更高 · WinUI 3 · 自包含发布
 - `Database:InitDb=true` 时只建：`Takt_Wpf_SerialTxt`、`Takt_Wpf_SerialTxt_OperLog`、`Takt_Wpf_SerialTxt_FileLog`
 - 不建、不改业务三表
 
-**邮件**：主题品牌 `[DTA IT部 - DB成品序列号]`；发送失败不回滚已上传文件。
+**邮件**：主题 `[DB序列号-sndta.txt]`；发送失败不回滚已上传文件。
 
 ---
 
@@ -217,11 +217,11 @@ src/
 </p>
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/help.png" alt="查看文档" width="860" />
+  <img src="src/Takt.Wpf/Docs/Images/zh-CN/help.png" alt="文档" width="860" />
 </p>
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/license.png" alt="查看许可" width="860" />
+  <img src="src/Takt.Wpf/Docs/Images/zh-CN/license.png" alt="许可" width="860" />
 </p>
 
 <p align="center">
@@ -240,8 +240,8 @@ src/
 | `src/Takt.Wpf/Docs/Images/{语言}/report.png` | 序号报表 |
 | `src/Takt.Wpf/Docs/Images/{语言}/perm.png` | 身份认证 |
 | `src/Takt.Wpf/Docs/Images/{语言}/language.png` | 本地化 |
-| `src/Takt.Wpf/Docs/Images/{语言}/help.png` | 查看文档 |
-| `src/Takt.Wpf/Docs/Images/{语言}/license.png` | 查看许可 |
+| `src/Takt.Wpf/Docs/Images/{语言}/help.png` | 文档 |
+| `src/Takt.Wpf/Docs/Images/{语言}/license.png` | 许可 |
 | `src/Takt.Wpf/Docs/Images/{语言}/about.png` | 关于 |
 
 语言目录：`zh-CN`、`en-US`、`ja-JP`、`zh-HK`。

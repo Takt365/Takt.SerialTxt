@@ -37,8 +37,10 @@ public static class TaktUserSeed
     [
         new()
         {
-            UserName = TaktPermCodes.UserAdmin,
-            DisplayName = "管理员",
+            UserCode = TaktPermCodes.UserAdmin,
+            UserName = "超级用户",
+            NickName = "超级管理员",
+            Email = string.Empty,
             UserType = TaktUserRoles.Super,
             PasswordHash = string.Empty,
             Avatar = string.Empty,
@@ -48,8 +50,10 @@ public static class TaktUserSeed
         },
         new()
         {
-            UserName = TaktPermCodes.UserEndUser100313,
-            DisplayName = TaktPermCodes.UserEndUser100313,
+            UserCode = TaktPermCodes.UserEndUser100313,
+            UserName = "张三",
+            NickName = "小张",
+            Email = string.Empty,
             UserType = TaktUserRoles.EndUser,
             PasswordHash = string.Empty,
             Avatar = string.Empty,
@@ -59,8 +63,10 @@ public static class TaktUserSeed
         },
         new()
         {
-            UserName = TaktPermCodes.UserEndUser100315,
-            DisplayName = TaktPermCodes.UserEndUser100315,
+            UserCode = TaktPermCodes.UserEndUser100315,
+            UserName = "100315",
+            NickName = "100315",
+            Email = string.Empty,
             UserType = TaktUserRoles.EndUser,
             PasswordHash = string.Empty,
             Avatar = string.Empty,
@@ -70,8 +76,10 @@ public static class TaktUserSeed
         },
         new()
         {
-            UserName = TaktPermCodes.UserGuest,
-            DisplayName = TaktUserRoles.GuestName,
+            UserCode = TaktPermCodes.UserGuest,
+            UserName = TaktUserRoles.GuestName,
+            NickName = TaktUserRoles.GuestName,
+            Email = string.Empty,
             UserType = TaktUserRoles.Guest,
             PasswordHash = string.Empty,
             Avatar = string.Empty,
@@ -89,9 +97,9 @@ public static class TaktUserSeed
     /// </returns>
     public static IReadOnlyList<TaktSerialTxtUserRole> UserRoles() =>
     [
-        new() { UserName = TaktPermCodes.UserAdmin, RoleCode = TaktUserRoles.Super },
-        new() { UserName = TaktPermCodes.UserEndUser100313, RoleCode = TaktUserRoles.EndUser },
-        new() { UserName = TaktPermCodes.UserEndUser100315, RoleCode = TaktUserRoles.EndUser },
-        new() { UserName = TaktPermCodes.UserGuest, RoleCode = TaktUserRoles.Guest }
+        new() { UserCode = TaktPermCodes.UserAdmin, RoleCode = TaktUserRoles.Super },
+        new() { UserCode = TaktPermCodes.UserEndUser100313, RoleCode = TaktUserRoles.EndUser },
+        new() { UserCode = TaktPermCodes.UserEndUser100315, RoleCode = TaktUserRoles.EndUser },
+        new() { UserCode = TaktPermCodes.UserGuest, RoleCode = TaktUserRoles.Guest }
     ];
 }

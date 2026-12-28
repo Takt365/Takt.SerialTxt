@@ -68,6 +68,7 @@ public static class TaktLogGuard
     /// </returns>
     /// <remarks>
     /// 首行去掉伪造换行。以空白或异常类型开头的续行视为堆栈并保留。
+    /// 格式化记录末尾的换行保留，保证一条日志一行，时间戳在前。
     /// </remarks>
     public static string SanitizeFormatted(string? text)
     {
@@ -77,6 +78,7 @@ public static class TaktLogGuard
             return text ?? string.Empty;
 
         var normalized = text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n');
+        var endsWithNewLine = normalized.EndsWith('\n');
         var lines = normalized.Split('\n');
         if (lines.Length == 1)
             return Sanitize(text);
@@ -98,6 +100,9 @@ public static class TaktLogGuard
             builder.Append(' ');
             builder.Append(Sanitize(line));
         }
+
+        if (endsWithNewLine)
+            builder.Append(Environment.NewLine);
 
         return builder.ToString();
     }

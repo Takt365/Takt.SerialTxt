@@ -31,7 +31,21 @@ namespace Takt.Infrastructure.Mail;
 /// </summary>
 public sealed class TaktMailClient : ITaktMailClient
 {
-    private const string UploadMailBrand = "DTA IT部 - 数据库成品序列号";
+    /// <summary>
+    /// 上传通知邮件页脚中的发件品牌。
+    /// </summary>
+    /// <remarks>
+    /// 固定文案：DTA IT部 - DB成品序列号。
+    /// </remarks>
+    private const string UploadMailBrand = "DTA IT部 - DB成品序列号";
+
+    /// <summary>
+    /// 上传通知邮件主题前缀。
+    /// </summary>
+    /// <remarks>
+    /// 固定文案：DB序列号。上传报告主题格式为 [DB序列号-文件名] 日期 上传报告，例如 [DB序列号-sndta.txt]。
+    /// </remarks>
+    private const string UploadMailSubjectBrand = "DB序列号";
 
     /// <summary>
     /// 每个文件上传成功后的完成报告。未配置时不发送。失败不抛出。
@@ -55,7 +69,6 @@ public sealed class TaktMailClient : ITaktMailClient
             return string.Empty;
         }
 
-        var reportName = ReportName(fileName);
         var sentAt = DateTime.Now;
         var elapsedText = FormatElapsed(elapsed);
         var countText = rowCount.ToString("N0", CultureInfo.InvariantCulture);
@@ -81,14 +94,7 @@ public sealed class TaktMailClient : ITaktMailClient
         message.From.Add(CreateMailbox(endpoint.FromAddress, endpoint.FromName));
         foreach (var to in endpoint.ToRecipients.Where(x => !string.IsNullOrWhiteSpace(x.Address)))
             message.To.Add(CreateMailbox(to.Address, to.Name));
-        message.Subject = "[" + UploadMailBrand + "] "
-            + TaktDateHelper.FormatDate(sentAt, CultureInfo.InvariantCulture)
-            + " "
-            + reportName
-            + "（ "
-            + Path.GetFileName(fileName)
-            + "）上传报告,"
-            + elapsedText;
+        message.Subject = FormatUploadReportSubject(fileName, sentAt);
         message.Body = CreateTextBody(body, Encoding.UTF8);
         return Send(endpoint, message, "处理完成通知");
     }
@@ -356,6 +362,32 @@ public sealed class TaktMailClient : ITaktMailClient
             + "分"
             + elapsed.Seconds.ToString(CultureInfo.InvariantCulture)
             + "秒";
+    }
+
+    /// <summary>
+    /// 生成上传报告主题。
+    /// </summary>
+    /// <param name="fileName">
+    /// 具体文件名，例如 sndta.txt。
+    /// </param>
+    /// <param name="sentAt">
+    /// 发送时间。
+    /// </param>
+    /// <returns>
+    /// 形如 [DB序列号-sndta.txt] yyyy-MM-dd 上传报告 的主题。
+    /// </returns>
+    /// <remarks>
+    /// 文件名保留扩展名；sndta.txt 对应主题中的 sndta.txt。
+    /// </remarks>
+    private static string FormatUploadReportSubject(string fileName, DateTime sentAt)
+    {
+        var fileKey = Path.GetFileName(fileName ?? string.Empty);
+        var brand = TaktStringHelper.IsNullOrWhiteSpace(fileKey)
+            ? UploadMailSubjectBrand
+            : UploadMailSubjectBrand + "-" + fileKey;
+        return "[" + brand + "] "
+            + TaktDateHelper.FormatDate(sentAt, CultureInfo.InvariantCulture)
+            + " 上传报告";
     }
 
     private static string ReportName(string fileName)

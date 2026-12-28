@@ -32,12 +32,6 @@ namespace Takt.Models.Entities.Auth;
 public class TaktSerialTxtRole : TaktAuditEntityBase
 {
     /// <summary>
-    /// 主键 Id。
-    /// </summary>
-    [SugarColumn(ColumnName = "Id", ColumnDescription = "主键 Id", ColumnDataType = "bigint", IsPrimaryKey = true, IsIdentity = true)]
-    public long Id { get; set; } = 0;
-
-    /// <summary>
     /// 角色编码。
     /// </summary>
     /// <remarks>

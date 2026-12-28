@@ -313,9 +313,9 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         var removed = new List<string>();
         foreach (var row in current)
         {
-            if (selected.Contains(row.UserName))
+            if (selected.Contains(row.UserCode))
                 continue;
-            if (string.Equals(row.UserName, TaktPermCodes.UserAdmin, StringComparison.OrdinalIgnoreCase)
+            if (string.Equals(row.UserCode, TaktPermCodes.UserAdmin, StringComparison.OrdinalIgnoreCase)
                 && string.Equals(row.RoleCode, TaktUserRoles.Super, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("ui.text.adminmustmaintainthesuperuserrole.message");
 
@@ -325,17 +325,17 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
             row.UpdatedBy = TaktActor.Stamp(CurrentUser);
             row.UpdatedAt = DateTime.Now;
             UpdateRow(row);
-            removed.Add(row.UserName);
+            removed.Add(row.UserCode);
         }
 
         foreach (var name in removed.Distinct(StringComparer.OrdinalIgnoreCase))
         {
-            var left = LoadRows<TaktSerialTxtUserRole>(x => x.IsDeleted == 0 && x.UserName == name);
+            var left = LoadRows<TaktSerialTxtUserRole>(x => x.IsDeleted == 0 && x.UserCode == name);
             if (left.Count == 0)
                 EnsureUserRole(db, name, TaktUserRoles.EndUser, CurrentUser);
         }
 
-        if (current.Any(x => string.Equals(x.UserName, CurrentUser, StringComparison.OrdinalIgnoreCase))
+        if (current.Any(x => string.Equals(x.UserCode, CurrentUser, StringComparison.OrdinalIgnoreCase))
             || names.Any(x => string.Equals(x, CurrentUser, StringComparison.OrdinalIgnoreCase)))
             _rbac.Reload();
     }
@@ -421,7 +421,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// <param name="userName">
     /// 应用用户名。
     /// </param>
-    /// <param name="displayName">
+    /// <param name="userName">
     /// 显示名称。
     /// </param>
     /// <param name="userType">
@@ -438,35 +438,47 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// 头像文件复制到仓库后写入相对路径。空值清除已保存头像。
     /// IsBuiltin：新增行为 0。
     /// </remarks>
-    internal void CreateUser(string userName, string displayName, string userType, string avatar, int isEnabled)
+    internal void CreateUser(string userCode, string userName, string nickName, string email, string userType, string avatar, int isEnabled)
     {
         Demand(TaktPermCodes.ActionUserCreate);
+        userCode = (userCode ?? string.Empty).Trim();
         userName = (userName ?? string.Empty).Trim();
-        displayName = (displayName ?? string.Empty).Trim();
+        nickName = (nickName ?? string.Empty).Trim();
+        email = (email ?? string.Empty).Trim();
         userType = NormalizeUserType(userType);
         avatar = (avatar ?? string.Empty).Trim();
-        if (userName.Length == 0)
+        if (userCode.Length == 0)
             throw new InvalidOperationException("ui.text.usernamecannotbeempty.required");
-        if (!TaktRegexHelper.IsUserName(userName))
+        if (!TaktRegexHelper.IsUserName(userCode))
             throw new InvalidOperationException("ui.text.username.invalid");
-        if (displayName.Length == 0)
+        if (userName.Length == 0)
             throw new InvalidOperationException("ui.text.displaynamecannotbeempty.required");
-        if (!TaktRegexHelper.IsDisplayName(displayName))
+        if (!TaktRegexHelper.IsDisplayName(userName))
             throw new InvalidOperationException("ui.text.displayname.invalid");
+        if (nickName.Length == 0)
+            throw new InvalidOperationException("ui.text.nicknamecannotbeempty.required");
+        if (!TaktRegexHelper.IsNickName(nickName))
+            throw new InvalidOperationException("ui.text.nickname.invalid");
+        if (email.Length == 0)
+            throw new InvalidOperationException("ui.text.emailcannotbeempty.required");
+        if (!TaktRegexHelper.IsEmail(email))
+            throw new InvalidOperationException("ui.text.email.invalid");
         isEnabled = isEnabled == 0 ? 0 : 1;
-        if (string.Equals(userName, TaktPermCodes.UserAdmin, StringComparison.OrdinalIgnoreCase) && isEnabled == 0)
+        if (string.Equals(userCode, TaktPermCodes.UserAdmin, StringComparison.OrdinalIgnoreCase) && isEnabled == 0)
             throw new InvalidOperationException("ui.text.admincannotbedisabled.message");
         avatar = TaktAvatar.NormalizeAndStore(userName, avatar);
 
         var db = _dbContext;
         db.EnsureLogTables();
-        var existing = LoadRows<TaktSerialTxtUser>(x => x.UserName == userName)
+        var existing = LoadRows<TaktSerialTxtUser>(x => x.UserCode == userName)
             .FirstOrDefault();
         if (existing is not null && existing.IsDeleted == 0)
-            throw new InvalidOperationException("ui.text.useralreadyexists.message" + userName);
+            throw new InvalidOperationException("ui.text.useralreadyexists.message" + userCode);
         if (existing is not null)
         {
-            existing.DisplayName = displayName;
+            existing.UserName = userName;
+            existing.NickName = nickName;
+            existing.Email = email;
             existing.UserType = userType;
             existing.Avatar = avatar;
             existing.IsEnabled = isEnabled;
@@ -482,8 +494,10 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
 
         InsertRow(new TaktSerialTxtUser
         {
+            UserCode = userCode,
             UserName = userName,
-            DisplayName = displayName,
+            NickName = nickName,
+            Email = email,
             UserType = userType,
             PasswordHash = string.Empty,
             Avatar = avatar,
@@ -500,7 +514,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// <param name="id">
     /// 用户主键。
     /// </param>
-    /// <param name="displayName">
+    /// <param name="userName">
     /// 显示名称。
     /// </param>
     /// <param name="userType">
@@ -515,16 +529,26 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// <remarks>
     /// 头像文件复制到仓库后写入相对路径。空值清除已保存头像。
     /// </remarks>
-    internal void SaveUser(long id, string displayName, string userType, string avatar, int isEnabled)
+    internal void SaveUser(long id, string userName, string nickName, string email, string userType, string avatar, int isEnabled)
     {
         Demand(TaktPermCodes.ActionUserUpdate);
-        displayName = (displayName ?? string.Empty).Trim();
+        userName = (userName ?? string.Empty).Trim();
+        nickName = (nickName ?? string.Empty).Trim();
+        email = (email ?? string.Empty).Trim();
         userType = NormalizeUserType(userType);
         avatar = (avatar ?? string.Empty).Trim();
-        if (displayName.Length == 0)
+        if (userName.Length == 0)
             throw new InvalidOperationException("ui.text.displaynamecannotbeempty.required");
-        if (!TaktRegexHelper.IsDisplayName(displayName))
+        if (!TaktRegexHelper.IsDisplayName(userName))
             throw new InvalidOperationException("ui.text.displayname.invalid");
+        if (nickName.Length == 0)
+            throw new InvalidOperationException("ui.text.nicknamecannotbeempty.required");
+        if (!TaktRegexHelper.IsNickName(nickName))
+            throw new InvalidOperationException("ui.text.nickname.invalid");
+        if (email.Length == 0)
+            throw new InvalidOperationException("ui.text.emailcannotbeempty.required");
+        if (!TaktRegexHelper.IsEmail(email))
+            throw new InvalidOperationException("ui.text.email.invalid");
         isEnabled = isEnabled == 0 ? 0 : 1;
 
         var db = _dbContext;
@@ -532,11 +556,13 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         var user = LoadRows<TaktSerialTxtUser>(x => x.IsDeleted == 0 && x.Id == id)
             .FirstOrDefault()
             ?? throw new InvalidOperationException("ui.text.userdoesnotexist.message");
-        if (string.Equals(user.UserName, TaktPermCodes.UserAdmin, StringComparison.OrdinalIgnoreCase) && isEnabled == 0)
+        if (string.Equals(user.UserCode, TaktPermCodes.UserAdmin, StringComparison.OrdinalIgnoreCase) && isEnabled == 0)
             throw new InvalidOperationException("ui.text.admincannotbedisabled.message");
 
-        avatar = TaktAvatar.NormalizeAndStore(user.UserName, avatar);
-        user.DisplayName = displayName;
+        avatar = TaktAvatar.NormalizeAndStore(user.UserCode, avatar);
+        user.UserName = userName;
+        user.NickName = nickName;
+        user.Email = email;
         user.UserType = userType;
         user.Avatar = avatar;
         user.IsEnabled = isEnabled;
@@ -544,7 +570,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         user.UpdatedBy = TaktActor.Stamp(CurrentUser);
         user.UpdatedAt = DateTime.Now;
         UpdateRow(user);
-        if (string.Equals(user.UserName, CurrentUser, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(user.UserCode, CurrentUser, StringComparison.OrdinalIgnoreCase))
             _rbac.Reload();
     }
 
@@ -566,9 +592,9 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         var user = LoadRows<TaktSerialTxtUser>(x => x.IsDeleted == 0 && x.Id == id)
             .FirstOrDefault()
             ?? throw new InvalidOperationException("ui.text.userdoesnotexist.message");
-        if (string.Equals(user.UserName, TaktPermCodes.UserAdmin, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(user.UserCode, TaktPermCodes.UserAdmin, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("ui.text.admincannotbedeleted.message");
-        if (string.Equals(user.UserName, CurrentUser, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(user.UserCode, CurrentUser, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("ui.text.thecurrentlyloggedinusercannotbedeleted.message");
 
         user.IsDeleted = 1;
@@ -577,8 +603,8 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         user.UpdatedBy = TaktActor.Stamp(CurrentUser);
         user.UpdatedAt = DateTime.Now;
         UpdateRow(user);
-        SoftDeleteUserRoles(db, user.UserName);
-        TaktAvatar.DeleteFiles(user.UserName);
+        SoftDeleteUserRoles(db, user.UserCode);
+        TaktAvatar.DeleteFiles(user.UserCode);
     }
 
     /// <summary>
@@ -962,7 +988,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         var row = LoadRows<TaktSerialTxtUserRole>(x => x.IsDeleted == 0 && x.Id == id)
             .FirstOrDefault()
             ?? throw new InvalidOperationException("ui.text.userroledoesnotexist.message");
-        if (string.Equals(row.UserName, TaktPermCodes.UserAdmin, StringComparison.OrdinalIgnoreCase)
+        if (string.Equals(row.UserCode, TaktPermCodes.UserAdmin, StringComparison.OrdinalIgnoreCase)
             && string.Equals(row.RoleCode, TaktUserRoles.Super, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("ui.text.adminmustmaintainthesuperuserrole.message");
 
@@ -972,7 +998,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         row.UpdatedBy = TaktActor.Stamp(CurrentUser);
         row.UpdatedAt = DateTime.Now;
         UpdateRow(row);
-        if (string.Equals(row.UserName, CurrentUser, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(row.UserCode, CurrentUser, StringComparison.OrdinalIgnoreCase))
             _rbac.Reload();
     }
 
@@ -1036,7 +1062,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// </param>
     private void SoftDeleteUserRoles(ITaktDbContext db, string userName)
     {
-        var rows = LoadRows<TaktSerialTxtUserRole>(x => x.IsDeleted == 0 && x.UserName == userName);
+        var rows = LoadRows<TaktSerialTxtUserRole>(x => x.IsDeleted == 0 && x.UserCode == userName);
         foreach (var row in rows)
         {
             row.IsDeleted = 1;
@@ -1119,7 +1145,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// </returns>
     private TaktSerialTxtUser RequireEnabledUser(ITaktDbContext db, string userName)
     {
-        var user = LoadRows<TaktSerialTxtUser>(x => x.IsDeleted == 0 && x.UserName == userName)
+        var user = LoadRows<TaktSerialTxtUser>(x => x.IsDeleted == 0 && x.UserCode == userName)
             .FirstOrDefault();
         if (user is null)
             throw new InvalidOperationException("ui.text.userdoesnotexist2.message" + userName);
@@ -1220,13 +1246,13 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// </param>
     private void EnsureUserRole(ITaktDbContext db, string userName, string roleCode, string createdBy)
     {
-        var existing = LoadRows<TaktSerialTxtUserRole>(x => x.UserName == userName && x.RoleCode == roleCode)
+        var existing = LoadRows<TaktSerialTxtUserRole>(x => x.UserCode == userName && x.RoleCode == roleCode)
             .FirstOrDefault();
         if (existing is null)
         {
             InsertRow(new TaktSerialTxtUserRole
             {
-                UserName = userName,
+                UserCode = userName,
                 RoleCode = roleCode,
                 CreatedBy = TaktActor.Stamp(createdBy)
             });
@@ -1260,7 +1286,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// </param>
     private void ReplaceUserRole(ITaktDbContext db, string userName, string roleCode, string updatedBy)
     {
-        var rows = LoadRows<TaktSerialTxtUserRole>(x => x.UserName == userName);
+        var rows = LoadRows<TaktSerialTxtUserRole>(x => x.UserCode == userName);
         foreach (var row in rows)
         {
             if (string.Equals(row.RoleCode, roleCode, StringComparison.OrdinalIgnoreCase))
@@ -1290,7 +1316,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         {
             InsertRow(new TaktSerialTxtUserRole
             {
-                UserName = userName,
+                UserCode = userName,
                 RoleCode = roleCode,
                 CreatedBy = TaktActor.Stamp(updatedBy)
             });
@@ -1319,7 +1345,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         string updatedBy)
     {
         var selected = roleCodes.ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var rows = LoadRows<TaktSerialTxtUserRole>(x => x.UserName == userName);
+        var rows = LoadRows<TaktSerialTxtUserRole>(x => x.UserCode == userName);
         foreach (var row in rows)
         {
             if (selected.Contains(row.RoleCode))
@@ -1351,7 +1377,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
                 continue;
             InsertRow(new TaktSerialTxtUserRole
             {
-                UserName = userName,
+                UserCode = userName,
                 RoleCode = roleCode,
                 CreatedBy = TaktActor.Stamp(updatedBy)
             });

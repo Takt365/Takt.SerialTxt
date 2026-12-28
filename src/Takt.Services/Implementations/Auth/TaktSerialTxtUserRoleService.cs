@@ -107,9 +107,9 @@ public sealed class TaktSerialTxtUserRoleService : ITaktSerialTxtUserRoleService
         => Task.Run(() =>
         {
             TaktDtoValidator.EnsureValid(dto);
-            _perm.SaveUserRole(dto.UserName, dto.RoleCode);
-            StoreBaseFields(x => string.Equals(x.UserName, (dto.UserName ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase) && string.Equals(x.RoleCode, (dto.RoleCode ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase), dto.ExtField, dto.Remark);
-            return FindPair(dto.UserName, dto.RoleCode);
+            _perm.SaveUserRole(dto.UserCode, dto.RoleCode);
+            StoreBaseFields(x => string.Equals(x.UserCode, (dto.UserCode ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase) && string.Equals(x.RoleCode, (dto.RoleCode ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase), dto.ExtField, dto.Remark);
+            return FindPair(dto.UserCode, dto.RoleCode);
         });
 
     /// <summary>
@@ -125,9 +125,9 @@ public sealed class TaktSerialTxtUserRoleService : ITaktSerialTxtUserRoleService
         => Task.Run(() =>
         {
             TaktDtoValidator.EnsureValid(dto);
-            _perm.SaveUserRole(dto.UserName, dto.RoleCode);
-            StoreBaseFields(x => string.Equals(x.UserName, (dto.UserName ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase) && string.Equals(x.RoleCode, (dto.RoleCode ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase), dto.ExtField, dto.Remark);
-            return FindPair(dto.UserName, dto.RoleCode);
+            _perm.SaveUserRole(dto.UserCode, dto.RoleCode);
+            StoreBaseFields(x => string.Equals(x.UserCode, (dto.UserCode ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase) && string.Equals(x.RoleCode, (dto.RoleCode ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase), dto.ExtField, dto.Remark);
+            return FindPair(dto.UserCode, dto.RoleCode);
         });
 
     /// <summary>
@@ -170,8 +170,8 @@ public sealed class TaktSerialTxtUserRoleService : ITaktSerialTxtUserRoleService
         => Task.Run(() => TaktExcelHelper.ImportFile<TaktSerialTxtUserRoleImportDto>(fileStream, sheetName, TaktDtoValidator.EnsureValid,
             row =>
             {
-                _perm.SaveUserRole(row.UserName, row.RoleCode);
-                StoreBaseFields(x => string.Equals(x.UserName, (row.UserName ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase) && string.Equals(x.RoleCode, (row.RoleCode ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase), row.ExtField, row.Remark);
+                _perm.SaveUserRole(row.UserCode, row.RoleCode);
+                StoreBaseFields(x => string.Equals(x.UserCode, (row.UserCode ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase) && string.Equals(x.RoleCode, (row.RoleCode ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase), row.ExtField, row.Remark);
             }));
 
     /// <summary>
@@ -243,7 +243,7 @@ public sealed class TaktSerialTxtUserRoleService : ITaktSerialTxtUserRoleService
         var name = (userName ?? string.Empty).Trim();
         var code = (roleCode ?? string.Empty).Trim();
         var entity = _perm.FillRoleNames(_serialTxtUserRoleRepository.GetAllAsync().ConfigureAwait(false).GetAwaiter().GetResult()).FirstOrDefault(x =>
-                string.Equals(x.UserName, name, StringComparison.OrdinalIgnoreCase)
+                string.Equals(x.UserCode, name, StringComparison.OrdinalIgnoreCase)
                 && string.Equals(x.RoleCode, code, StringComparison.OrdinalIgnoreCase))
             ?? throw new InvalidOperationException("ui.text.userroledoesnotexist.message");
         return entity.Adapt<TaktSerialTxtUserRoleDto>();
@@ -298,15 +298,15 @@ public sealed class TaktSerialTxtUserRoleService : ITaktSerialTxtUserRoleService
         if (keyword.Length > 0)
         {
             exp = exp.And(x =>
-                (x.UserName != null && x.UserName.Contains(keyword)) ||
+                (x.UserCode != null && x.UserCode.Contains(keyword)) ||
                 (x.RoleCode != null && x.RoleCode.Contains(keyword)) ||
                 (x.CreatedBy != null && x.CreatedBy.Contains(keyword)) ||
                 (x.UpdatedBy != null && x.UpdatedBy.Contains(keyword)) ||
                 (x.DeletedBy != null && x.DeletedBy.Contains(keyword)));
         }
 
-        if (!string.IsNullOrWhiteSpace(queryDto.UserName))
-            exp = exp.And(x => x.UserName != null && x.UserName.Contains(queryDto.UserName.Trim()));
+        if (!string.IsNullOrWhiteSpace(queryDto.UserCode))
+            exp = exp.And(x => x.UserCode != null && x.UserCode.Contains(queryDto.UserCode.Trim()));
 
         if (!string.IsNullOrWhiteSpace(queryDto.RoleCode))
             exp = exp.And(x => x.RoleCode != null && x.RoleCode.Contains(queryDto.RoleCode.Trim()));

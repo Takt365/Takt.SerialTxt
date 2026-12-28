@@ -36,7 +36,7 @@
     <p>内部データベースから出荷番号を展開し、固定長の sndta.txt を書き出して FTP へアップロードします。</p>
   </header>
   <nav>
-    <a href="#about">情報</a>
+    <a href="#about">概要</a>
     <a href="#first">初回起動</a>
     <a href="#ui">ボタン</a>
     <a href="#rules">業務規則</a>
@@ -44,7 +44,7 @@
     <a href="#shots">画面</a>
   </nav>
   <main>
-    <h2 id="about">情報</h2>
+    <h2 id="about">概要</h2>
     <table>
       <thead><tr><th>項目</th><th>内容</th></tr></thead>
       <tbody>
@@ -97,7 +97,7 @@
       <li>圧縮：スケジュール yyyyMM_task.zip。手動 yyyyMM_manual.zip。同名は番号を付けます。</li>
     </ul>
     <p><strong>固定長行</strong>：107 文字、GB2312（日付 8 · 出荷伝票番号 9 · 明細番号 3 · 品目コード 10 · 合計数量 7 · シリアルNO 7 · 箱の入り数 3 · 仕入先 20 · 品番テキスト 40）</p>
-    <p><strong>メール</strong>：件名ブランド [DTA IT部 - DB成品序列号]。送信失敗でもアップロード済みファイルはロールバックしません。</p>
+    <p><strong>メール</strong>：件名 [DB序列号-sndta.txt]。送信失敗でもアップロード済みファイルはロールバックしません。</p>
 
     <h2 id="config">設定ファイル</h2>
     <table>
@@ -123,8 +123,8 @@
       <figcaption>FTP サーバー</figcaption>
     </figure>
     <figure class="shot">
-      <img class="shot" src="../../Images/ja-JP/dirs.png" alt="フォルダー" />
-      <figcaption>フォルダー</figcaption>
+      <img class="shot" src="../../Images/ja-JP/dirs.png" alt="フォルダ" />
+      <figcaption>フォルダ</figcaption>
     </figure>
     <figure class="shot">
       <img class="shot" src="../../Images/ja-JP/system.png" alt="システム情報" />
@@ -155,8 +155,8 @@
       <figcaption>ライセンス</figcaption>
     </figure>
     <figure class="shot">
-      <img class="shot" src="../../Images/ja-JP/about.png" alt="情報" />
-      <figcaption>情報</figcaption>
+      <img class="shot" src="../../Images/ja-JP/about.png" alt="概要" />
+      <figcaption>概要</figcaption>
     </figure>
   </main>
 </body>

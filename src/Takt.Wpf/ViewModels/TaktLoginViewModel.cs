@@ -346,7 +346,7 @@ public partial class TaktLoginViewModel : ObservableObject
         string loginUserName;
         try
         {
-            loginUserName = Takt.Models.Security.TaktInputGuard.Clean(UserName.Trim(), "ui.text.username.label", 100);
+            loginUserName = Takt.Models.Security.TaktInputGuard.Clean(UserName.Trim(), "ui.text.usercode.label", 20);
             Takt.Models.Security.TaktBruteForceGuard.EnsureAllowed(loginUserName);
         }
         catch (Exception ex)

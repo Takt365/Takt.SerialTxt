@@ -10,8 +10,10 @@
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
-using Takt.Models.Helpers;
+using System.Text;
 using System.Text.RegularExpressions;
+using Takt.Models.Common;
+using Takt.Models.Helpers;
 
 namespace Takt.Models.Security;
 
@@ -99,10 +101,105 @@ public static partial class TaktSqlGuard
     /// <param name="fieldName">
     /// 字段名称。
     /// </param>
+    /// <remarks>
+    /// 命中后抛出的消息包含字段名、命中片段、Unicode 编码和上下文，便于对照原文。
+    /// </remarks>
     public static void EnsureSafeInput(string? text, string fieldName)
     {
-        if (HasInjection(text))
-            throw new InvalidOperationException(fieldName + "包含不允许的数据库语句片段。");
+        if (TryDescribeInjection(text, fieldName, out var message))
+            throw new InvalidOperationException(message);
+    }
+
+    /// <summary>
+    /// 尝试描述文本中的 SQL 注入片段。
+    /// </summary>
+    /// <param name="text">
+    /// 输入文本。
+    /// </param>
+    /// <param name="fieldName">
+    /// 字段名称。
+    /// </param>
+    /// <param name="message">
+    /// 含命中字符的说明；未命中时为空字符串。
+    /// </param>
+    /// <returns>
+    /// 含注入片段时为 true。
+    /// </returns>
+    public static bool TryDescribeInjection(string? text, string fieldName, out string message)
+    {
+        message = string.Empty;
+        if (!HasInjection(text))
+            return false;
+
+        var match = InjectionRegex().Match(text!);
+        var snippet = match.Success ? match.Value : string.Empty;
+        message = TaktUiRuntime.Fill(
+            "ui.text.fieldcontainssqldsnippet.error",
+            ("field", fieldName),
+            ("snippet", snippet),
+            ("codes", FormatCodes(snippet)),
+            ("context", BuildContext(text!, match)));
+        return true;
+    }
+
+    /// <summary>
+    /// 把命中字符写成可见文本和 Unicode 编码。
+    /// </summary>
+    /// <param name="snippet">
+    /// 命中片段。
+    /// </param>
+    /// <returns>
+    /// 形如 -(U+002D) -(U+002D) 的编码串。
+    /// </returns>
+    private static string FormatCodes(string snippet)
+    {
+        if (snippet.Length == 0)
+            return string.Empty;
+
+        var builder = new StringBuilder(snippet.Length * 10);
+        for (var i = 0; i < snippet.Length; i++)
+        {
+            if (i > 0)
+                builder.Append(' ');
+            var ch = snippet[i];
+            builder.Append(ch);
+            builder.Append("(U+");
+            builder.Append(((int)ch).ToString("X4"));
+            builder.Append(')');
+        }
+
+        return builder.ToString();
+    }
+
+    /// <summary>
+    /// 截取命中片段前后的原文，便于对照。
+    /// </summary>
+    /// <param name="text">
+    /// 原始文本。
+    /// </param>
+    /// <param name="match">
+    /// 正则命中结果。
+    /// </param>
+    /// <returns>
+    /// 去掉换行后的上下文。
+    /// </returns>
+    private static string BuildContext(string text, Match match)
+    {
+        if (!match.Success)
+            return string.Empty;
+
+        const int radius = 24;
+        var start = Math.Max(0, match.Index - radius);
+        var end = Math.Min(text.Length, match.Index + match.Length + radius);
+        var context = text[start..end]
+            .Replace('\r', ' ')
+            .Replace('\n', ' ')
+            .Replace('\t', ' ');
+        if (start > 0)
+            context = "..." + context;
+        if (end < text.Length)
+            context += "...";
+        return context;
     }
 
     /// <summary>

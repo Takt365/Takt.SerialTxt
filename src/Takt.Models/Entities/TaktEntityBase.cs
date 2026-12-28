@@ -19,11 +19,21 @@ namespace Takt.Models.Entities;
 /// </summary>
 /// <remarks>
 /// 需要初始化的实体继承本基类。不初始化的既有外部库表实体不继承本基类。
+/// Id：主键，bigint，自增。
 /// ExtField：扩展字段，nvarchar(max)。Remark：备注，nvarchar(500)。
 /// 权限与应用表使用 <see cref="TaktAuditEntityBase"/>。
 /// </remarks>
 public abstract class TaktEntityBase
 {
+    /// <summary>
+    /// 主键 Id。
+    /// </summary>
+    /// <remarks>
+    /// bigint，自增主键。
+    /// </remarks>
+    [SugarColumn(ColumnName = "Id", ColumnDescription = "主键 Id", ColumnDataType = "bigint", IsPrimaryKey = true, IsIdentity = true)]
+    public virtual long Id { get; set; } = 0;
+
     /// <summary>
     /// 扩展字段。
     /// </summary>

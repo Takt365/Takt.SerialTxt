@@ -91,7 +91,7 @@ for %%T in (%TFMS:;= %) do (
       echo [Takt] missing Views\TaktLoginWindow.xbf: !OUT!
       exit /b 1
     )
-    if not exist "!OUT!\logs" mkdir "!OUT!\logs"
+    if not exist "!OUT!\Logs" mkdir "!OUT!\Logs"
   )
 
 )

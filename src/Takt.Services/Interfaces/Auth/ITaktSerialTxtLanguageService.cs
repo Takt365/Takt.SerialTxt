@@ -35,11 +35,12 @@ public interface ITaktSerialTxtLanguageService
     event EventHandler? LanguageChanged;
 
     /// <summary>
-    /// 登录前加载内置语言信息，并按用户已选语言或系统界面语言选定当前语言。
+    /// 登录前加载内置语言信息，并按当前系统界面语言选定当前语言。
     /// </summary>
     /// <remarks>
     /// 仅在语言信息尚未从数据库加载时使用种子 en-US / ja-JP / zh-CN / zh-HK。
     /// osUiLanguage 来自本机信息 OsUiLanguage，对应 CultureInfo.InstalledUICulture。
+    /// 用户尚未在本次进程切换语言时，每次调用都重新核对系统界面语言。
     /// 登录页选定的语言在随后 EnsureAndLoad 中保留。
     /// </remarks>
     /// <param name="osUiLanguage">
@@ -48,7 +49,7 @@ public interface ITaktSerialTxtLanguageService
     void PrepareLocalCatalog(string? osUiLanguage);
 
     /// <summary>
-    /// 建表、加载语言信息；已选定且仍是否启用的语言保留，否则按用户已选语言或系统界面语言选定。
+    /// 建表、加载语言信息；已选定且仍是否启用的语言保留，否则按系统界面语言选定。
     /// </summary>
     /// <param name="userName">
     /// 应用用户名。

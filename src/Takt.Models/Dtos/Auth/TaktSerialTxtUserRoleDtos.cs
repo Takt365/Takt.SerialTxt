@@ -19,7 +19,7 @@ namespace Takt.Models.Dtos.Auth;
 /// </summary>
 /// <remarks>
 /// 对应实体 TaktSerialTxtUserRole，表 Takt_Wpf_SerialTxt_UserRole。
-/// UserName 与 RoleCode 联合唯一。
+/// UserCode 与 RoleCode 联合唯一。
 /// IsDeleted：0=未删除，1=已删除。
 /// </remarks>
 public sealed class TaktSerialTxtUserRoleDto
@@ -30,9 +30,9 @@ public sealed class TaktSerialTxtUserRoleDto
     public long Id { get; set; } = 0;
 
     /// <summary>
-    /// 用户名。
+    /// 用户编码。
     /// </summary>
-    public string UserName { get; set; } = string.Empty;
+    public string UserCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 角色编码。
@@ -120,9 +120,9 @@ public sealed class TaktSerialTxtUserRoleDto
 public sealed class TaktSerialTxtUserRoleQueryDto : TaktPagedQuery
 {
     /// <summary>
-    /// 用户名。
+    /// 用户编码。
     /// </summary>
-    public string UserName { get; set; } = string.Empty;
+    public string UserCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 角色编码。
@@ -237,9 +237,9 @@ public sealed class TaktSerialTxtUserRoleQueryDto : TaktPagedQuery
 public class TaktSerialTxtUserRoleCreateDto
 {
     /// <summary>
-    /// 用户名。
+    /// 用户编码。
     /// </summary>
-    public string UserName { get; set; } = string.Empty;
+    public string UserCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 角色编码。
@@ -297,9 +297,9 @@ public sealed class TaktSerialTxtUserRoleUpdateDto : TaktSerialTxtUserRoleCreate
 public sealed class TaktSerialTxtUserRoleImportDto
 {
     /// <summary>
-    /// 用户名。
+    /// 用户编码。
     /// </summary>
-    public string UserName { get; set; } = string.Empty;
+    public string UserCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 角色编码。
@@ -348,9 +348,9 @@ public sealed class TaktSerialTxtUserRoleExportDto
     public long Id { get; set; } = 0;
 
     /// <summary>
-    /// 用户名。
+    /// 用户编码。
     /// </summary>
-    public string UserName { get; set; } = string.Empty;
+    public string UserCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 角色编码。

@@ -231,7 +231,7 @@ public partial class TaktPermViewModel : ObservableObject
     /// <summary>
     /// 用户下拉。
     /// </summary>
-    public ObservableCollection<string> UserNames { get; } = [];
+    public ObservableCollection<string> UserCodes { get; } = [];
 
     /// <summary>
     /// 角色编码下拉。
@@ -426,9 +426,9 @@ public partial class TaktPermViewModel : ObservableObject
             _catalogMenus = [.. _catalogAll];
             _userRolesAll = [.. (await _userRoles.GetSerialTxtUserRoleListAsync(new TaktSerialTxtUserRoleQueryDto { PageSize = 0 })).Items];
             _grantsAll = [.. (await _grants.GetSerialTxtRoleMenuListAsync(new TaktSerialTxtRoleMenuQueryDto { PageSize = 0 })).Items];
-            UserNames.Clear();
+            UserCodes.Clear();
             foreach (var user in _usersAll.Where(x => x.IsEnabled != 0))
-                UserNames.Add(user.UserName);
+                UserCodes.Add(user.UserCode);
             RoleCodes.Clear();
             foreach (var role in _rolesAll.Where(x => x.IsEnabled != 0))
                 RoleCodes.Add(role.RoleCode);
@@ -928,13 +928,13 @@ public partial class TaktPermViewModel : ObservableObject
     /// </param>
     public void PickUser(TaktSerialTxtUserDto row)
     {
-        AssignUserName = row.UserName;
+        AssignUserName = row.UserCode;
         var link = _userRolesAll.FirstOrDefault(x =>
-            string.Equals(x.UserName, row.UserName, StringComparison.OrdinalIgnoreCase));
+            string.Equals(x.UserCode, row.UserCode, StringComparison.OrdinalIgnoreCase));
         AssignRoleCode = link is null || TaktStringHelper.IsNullOrWhiteSpace(link.RoleCode)
             ? TaktUserRoles.EndUser
             : link.RoleCode.Trim();
-        StatusText = "ui.text.selectedusers.message" + row.UserName + " / " + AssignRoleCode;
+        StatusText = "ui.text.selectedusers.message" + row.UserCode + " / " + AssignRoleCode;
     }
 
     /// <summary>
@@ -988,8 +988,10 @@ public partial class TaktPermViewModel : ObservableObject
         var values = await _dialogs.PromptFieldsAsync(
             "ui.text.edituser.message",
             [
-                new TaktDialogField("ui.text.username.label", row.UserName, true),
-                new TaktDialogField("ui.text.displayname.label", row.DisplayName, false, true),
+                new TaktDialogField("ui.text.usercode.label", row.UserCode, true),
+                new TaktDialogField("ui.text.username.label", row.UserName, false, true),
+                new TaktDialogField("ui.text.nickname.label", row.NickName, false, true),
+                new TaktDialogField("ui.text.email.label", row.Email, false, true),
                 new TaktDialogField("ui.text.usertype.label", TaktUserRoles.DisplayName(row.UserType), false, true, TaktUserRoles.UserTypeNames),
                 new TaktDialogField("ui.text.avatar.label", row.Avatar, isAvatar: true),
                 new TaktDialogField("ui.text.enabled.label", row.IsEnabled.ToString(), false, true, dict: TaktQueryDicts.FlagDict)
@@ -998,12 +1000,12 @@ public partial class TaktPermViewModel : ObservableObject
             return;
 
         var sw = Stopwatch.StartNew();
-        var request = new { id = row.Id, userName = row.UserName, displayName = values[1], userType = values[2], avatar = values[3], isEnabled = values[4] };
+        var request = new { id = row.Id, userName = row.UserCode, displayName = values[1], userType = values[2], avatar = values[3], isEnabled = values[4] };
         try
         {
-            _users.UpdateSerialTxtUserAsync(new TaktSerialTxtUserUpdateDto { Id = row.Id, UserName = row.UserName, DisplayName = values[1], UserType = values[2], Avatar = values[3], IsEnabled = ParseFlag(values[4], "ui.text.enabled.label") }).GetAwaiter().GetResult();
+            _users.UpdateSerialTxtUserAsync(new TaktSerialTxtUserUpdateDto { Id = row.Id, UserCode = row.UserCode, UserName = values[1], NickName = values[2], Email = values[3], UserType = values[4], Avatar = values[5], IsEnabled = ParseFlag(values[6], "ui.text.enabled.label") }).GetAwaiter().GetResult();
             _ = ReloadCoreAsync();
-            StatusText = "ui.text.savedusers.message" + row.UserName;
+            StatusText = "ui.text.savedusers.message" + row.UserCode;
             WritePermLog("EditUser", request, StatusText, true, (int)sw.ElapsedMilliseconds);
         }
         catch (Exception ex)
@@ -1042,7 +1044,7 @@ public partial class TaktPermViewModel : ObservableObject
             return;
 
         var sw = Stopwatch.StartNew();
-        var request = new { ids = rows.Select(x => x.Id).ToArray(), userNames = rows.Select(x => x.UserName).ToArray() };
+        var request = new { ids = rows.Select(x => x.Id).ToArray(), userNames = rows.Select(x => x.UserCode).ToArray() };
         try
         {
             foreach (var row in rows)
@@ -1070,7 +1072,7 @@ public partial class TaktPermViewModel : ObservableObject
             return;
 
         var selected = _userRolesAll
-            .Where(x => string.Equals(x.UserName, row.UserName, StringComparison.OrdinalIgnoreCase))
+            .Where(x => string.Equals(x.UserCode, row.UserCode, StringComparison.OrdinalIgnoreCase))
             .Select(x => x.RoleCode.Trim())
             .Where(x => x.Length > 0)
             .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -1079,17 +1081,17 @@ public partial class TaktPermViewModel : ObservableObject
             .Where(x => x.IsEnabled != 0 || selected.Contains(x.RoleCode, StringComparer.OrdinalIgnoreCase))
             .Select(x => new TaktTransferItem(x.RoleCode, TaktLocalizer.T(x.RoleName) + " (" + x.RoleCode + ")"))
             .ToList();
-        var values = await _dialogs.PromptTransferAsync("ui.text.assignroles.message", row.UserName, items, selected, true);
+        var values = await _dialogs.PromptTransferAsync("ui.text.assignroles.message", row.UserCode, items, selected, true);
         if (values is null)
             return;
 
         var sw = Stopwatch.StartNew();
-        var request = new { userName = row.UserName, roleCodes = values };
+        var request = new { userName = row.UserCode, roleCodes = values };
         try
         {
-            _userRoles.ReplaceSerialTxtUserRoleByUserAsync(row.UserName, values).GetAwaiter().GetResult();
+            _userRoles.ReplaceSerialTxtUserRoleByUserAsync(row.UserCode, values).GetAwaiter().GetResult();
             _ = ReloadCoreAsync();
-            StatusText = "ui.text.assignedroles.message" + row.UserName + " / " + string.Join(", ", values);
+            StatusText = "ui.text.assignedroles.message" + row.UserCode + " / " + string.Join(", ", values);
             WritePermLog("AssignUserRole", request, StatusText, true, (int)sw.ElapsedMilliseconds);
         }
         catch (Exception ex)
@@ -1194,13 +1196,13 @@ public partial class TaktPermViewModel : ObservableObject
 
         var selected = _userRolesAll
             .Where(x => string.Equals(x.RoleCode, row.RoleCode, StringComparison.OrdinalIgnoreCase))
-            .Select(x => x.UserName.Trim())
+            .Select(x => x.UserCode.Trim())
             .Where(x => x.Length > 0)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
         var items = _usersAll
-            .Where(x => x.IsEnabled != 0 || selected.Contains(x.UserName, StringComparer.OrdinalIgnoreCase))
-            .Select(x => new TaktTransferItem(x.UserName, x.DisplayName + " (" + x.UserName + ")"))
+            .Where(x => x.IsEnabled != 0 || selected.Contains(x.UserCode, StringComparer.OrdinalIgnoreCase))
+            .Select(x => new TaktTransferItem(x.UserCode, x.UserName + " (" + x.UserCode + ")"))
             .ToList();
         var values = await _dialogs.PromptTransferAsync("ui.text.assignusers.message", row.RoleCode, items, selected);
         if (values is null)
@@ -1511,8 +1513,10 @@ public partial class TaktPermViewModel : ObservableObject
         Users.SetItems(TaktStringHelper.IsNullOrWhiteSpace(keyword)
             ? _usersAll
             : _usersAll.Where(x =>
-                Contains(x.UserName, keyword)
-                || Contains(x.DisplayName, keyword)
+                Contains(x.UserCode, keyword)
+                || Contains(x.UserName, keyword)
+                || Contains(x.NickName, keyword)
+                || Contains(x.Email, keyword)
                 || Contains(x.UserType, keyword)
                 || Contains(x.UserTypeName, keyword)
                 || Contains(x.Avatar, keyword)));
@@ -1590,7 +1594,7 @@ public partial class TaktPermViewModel : ObservableObject
         UserRoles.SetItems(TaktStringHelper.IsNullOrWhiteSpace(keyword)
             ? _userRolesAll
             : _userRolesAll.Where(x =>
-                Contains(x.UserName, keyword)
+                Contains(x.UserCode, keyword)
                 || Contains(x.RoleCode, keyword)
                 || Contains(x.RoleName, keyword)));
     }
@@ -1638,8 +1642,10 @@ public partial class TaktPermViewModel : ObservableObject
         var values = await _dialogs.PromptFieldsAsync(
             "ui.text.addnewuser.message",
             [
+                new TaktDialogField("ui.text.usercode.label", string.Empty, false, true),
                 new TaktDialogField("ui.text.username.label", string.Empty, false, true),
-                new TaktDialogField("ui.text.displayname.label", string.Empty, false, true),
+                new TaktDialogField("ui.text.nickname.label", string.Empty, false, true),
+                new TaktDialogField("ui.text.email.label", string.Empty, false, true),
                 new TaktDialogField("ui.text.usertype.label", TaktUserRoles.EndUserName, false, true, TaktUserRoles.UserTypeNames),
                 new TaktDialogField("ui.text.avatar.label", string.Empty, isAvatar: true),
                 new TaktDialogField("ui.text.enabled.label", "1", false, true, dict: TaktQueryDicts.FlagDict)
@@ -1651,7 +1657,7 @@ public partial class TaktPermViewModel : ObservableObject
         var request = new { userName = values[0], displayName = values[1], userType = values[2], avatar = values[3], isEnabled = values[4] };
         try
         {
-            _users.CreateSerialTxtUserAsync(new TaktSerialTxtUserCreateDto { UserName = values[0], DisplayName = values[1], UserType = values[2], Avatar = values[3], IsEnabled = ParseFlag(values[4], "ui.text.enabled.label") }).GetAwaiter().GetResult();
+            _users.CreateSerialTxtUserAsync(new TaktSerialTxtUserCreateDto { UserCode = values[0], UserName = values[1], NickName = values[2], Email = values[3], UserType = values[4], Avatar = values[5], IsEnabled = ParseFlag(values[6], "ui.text.enabled.label") }).GetAwaiter().GetResult();
             _ = ReloadCoreAsync();
             StatusText = "ui.text.newusershavebeenadded.message" + values[0].Trim();
             WritePermLog("NewUser", request, StatusText, true, (int)sw.ElapsedMilliseconds);
@@ -1701,7 +1707,7 @@ public partial class TaktPermViewModel : ObservableObject
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanImportUser))]
     private async Task ImportUsersAsync()
-        => await ImportTableAsync("ui.text.user2.label", ["ui.text.username.label", "ui.text.displayname.label", "ui.text.usertype.label", "ui.text.avatar.label", "ui.text.enabled.label"], ImportUserRows);
+        => await ImportTableAsync("ui.text.user2.label", ["ui.text.usercode.label", "ui.text.username.label", "ui.text.nickname.label", "ui.text.email.label", "ui.text.usertype.label", "ui.text.avatar.label", "ui.text.enabled.label"], ImportUserRows);
 
     /// <summary>
     /// 导出用户 Excel。
@@ -1710,9 +1716,9 @@ public partial class TaktPermViewModel : ObservableObject
     private async Task ExportUsersAsync()
         => await ExportTableAsync(
             "ui.text.user2.label",
-            ["ui.text.username.label", "ui.text.displayname.label", "ui.text.usertype.label", "ui.text.avatar.label", "ui.text.enabled.label"],
-            Users.AllItems.Select(x => (IReadOnlyList<string>)[x.UserName, x.DisplayName, x.UserTypeName, x.Avatar, x.IsEnabled.ToString()]).ToList(),
-            Users.PageItems.Select(x => (IReadOnlyList<string>)[x.UserName, x.DisplayName, x.UserTypeName, x.Avatar, x.IsEnabled.ToString()]).ToList());
+            ["ui.text.usercode.label", "ui.text.username.label", "ui.text.nickname.label", "ui.text.email.label", "ui.text.usertype.label", "ui.text.avatar.label", "ui.text.enabled.label"],
+            Users.AllItems.Select(x => (IReadOnlyList<string>)[x.UserCode, x.UserName, x.NickName, x.Email, x.UserTypeName, x.Avatar, x.IsEnabled.ToString()]).ToList(),
+            Users.PageItems.Select(x => (IReadOnlyList<string>)[x.UserCode, x.UserName, x.NickName, x.Email, x.UserTypeName, x.Avatar, x.IsEnabled.ToString()]).ToList());
 
     /// <summary>
     /// 新增角色并弹出录入窗。
@@ -1899,12 +1905,12 @@ public partial class TaktPermViewModel : ObservableObject
             return;
 
         var assigned = _userRolesAll
-            .Select(x => x.UserName.Trim())
+            .Select(x => x.UserCode.Trim())
             .Where(x => x.Length > 0)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         var unassigned = _usersAll
-            .Where(x => x.IsEnabled != 0 && !assigned.Contains(x.UserName.Trim()))
-            .Select(x => new TaktTransferItem(x.UserName, x.DisplayName + " (" + x.UserName + ")"))
+            .Where(x => x.IsEnabled != 0 && !assigned.Contains(x.UserCode.Trim()))
+            .Select(x => new TaktTransferItem(x.UserCode, x.UserName + " (" + x.UserCode + ")"))
             .ToList();
         if (unassigned.Count == 0)
         {
@@ -1964,7 +1970,7 @@ public partial class TaktPermViewModel : ObservableObject
             return;
 
         var selected = _userRolesAll
-            .Where(x => string.Equals(x.UserName, row.UserName, StringComparison.OrdinalIgnoreCase))
+            .Where(x => string.Equals(x.UserCode, row.UserCode, StringComparison.OrdinalIgnoreCase))
             .Select(x => x.RoleCode.Trim())
             .Where(x => x.Length > 0)
             .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -1973,17 +1979,17 @@ public partial class TaktPermViewModel : ObservableObject
             .Where(x => x.IsEnabled != 0 || selected.Contains(x.RoleCode, StringComparer.OrdinalIgnoreCase))
             .Select(x => new TaktTransferItem(x.RoleCode, TaktLocalizer.T(x.RoleName) + " (" + x.RoleCode + ")"))
             .ToList();
-        var values = await _dialogs.PromptTransferAsync("ui.text.edituserrole.message", row.UserName, items, selected, true);
+        var values = await _dialogs.PromptTransferAsync("ui.text.edituserrole.message", row.UserCode, items, selected, true);
         if (values is null)
             return;
 
         var sw = Stopwatch.StartNew();
-        var request = new { userName = row.UserName, roleCodes = values };
+        var request = new { userName = row.UserCode, roleCodes = values };
         try
         {
-            _userRoles.ReplaceSerialTxtUserRoleByUserAsync(row.UserName, values).GetAwaiter().GetResult();
+            _userRoles.ReplaceSerialTxtUserRoleByUserAsync(row.UserCode, values).GetAwaiter().GetResult();
             _ = ReloadCoreAsync();
-            StatusText = "ui.text.assignedroles.message" + row.UserName + " / " + string.Join(", ", values);
+            StatusText = "ui.text.assignedroles.message" + row.UserCode + " / " + string.Join(", ", values);
             WritePermLog("EditUserRole", request, StatusText, true, (int)sw.ElapsedMilliseconds);
         }
         catch (Exception ex)
@@ -2031,7 +2037,7 @@ public partial class TaktPermViewModel : ObservableObject
             return;
 
         var confirm = rows.Count == 1
-            ? "ui.text.confirmdeletionofuserrole.confirm" + rows[0].UserName + " / " + rows[0].RoleCode + " ？"
+            ? "ui.text.confirmdeletionofuserrole.confirm" + rows[0].UserCode + " / " + rows[0].RoleCode + " ？"
             : "ui.text.confirmdeleteselected.confirm" + rows.Count + "ui.text.userrolerecordsirreversible.fragment";
         if (!await _dialogs.ConfirmAsync("ui.text.deleteuserrole.message", confirm))
             return;
@@ -2044,7 +2050,7 @@ public partial class TaktPermViewModel : ObservableObject
                 _userRoles.DeleteSerialTxtUserRoleAsync(row.Id).GetAwaiter().GetResult();
             _ = ReloadCoreAsync();
             StatusText = rows.Count == 1
-                ? "ui.text.userroledeleted.message" + rows[0].UserName + " / " + rows[0].RoleCode
+                ? "ui.text.userroledeleted.message" + rows[0].UserCode + " / " + rows[0].RoleCode
                 : "ui.text.deletedrecords.message" + rows.Count + "ui.text.userrolerecords.fragment";
             WritePermLog("DeleteUserRole", request, StatusText, true, (int)sw.ElapsedMilliseconds);
         }
@@ -2078,7 +2084,7 @@ public partial class TaktPermViewModel : ObservableObject
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanImportUserRole))]
     private async Task ImportUserRolesAsync()
-        => await ImportTableAsync("ui.text.userrole.title", ["ui.text.username.label", "ui.text.rolecode.label", "ui.text.charactername.label"], ImportUserRoleRows);
+        => await ImportTableAsync("ui.text.userrole.title", ["ui.text.usercode.label", "ui.text.rolecode.label", "ui.text.charactername.label"], ImportUserRoleRows);
 
     /// <summary>
     /// 导出角色用户 Excel。
@@ -2087,9 +2093,9 @@ public partial class TaktPermViewModel : ObservableObject
     private async Task ExportUserRolesAsync()
         => await ExportTableAsync(
             "ui.text.userrole.title",
-            ["ui.text.username.label", "ui.text.rolecode.label", "ui.text.charactername.label"],
-            UserRoles.AllItems.Select(x => (IReadOnlyList<string>)[x.UserName, x.RoleCode, x.RoleName]).ToList(),
-            UserRoles.PageItems.Select(x => (IReadOnlyList<string>)[x.UserName, x.RoleCode, x.RoleName]).ToList());
+            ["ui.text.usercode.label", "ui.text.rolecode.label", "ui.text.charactername.label"],
+            UserRoles.AllItems.Select(x => (IReadOnlyList<string>)[x.UserCode, x.RoleCode, x.RoleName]).ToList(),
+            UserRoles.PageItems.Select(x => (IReadOnlyList<string>)[x.UserCode, x.RoleCode, x.RoleName]).ToList());
 
     /// <summary>
     /// 新增角色菜单并弹出录入窗。
@@ -2411,22 +2417,22 @@ public partial class TaktPermViewModel : ObservableObject
     /// </remarks>
     private TaktImportSummary ImportUserRows(IReadOnlyList<string[]> rows)
     {
-        RequireHeader(rows[0], "ui.text.username.label", "ui.text.displayname.label", "ui.text.usertype.label", "ui.text.avatar.label", "ui.text.enabled.label");
+        RequireHeader(rows[0], "ui.text.usercode.label", "ui.text.username.label", "ui.text.nickname.label", "ui.text.email.label", "ui.text.usertype.label", "ui.text.avatar.label", "ui.text.enabled.label");
         var summary = new TaktImportSummary();
         for (var i = 1; i < rows.Count; i++)
         {
             try
             {
-                var row = RequireColumns(rows[i], 5, i + 1);
-                var existing = _usersAll.FirstOrDefault(x => string.Equals(x.UserName, row[0].Trim(), StringComparison.OrdinalIgnoreCase));
+                var row = RequireColumns(rows[i], 7, i + 1);
+                var existing = _usersAll.FirstOrDefault(x => string.Equals(x.UserCode, row[0].Trim(), StringComparison.OrdinalIgnoreCase));
                 if (existing is null)
                 {
-                    _users.CreateSerialTxtUserAsync(new TaktSerialTxtUserCreateDto { UserName = row[0], DisplayName = row[1], UserType = row[2], Avatar = row[3], IsEnabled = ParseFlag(row[4], "ui.text.enabled.label") }).GetAwaiter().GetResult();
+                    _users.CreateSerialTxtUserAsync(new TaktSerialTxtUserCreateDto { UserCode = row[0], UserName = row[1], NickName = row[2], Email = row[3], UserType = row[4], Avatar = row[5], IsEnabled = ParseFlag(row[6], "ui.text.enabled.label") }).GetAwaiter().GetResult();
                     summary.AddInserted();
                 }
                 else
                 {
-                    _users.UpdateSerialTxtUserAsync(new TaktSerialTxtUserUpdateDto { Id = existing.Id, UserName = existing.UserName, DisplayName = row[1], UserType = row[2], Avatar = row[3], IsEnabled = ParseFlag(row[4], "ui.text.enabled.label") }).GetAwaiter().GetResult();
+                    _users.UpdateSerialTxtUserAsync(new TaktSerialTxtUserUpdateDto { Id = existing.Id, UserCode = existing.UserCode, UserName = row[1], NickName = row[2], Email = row[3], UserType = row[4], Avatar = row[5], IsEnabled = ParseFlag(row[6], "ui.text.enabled.label") }).GetAwaiter().GetResult();
                     summary.AddUpdated();
                 }
             }
@@ -2537,7 +2543,7 @@ public partial class TaktPermViewModel : ObservableObject
     /// </remarks>
     private TaktImportSummary ImportUserRoleRows(IReadOnlyList<string[]> rows)
     {
-        RequireHeader(rows[0], "ui.text.username.label", "ui.text.rolecode.label");
+        RequireHeader(rows[0], "ui.text.usercode.label", "ui.text.rolecode.label");
         var summary = new TaktImportSummary();
         for (var i = 1; i < rows.Count; i++)
         {
@@ -2545,9 +2551,9 @@ public partial class TaktPermViewModel : ObservableObject
             {
                 var row = RequireColumns(rows[i], 2, i + 1);
                 var existing = _userRolesAll.FirstOrDefault(x =>
-                    string.Equals(x.UserName, row[0].Trim(), StringComparison.OrdinalIgnoreCase)
+                    string.Equals(x.UserCode, row[0].Trim(), StringComparison.OrdinalIgnoreCase)
                     && string.Equals(x.RoleCode, row[1].Trim(), StringComparison.OrdinalIgnoreCase));
-                _userRoles.CreateSerialTxtUserRoleAsync(new TaktSerialTxtUserRoleCreateDto { UserName = row[0], RoleCode = row[1] }).GetAwaiter().GetResult();
+                _userRoles.CreateSerialTxtUserRoleAsync(new TaktSerialTxtUserRoleCreateDto { UserCode = row[0], RoleCode = row[1] }).GetAwaiter().GetResult();
                 if (existing is null)
                     summary.AddInserted();
                 else

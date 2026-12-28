@@ -70,7 +70,7 @@ public static class TaktLoginRememberHelper
             if (!remember)
                 return;
 
-            userName = node?.Attributes?["UserName"]?.Value?.Trim() ?? string.Empty;
+            userName = node?.Attributes?["UserCode"]?.Value?.Trim() ?? string.Empty;
             if (userName.Length == 0)
                 remember = false;
         }
@@ -110,7 +110,7 @@ public static class TaktLoginRememberHelper
             doc.AppendChild(root);
             var node = doc.CreateElement("Login");
             node.SetAttribute("Remember", remember ? "true" : "false");
-            node.SetAttribute("UserName", savedName);
+            node.SetAttribute("UserCode", savedName);
             root.AppendChild(node);
             doc.Save(path);
         }

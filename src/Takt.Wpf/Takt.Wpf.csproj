@@ -18,6 +18,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <LangVersion>preview</LangVersion>
+    <NeutralResourcesLanguage>zh-CN</NeutralResourcesLanguage>
   </PropertyGroup>
   <ItemGroup>
     <ApplicationDefinition Include="TaktApp.xaml" />

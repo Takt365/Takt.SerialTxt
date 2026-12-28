@@ -103,12 +103,31 @@ public static class TaktInputGuard
             }
             else
             {
-                cleaned = Clean(current, prop.Name, limit);
+                cleaned = Clean(current, BuildFieldName(prop.Name, column?.ColumnDescription), limit);
             }
 
             if (!string.Equals(cleaned, current, StringComparison.Ordinal))
                 prop.SetValue(entity, cleaned);
         }
+    }
+
+    /// <summary>
+    /// 拼出错误提示用的字段名。
+    /// </summary>
+    /// <param name="propertyName">
+    /// 属性名。
+    /// </param>
+    /// <param name="columnDescription">
+    /// 列中文说明。
+    /// </param>
+    /// <returns>
+    /// 有中文说明时写成「设变内容（SourceEcContent）」，否则只用属性名。
+    /// </returns>
+    private static string BuildFieldName(string propertyName, string? columnDescription)
+    {
+        if (string.IsNullOrWhiteSpace(columnDescription))
+            return propertyName;
+        return columnDescription.Trim() + "（" + propertyName + "）";
     }
 
     /// <summary>

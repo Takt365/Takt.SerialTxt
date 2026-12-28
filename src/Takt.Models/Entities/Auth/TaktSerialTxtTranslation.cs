@@ -31,12 +31,6 @@ namespace Takt.Models.Entities.Auth;
 public class TaktSerialTxtTranslation : TaktAuditEntityBase
 {
     /// <summary>
-    /// 主键 Id。
-    /// </summary>
-    [SugarColumn(ColumnName = "Id", ColumnDescription = "主键 Id", ColumnDataType = "bigint", IsPrimaryKey = true, IsIdentity = true)]
-    public long Id { get; set; } = 0;
-
-    /// <summary>
     /// 语言代码。
     /// </summary>
     [SugarColumn(ColumnName = "LanguageCode", ColumnDescription = "语言代码", Length = 20, ColumnDataType = "varchar", IsNullable = false)]

@@ -96,7 +96,7 @@ public sealed class TaktRbacService : ITaktRbacService
 
         _store.Prepare(name);
         var snapshot = _store.ReadSnapshot(name);
-        snapshot.User.UserName = name;
+        snapshot.User.UserCode = name;
         _currentUser.SignIn(snapshot);
     }
 
@@ -117,7 +117,7 @@ public sealed class TaktRbacService : ITaktRbacService
 
         _store.Prepare(name);
         var snapshot = _store.ReadUser(name);
-        snapshot.User.UserName = name;
+        snapshot.User.UserCode = name;
         _currentUser.SignIn(snapshot);
     }
 
@@ -130,7 +130,7 @@ public sealed class TaktRbacService : ITaktRbacService
     public void LoadRoles()
     {
         var snapshot = _currentUser.Snapshot;
-        var name = snapshot.User.UserName;
+        var name = snapshot.User.UserCode;
         snapshot.Roles = _store.ReadRoles(name);
         _currentUser.SignIn(snapshot);
     }

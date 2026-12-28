@@ -23,12 +23,22 @@ public sealed class TaktRbacUser
     /// <summary>
     /// 应用用户名。
     /// </summary>
+    public string UserCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 用户名称。
+    /// </summary>
     public string UserName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 显示名称。
+    /// 昵称。
     /// </summary>
-    public string DisplayName { get; set; } = string.Empty;
+    public string NickName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 邮件地址。
+    /// </summary>
+    public string Email { get; set; } = string.Empty;
 
     /// <summary>
     /// 用户类型。

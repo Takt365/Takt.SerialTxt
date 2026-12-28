@@ -29,12 +29,6 @@ namespace Takt.Models.Entities.Auth;
 public class TaktSerialTxt : TaktEntityBase
 {
     /// <summary>
-    /// 主键 Id。
-    /// </summary>
-    [SugarColumn(ColumnName = "Id", ColumnDataType = "bigint", IsPrimaryKey = true, IsIdentity = true)]
-    public long Id { get; set; } = 0;
-
-    /// <summary>
     /// 出库日期。
     /// </summary>
     /// <remarks>

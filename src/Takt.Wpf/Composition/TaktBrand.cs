@@ -103,7 +103,7 @@ public static class TaktBrand
     /// </returns>
     /// <remarks>
     /// 产品名来自 Directory.Build.props 的 Product。
-    /// zh-CN：关于+产品名；zh-HK：關於+產品譯文；en-US 与 ja-JP：About。
+    /// zh-CN：关于+产品名；zh-HK：關於+產品譯文；en-US：About；ja-JP：概要。
     /// </remarks>
     public static string AboutMenuLabel
     {
@@ -111,8 +111,9 @@ public static class TaktBrand
         {
             var lang = TaktLocalizer.CurrentLanguage;
             var product = TaktLocalizer.T(ProductName);
-            if (lang.StartsWith("ja", StringComparison.OrdinalIgnoreCase)
-                || lang.StartsWith("en", StringComparison.OrdinalIgnoreCase))
+            if (lang.StartsWith("ja", StringComparison.OrdinalIgnoreCase))
+                return TaktLocalizer.T("ui.text.about.message");
+            if (lang.StartsWith("en", StringComparison.OrdinalIgnoreCase))
                 return "About";
             if (lang.StartsWith("zh-HK", StringComparison.OrdinalIgnoreCase)
                 || lang.StartsWith("zh-TW", StringComparison.OrdinalIgnoreCase)

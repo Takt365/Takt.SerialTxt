@@ -1816,8 +1816,10 @@ public sealed class TaktDialogService : ITaktDialogService
             return field.Pattern;
         return field.Label switch
         {
-            "ui.text.username.label" => TaktRegexHelper.UserNamePattern,
-            "ui.text.displayname.label" => TaktRegexHelper.DisplayNamePattern,
+            "ui.text.usercode.label" => TaktRegexHelper.UserNamePattern,
+            "ui.text.username.label" => TaktRegexHelper.DisplayNamePattern,
+            "ui.text.nickname.label" => TaktRegexHelper.NickNamePattern,
+            "ui.text.email.label" => TaktRegexHelper.EmailPattern,
             "ui.text.menucode.label" => TaktRegexHelper.MenuCodePattern,
             "ui.text.parentid.label" => @"^[1-9][0-9]*$",
             "ui.text.permissioncode.label" or "ui.text.permissionencoding.label" => TaktRegexHelper.PermCodePattern,

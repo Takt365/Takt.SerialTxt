@@ -118,7 +118,7 @@ public sealed class TaktRbacStore : ITaktRbacStore
     /// </remarks>
     public TaktRbacSnapshot ReadUser(string userName)
     {
-        var user = _userRepository.GetListAsync(x => x.IsDeleted == 0 && x.UserName == userName, true)
+        var user = _userRepository.GetListAsync(x => x.IsDeleted == 0 && x.UserCode == userName, true)
             .ConfigureAwait(false).GetAwaiter().GetResult()
             .FirstOrDefault();
         if (user is null)
@@ -130,8 +130,10 @@ public sealed class TaktRbacStore : ITaktRbacStore
         {
             User = new TaktRbacUser
             {
-                UserName = user.UserName,
-                DisplayName = user.DisplayName ?? string.Empty,
+                UserCode = user.UserCode,
+                UserName = user.UserName ?? string.Empty,
+                NickName = user.NickName ?? string.Empty,
+                Email = user.Email ?? string.Empty,
                 UserType = user.UserType ?? string.Empty,
                 Avatar = user.Avatar ?? string.Empty,
                 IsEnabled = user.IsEnabled,
@@ -156,7 +158,7 @@ public sealed class TaktRbacStore : ITaktRbacStore
             .Where(x => x.IsEnabled != 0)
             .GroupBy(x => x.RoleCode, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(x => x.Key, x => x.First(), StringComparer.OrdinalIgnoreCase);
-        var links = _userRoleRepository.GetListAsync(x => x.IsDeleted == 0 && x.UserName == userName, true)
+        var links = _userRoleRepository.GetListAsync(x => x.IsDeleted == 0 && x.UserCode == userName, true)
             .ConfigureAwait(false).GetAwaiter().GetResult();
         var roleCodes = links
             .Select(x => x.RoleCode.Trim())

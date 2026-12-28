@@ -74,8 +74,10 @@
               </Button>
             </StackPanel>
           </tables:TaktDataTable.ToolbarContent>
+          <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.usercode.label'}" Binding="{Binding UserCode}" Width="*" MinWidth="120" />
           <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.username.label'}" Binding="{Binding UserName}" Width="*" MinWidth="120" />
-          <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.displayname.label'}" Binding="{Binding DisplayName}" Width="*" MinWidth="120" />
+          <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.nickname.label'}" Binding="{Binding NickName}" Width="*" MinWidth="100" />
+          <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.email.label'}" Binding="{Binding Email}" Width="*" MinWidth="160" />
           <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.usertype.label'}" Binding="{Binding UserTypeName}" Width="*" MinWidth="100" />
           <grid:DataGridTemplateColumn Header="{loc:TaktDynamicResource Key='ui.text.avatar.label'}" Width="*" MinWidth="72">
             <grid:DataGridTemplateColumn.CellTemplate>
@@ -259,7 +261,7 @@
               </Button>
             </StackPanel>
           </tables:TaktDataTable.ToolbarContent>
-          <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.username.label'}" Binding="{Binding UserName}" Width="*" MinWidth="120" />
+          <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.usercode.label'}" Binding="{Binding UserCode}" Width="*" MinWidth="120" />
           <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.rolecode.label'}" Binding="{Binding RoleCode}" Width="*" MinWidth="100" />
           <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.charactername.label'}" Binding="{Binding RoleName}" Width="*" MinWidth="120" />
         </tables:TaktDataTable>

@@ -32,7 +32,7 @@ public static class TaktSerilogBootstrap
     /// </param>
     public static void Initialize(IConfiguration configuration)
     {
-        var logsDir = Path.Combine(AppContext.BaseDirectory, "logs");
+        var logsDir = Path.Combine(AppContext.BaseDirectory, "Logs");
         Directory.CreateDirectory(logsDir);
 
         Log.Logger = new LoggerConfiguration()

@@ -1,0 +1,87 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ui.text.about.hint" xml:space="preserve"><value>关于</value></data>
+  <data name="ui.text.architecture.label" xml:space="preserve"><value>架构</value></data>
+  <data name="ui.text.bindlocalpasswords.message" xml:space="preserve"><value>安装包中的密码是在另一台电脑的 Windows 用户下加密的，当前用户无法解密。请在此一次输入需要的密码，程序会用当前 Windows 用户重新加密并写回配置。成功后请重新打开程序。</value></data>
+  <data name="ui.text.bindlocalpasswords.title" xml:space="preserve"><value>绑定本机密码</value></data>
+  <data name="ui.text.bindlocalpasswordscancelled.error" xml:space="preserve"><value>已取消重新加密密码，当前 Windows 用户无法解密安装包中的密文。</value></data>
+  <data name="ui.text.calculaterhythmadjustbalanceandstabilize59b46b.label" xml:space="preserve"><value>算节拍 · 调平衡 · 稳产线</value></data>
+  <data name="ui.text.cancel.hint" xml:space="preserve"><value>取消</value></data>
+  <data name="ui.text.cancel.label" xml:space="preserve"><value>取消</value></data>
+  <data name="ui.text.close.message" xml:space="preserve"><value>关闭</value></data>
+  <data name="ui.text.closetheloginwindowandtheloginisnotcompleted.error" xml:space="preserve"><value>关闭登录窗，未完成登录。</value></data>
+  <data name="ui.text.collectiontime.label" xml:space="preserve"><value>采集时间</value></data>
+  <data name="ui.text.computername.label" xml:space="preserve"><value>计算机名</value></data>
+  <data name="ui.text.copyrightcdatetimenowyyyybeattechnologycd625c5.message" xml:space="preserve"><value>Copyright (c) 2025-{DateTime.Now:yyyy} 节拍科技有限公司。保留所有权利。</value></data>
+  <data name="ui.text.dark.message" xml:space="preserve"><value>暗黑</value></data>
+  <data name="ui.text.databaseconnectionfailed.error" xml:space="preserve"><value>数据库连接失败。</value></data>
+  <data name="ui.text.databaseinitializationfailed.error" xml:space="preserve"><value>数据库初始化失败</value></data>
+  <data name="ui.text.databasepassword.hint" xml:space="preserve"><value>输入要用当前 Windows 用户重新加密的数据库密码</value></data>
+  <data name="ui.text.databasepassword.label" xml:space="preserve"><value>数据库密码</value></data>
+  <data name="ui.text.databasepassword.placeholder" xml:space="preserve"><value>请输入数据库密码</value></data>
+  <data name="ui.text.databasepassword.required" xml:space="preserve"><value>请输入数据库密码。</value></data>
+  <data name="ui.text.displayordashhostosarchitectureprocessdi070406.message" xml:space="preserve"><value>{DisplayOrDash(host.OsArchitecture)} / 进程 {DisplayOrDash(host.ProcessArchitecture)}</value></data>
+  <data name="ui.text.ecnmailpassword.hint" xml:space="preserve"><value>输入要用当前 Windows 用户重新加密的设变邮件密码</value></data>
+  <data name="ui.text.ecnmailpassword.label" xml:space="preserve"><value>设变邮件密码</value></data>
+  <data name="ui.text.ecnmailpassword.placeholder" xml:space="preserve"><value>请输入设变邮件密码</value></data>
+  <data name="ui.text.ecnmailpassword.required" xml:space="preserve"><value>请输入设变邮件密码。</value></data>
+  <data name="ui.text.error.error" xml:space="preserve"><value>错误</value></data>
+  <data name="ui.text.ftppassword.hint" xml:space="preserve"><value>输入要用当前 Windows 用户重新加密的 FTP 密码</value></data>
+  <data name="ui.text.ftppassword.label" xml:space="preserve"><value>FTP密码</value></data>
+  <data name="ui.text.ftppassword.placeholder" xml:space="preserve"><value>请输入 FTP 密码</value></data>
+  <data name="ui.text.ftppassword.required" xml:space="preserve"><value>请输入 FTP 密码。</value></data>
+  <data name="ui.text.hostlogicalprocessors.label" xml:space="preserve"><value>逻辑处理器</value></data>
+  <data name="ui.text.hostname.label" xml:space="preserve"><value>主机名</value></data>
+  <data name="ui.text.hostpackages.label" xml:space="preserve"><value>CPU 颗数</value></data>
+  <data name="ui.text.hostphysicalcores.label" xml:space="preserve"><value>物理核心</value></data>
+  <data name="ui.text.language.hint" xml:space="preserve"><value>本地化语言</value></data>
+  <data name="ui.text.language.label" xml:space="preserve"><value>语言</value></data>
+  <data name="ui.text.languagesloaded.success" xml:space="preserve"><value>语言加载完成</value></data>
+  <data name="ui.text.lettheproductionlinefollowthecustomersrhythm.label" xml:space="preserve"><value>让产线，踩准客户的节拍。</value></data>
+  <data name="ui.text.light.message" xml:space="preserve"><value>明亮</value></data>
+  <data name="ui.text.mailpassword.hint" xml:space="preserve"><value>输入要用当前 Windows 用户重新加密的邮件密码</value></data>
+  <data name="ui.text.mailpassword.label" xml:space="preserve"><value>邮件密码</value></data>
+  <data name="ui.text.mailpassword.placeholder" xml:space="preserve"><value>请输入邮件密码</value></data>
+  <data name="ui.text.mailpassword.required" xml:space="preserve"><value>请输入邮件密码。</value></data>
+  <data name="ui.text.none2.message" xml:space="preserve"><value>无</value></data>
+  <data name="ui.text.ok.hint" xml:space="preserve"><value>确定</value></data>
+  <data name="ui.text.ok.message" xml:space="preserve"><value>确定</value></data>
+  <data name="ui.text.passwordinput.title" xml:space="preserve"><value>密码输入</value></data>
+  <data name="ui.text.permissionsloaded.success" xml:space="preserve"><value>系统菜单加载完成</value></data>
+  <data name="ui.text.pleaseenterausername.required" xml:space="preserve"><value>请输入用户名。</value></data>
+  <data name="ui.text.rememberloginuser.hint" xml:space="preserve"><value>记住我</value></data>
+  <data name="ui.text.rememberloginuser.label" xml:space="preserve"><value>记住我</value></data>
+  <data name="ui.text.reopenafterlocalpasswords.message" xml:space="preserve"><value>所有密码都验证通过，请点击确定后重新打开程序</value></data>
+  <data name="ui.text.rolesloaded.success" xml:space="preserve"><value>角色加载完成</value></data>
+  <data name="ui.text.runtime.label" xml:space="preserve"><value>运行时</value></data>
+  <data name="ui.text.serialnumberdata.label" xml:space="preserve"><value>序号数据</value></data>
+  <data name="ui.text.signin.hint" xml:space="preserve"><value>登录</value></data>
+  <data name="ui.text.signin.label" xml:space="preserve"><value>登录</value></data>
+  <data name="ui.text.signin.title" xml:space="preserve"><value>登录</value></data>
+  <data name="ui.text.signing.status" xml:space="preserve"><value>正在登录</value></data>
+  <data name="ui.text.startupfailed.error" xml:space="preserve"><value>启动失败</value></data>
+  <data name="ui.text.success.success" xml:space="preserve"><value>成功</value></data>
+  <data name="ui.text.system.label" xml:space="preserve"><value>系统</value></data>
+  <data name="ui.text.systemuser.label" xml:space="preserve"><value>系统用户</value></data>
+  <data name="ui.text.thedatabaseconnectionstringcannotbeempty.required" xml:space="preserve"><value>数据库连接字符串不能为空。</value></data>
+  <data name="ui.text.theme.hint" xml:space="preserve"><value>主题</value></data>
+  <data name="ui.text.themebright.message" xml:space="preserve"><value>主题：明亮</value></data>
+  <data name="ui.text.themedark.message" xml:space="preserve"><value>主题：暗黑</value></data>
+  <data name="ui.text.themeloaded.success" xml:space="preserve"><value>主题加载完成</value></data>
+  <data name="ui.text.thesystemusercannotbeidentifiedandcannotlogin.message" xml:space="preserve"><value>无法识别系统用户，不能登录。</value></data>
+  <data name="ui.text.translationsloaded.success" xml:space="preserve"><value>翻译加载完成</value></data>
+  <data name="ui.text.usercancelslogin.message" xml:space="preserve"><value>用户取消登录。</value></data>
+  <data name="ui.text.usercode.hint" xml:space="preserve"><value>用户编码</value></data>
+  <data name="ui.text.usercode.label" xml:space="preserve"><value>用户编码</value></data>
+  <data name="ui.text.usercode.placeholder" xml:space="preserve"><value>请输入用户编码</value></data>
+  <data name="ui.text.userinformation.title" xml:space="preserve"><value>用户信息</value></data>
+  <data name="ui.text.username.invalid" xml:space="preserve"><value>用户名格式不正确。</value></data>
+  <data name="ui.text.userverified.success" xml:space="preserve"><value>用户信息验证完成</value></data>
+  <data name="ui.text.userverifiedsigninuser.message" xml:space="preserve"><value>用户信息验证完成 登录用户</value></data>
+  <data name="ui.text.versionversion.message" xml:space="preserve"><value>版本 {Version}</value></data>
+  <data name="ui.text.welcome.label" xml:space="preserve"><value>欢迎</value></data>
+</root>

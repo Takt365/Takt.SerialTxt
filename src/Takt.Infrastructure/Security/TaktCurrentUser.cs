@@ -45,7 +45,7 @@ public sealed class TaktCurrentUser : ITaktCurrentUser
         get
         {
             lock (_gate)
-                return _snapshot.User.UserName;
+                return _snapshot.User.UserCode;
         }
     }
 
@@ -111,7 +111,7 @@ public sealed class TaktCurrentUser : ITaktCurrentUser
             _authenticated = true;
         }
 
-        TaktActor.SetAppUser(snapshot.User.UserName);
+        TaktActor.SetAppUser(snapshot.User.UserCode);
         AvatarChanged?.Invoke(this, EventArgs.Empty);
     }
 

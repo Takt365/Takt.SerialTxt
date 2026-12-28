@@ -124,7 +124,7 @@
           </controls:TaktButtonGroup>
           <StackPanel VerticalAlignment="Center" HorizontalAlignment="Stretch" Width="320" Spacing="8" Margin="0,40,0,0">
             <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.welcome.label'}" Style="{StaticResource TitleTextBlockStyle}" HorizontalAlignment="Center" Margin="0,0,0,16" />
-            <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.username.label'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.usercode.label'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <Grid>
               <TextBox
                   x:Name="txtUserName"
@@ -132,7 +132,8 @@
                   TextAlignment="Left"
                   HorizontalContentAlignment="Left"
                   Padding="32,8,12,8"
-                  PlaceholderText="{loc:TaktDynamicResource Key='ui.text.pleaseenteruser.placeholder'}"
+                  PlaceholderText="{loc:TaktDynamicResource Key='ui.text.usercode.placeholder'}"
+                  ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.usercode.hint'}"
                   PreviewKeyDown="OnLoginEnterKeyDown" />
               <Viewbox
                   Width="16"

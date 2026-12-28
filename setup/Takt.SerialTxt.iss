@@ -61,9 +61,9 @@ Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.i
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Dirs]
-; 安装目录在 Program Files，普通用户必须能写 logs 与运行期配置
+; 安装目录在 Program Files，普通用户必须能写 Logs 与运行期配置
 Name: "{app}"; Permissions: users-modify
-Name: "{app}\logs"; Permissions: users-modify
+Name: "{app}\Logs"; Permissions: users-modify
 
 [Files]
 ; 已安装时先卸载，再写入安装包内容

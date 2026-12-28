@@ -4,7 +4,7 @@
 // 文件名称：TaktHelpView.xaml.cs
 // 创建时间：2026-12-24
 // 创建人：Takt365(Cursor AI)
-// 功能描述：帮助页：选择器栏切换查看文档、查看许可、关于与系统信息。
+// 功能描述：帮助页：选择器栏切换文档、查看许可、关于与系统信息。
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -26,8 +26,8 @@ namespace Takt.Wpf.Views;
 /// 帮助页。
 /// </summary>
 /// <remarks>
-/// 使用选择器栏切换查看文档、查看许可、关于与系统信息。
-/// 查看文档按当前语言加载 Docs\Guides\{语言}\index.html。
+/// 使用选择器栏切换文档、查看许可、关于与系统信息。
+/// 文档按当前语言加载 Docs\Guides\{语言}\index.html。
 /// </remarks>
 public sealed partial class TaktHelpView : UserControl
 {
