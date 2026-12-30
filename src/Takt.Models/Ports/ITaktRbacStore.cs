@@ -75,5 +75,5 @@ public interface ITaktRbacStore
     /// <returns>
     /// 包含授权与权限目录的快照。
     /// </returns>
-    TaktRbacSnapshot ReadPermissions(IReadOnlyList<string> roleCodes);
+    TaktRbacSnapshot ReadPerms(IReadOnlyList<string> roleCodes);
 }

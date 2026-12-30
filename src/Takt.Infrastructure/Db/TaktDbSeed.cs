@@ -4,7 +4,7 @@
 // 文件名称：TaktDbSeed.cs
 // 创建时间：2026-12-19
 // 创建人：Takt365(Cursor AI)
-// 功能描述：按独立种子文件写入缺失的角色、用户、角色用户、菜单、角色菜单、语言与翻译。
+// 功能描述：按独立种子文件写入或更新角色、用户、角色用户、菜单、角色菜单、语言与翻译。
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -15,6 +15,7 @@ using System.Reflection;
 using Takt.Models.Constants;
 using Takt.Models.Entities;
 using Takt.Models.Entities.Auth;
+
 using Takt.Models.Security;
 
 using Serilog;
@@ -25,8 +26,8 @@ namespace Takt.Infrastructure.Db;
 /// SerialTxt 初始化种子写入。
 /// </summary>
 /// <remarks>
-/// 只插入缺失行。
-/// 种子数据来自 TaktUserRoles、TaktUserSeed、TaktMenuSeed、TaktRoleGrantSeed、TaktLanguageSeed、TaktTranslationSeed。
+/// 按业务键判断：不存在则插入，已存在则按当前种子更新。
+/// 种子数据来自 TaktUserRoles、TaktUserSeed、TaktMenuSeed、TaktRoleGrantSeed、TaktCultureSeed、TaktTranslationSeed。
 /// </remarks>
 internal static class TaktDbSeed
 {
@@ -91,7 +92,7 @@ internal static class TaktDbSeed
     }
 
     /// <summary>
-    /// 写入缺失种子行。
+    /// 写入或更新种子行。
     /// </summary>
     /// <param name="db">
     /// 数据库上下文。
@@ -138,7 +139,7 @@ internal static class TaktDbSeed
     }
 
     /// <summary>
-    /// 写入缺失的系统菜单。
+    /// 按种子写入系统菜单。
     /// </summary>
     /// <param name="db">
     /// 数据库上下文。
@@ -146,20 +147,59 @@ internal static class TaktDbSeed
     /// <param name="userName">
     /// 写入 CreatedBy 的用户名。
     /// </param>
+    /// <remarks>
+    /// 按 MenuCode 判断：不存在则插入，已存在则按当前种子更新。
+    /// </remarks>
     [TaktAuthSeed(typeof(TaktSerialTxtMenu), 10)]
     private static void SeedCatalog(TaktDbContext db, string userName)
     {
         RemoveAllMenu(db);
         AlignCatalogMenuCodes(db);
-        var existing = db.Client.Queryable<TaktSerialTxtMenu>()
-            .Select(x => x.MenuCode)
-            .ToList()
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var existingRows = db.Client.Queryable<TaktSerialTxtMenu>().ToList();
+        var byCode = existingRows
+            .GroupBy(x => x.MenuCode, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(x => x.Key, x => x.OrderBy(item => item.IsDeleted).First(), StringComparer.OrdinalIgnoreCase);
         var insert = new List<TaktSerialTxtMenu>();
+        var update = new List<TaktSerialTxtMenu>();
         foreach (var item in TaktMenuSeed.Catalog)
         {
-            if (existing.Contains(item.MenuCode))
+            if (byCode.TryGetValue(item.MenuCode, out var row))
+            {
+                var restored = RestoreSeedDeleted(row);
+                var same = !restored
+                    && string.Equals(row.MenuName, item.MenuName, StringComparison.Ordinal)
+                    && string.Equals(row.I18nKey, item.I18nKey, StringComparison.Ordinal)
+                    && string.Equals(row.Icon, item.Icon, StringComparison.Ordinal)
+                    && row.MenuLevel == item.MenuLevel
+                    && string.Equals(row.MenuPath, item.MenuPath, StringComparison.Ordinal)
+                    && row.IsLeaf == item.IsLeaf
+                    && string.Equals(row.MenuType, item.MenuType, StringComparison.Ordinal)
+                    && string.Equals(row.Permission, item.Permission, StringComparison.Ordinal)
+                    && string.Equals(row.RoutePath, item.RoutePath, StringComparison.Ordinal)
+                    && row.IsVisible == item.IsVisible
+                    && row.IsBuiltin == item.IsBuiltin
+                    && row.SortOrder == item.SortOrder
+                    && row.IsEnabled == item.IsEnabled;
+                if (same)
+                    continue;
+
+                row.MenuName = item.MenuName;
+                row.I18nKey = item.I18nKey;
+                row.Icon = item.Icon;
+                row.MenuLevel = item.MenuLevel;
+                row.MenuPath = item.MenuPath;
+                row.IsLeaf = item.IsLeaf;
+                row.MenuType = item.MenuType;
+                row.Permission = item.Permission;
+                row.RoutePath = item.RoutePath;
+                row.IsVisible = item.IsVisible;
+                row.IsBuiltin = item.IsBuiltin;
+                row.SortOrder = item.SortOrder;
+                row.IsEnabled = item.IsEnabled;
+                StampSeedUpdate(row, userName);
+                update.Add(row);
                 continue;
+            }
 
             insert.Add(new TaktSerialTxtMenu
             {
@@ -178,13 +218,19 @@ internal static class TaktDbSeed
                 IsBuiltin = item.IsBuiltin,
                 SortOrder = item.SortOrder,
                 IsEnabled = item.IsEnabled,
-                CreatedBy = userName
+                CreatedBy = userName,
+                CreatedIpAddr = TaktActor.CurrentIp
             });
         }
 
         if (insert.Count > 0)
         {
             QueueSeedInsert(insert.Count, () => db.Client.Insertable(insert).ExecuteCommand());
+        }
+
+        if (update.Count > 0)
+        {
+            QueueSeedUpdate(update.Count, () => db.Client.Updateable(update).ExecuteCommand());
         }
 
         QueueSeedWrite(() => AlignCatalogParents(db));
@@ -326,7 +372,9 @@ internal static class TaktDbSeed
                 continue;
 
             var parentId = TaktMenuSeed.ResolveParentId(item, idByCode);
-            if (row.ParentId == parentId
+            var restored = RestoreSeedDeleted(row);
+            if (!restored
+                && row.ParentId == parentId
                 && row.MenuLevel == item.MenuLevel
                 && string.Equals(row.MenuPath, item.MenuPath, StringComparison.Ordinal)
                 && row.IsVisible == item.IsVisible
@@ -336,7 +384,10 @@ internal static class TaktDbSeed
                 && string.Equals(row.I18nKey, item.I18nKey, StringComparison.Ordinal)
                 && row.SortOrder == item.SortOrder
                 && row.IsLeaf == item.IsLeaf
-                && string.Equals(row.RoutePath, item.RoutePath, StringComparison.Ordinal))
+                && string.Equals(row.RoutePath, item.RoutePath, StringComparison.Ordinal)
+                && string.Equals(row.Icon, item.Icon, StringComparison.Ordinal)
+                && row.IsBuiltin == item.IsBuiltin
+                && row.IsEnabled == item.IsEnabled)
                 continue;
 
             row.ParentId = parentId;
@@ -350,15 +401,18 @@ internal static class TaktDbSeed
             row.SortOrder = item.SortOrder;
             row.IsLeaf = item.IsLeaf;
             row.RoutePath = item.RoutePath;
+            row.Icon = item.Icon;
+            row.IsBuiltin = item.IsBuiltin;
+            row.IsEnabled = item.IsEnabled;
             update.Add(row);
         }
 
         if (update.Count > 0)
-            db.Client.Updateable(update).UpdateColumns(x => new { x.ParentId, x.MenuLevel, x.MenuPath, x.IsVisible, x.MenuName, x.MenuType, x.Permission, x.I18nKey, x.SortOrder, x.IsLeaf, x.RoutePath }).ExecuteCommand();
+            db.Client.Updateable(update).UpdateColumns(x => new { x.ParentId, x.MenuLevel, x.MenuPath, x.IsVisible, x.MenuName, x.MenuType, x.Permission, x.I18nKey, x.SortOrder, x.IsLeaf, x.RoutePath, x.Icon, x.IsBuiltin, x.IsEnabled, x.IsDeleted, x.DeletedBy, x.DeletedIpAddr, x.DeletedAt }).ExecuteCommand();
     }
 
     /// <summary>
-    /// 写入缺失的种子角色。
+    /// 按角色编码写入种子角色。
     /// </summary>
     /// <param name="db">
     /// 数据库上下文。
@@ -368,39 +422,64 @@ internal static class TaktDbSeed
     /// </param>
     /// <remarks>
     /// super=超级用户，enduser=终端用户，guest=来宾用户。
+    /// 按 RoleCode 判断：不存在则插入，已存在则按当前种子更新。
     /// </remarks>
     [TaktAuthSeed(typeof(TaktSerialTxtRole), 20)]
     private static void SeedRoles(TaktDbContext db, string userName)
     {
-        var existing = db.Client.Queryable<TaktSerialTxtRole>()
-            .Select(x => x.RoleCode)
-            .ToList()
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var existingRows = db.Client.Queryable<TaktSerialTxtRole>().ToList();
+        var byCode = existingRows
+            .GroupBy(x => x.RoleCode, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(x => x.Key, x => x.OrderBy(item => item.IsDeleted).First(), StringComparer.OrdinalIgnoreCase);
         var insert = new List<TaktSerialTxtRole>();
+        var update = new List<TaktSerialTxtRole>();
         foreach (var item in TaktUserRoles.All)
         {
-            if (!existing.Contains(item.RoleCode))
+            if (byCode.TryGetValue(item.RoleCode, out var row))
             {
-                insert.Add(new TaktSerialTxtRole
-                {
-                    RoleCode = item.RoleCode,
-                    RoleName = item.RoleName,
-                    IsBuiltin = item.IsBuiltin,
-                    IsEnabled = item.IsEnabled,
-                    SortOrder = item.SortOrder,
-                    CreatedBy = userName
-                });
+                var restored = RestoreSeedDeleted(row);
+                var same = !restored
+                    && string.Equals(row.RoleName, item.RoleName, StringComparison.Ordinal)
+                    && row.IsBuiltin == item.IsBuiltin
+                    && row.IsEnabled == item.IsEnabled
+                    && row.SortOrder == item.SortOrder;
+                if (same)
+                    continue;
+
+                row.RoleName = item.RoleName;
+                row.IsBuiltin = item.IsBuiltin;
+                row.IsEnabled = item.IsEnabled;
+                row.SortOrder = item.SortOrder;
+                StampSeedUpdate(row, userName);
+                update.Add(row);
+                continue;
             }
+
+            insert.Add(new TaktSerialTxtRole
+            {
+                RoleCode = item.RoleCode,
+                RoleName = item.RoleName,
+                IsBuiltin = item.IsBuiltin,
+                IsEnabled = item.IsEnabled,
+                SortOrder = item.SortOrder,
+                CreatedBy = userName,
+                CreatedIpAddr = TaktActor.CurrentIp
+            });
         }
 
         if (insert.Count > 0)
         {
             QueueSeedInsert(insert.Count, () => db.Client.Insertable(insert).ExecuteCommand());
         }
+
+        if (update.Count > 0)
+        {
+            QueueSeedUpdate(update.Count, () => db.Client.Updateable(update).ExecuteCommand());
+        }
     }
 
     /// <summary>
-    /// 写入缺失的种子用户。
+    /// 按用户编码写入种子用户。
     /// </summary>
     /// <param name="db">
     /// 数据库上下文。
@@ -409,20 +488,51 @@ internal static class TaktDbSeed
     /// 写入 CreatedBy 的用户名。
     /// </param>
     /// <remarks>
-    /// 已存在的用户名不重复插入。
-    /// PasswordHash、Avatar 只在插入时写入空字符串占位。
+    /// 按 UserCode 判断：不存在则插入，已存在则按当前种子更新。
+    /// PasswordHash、Avatar 插入时写入空字符串占位；已有值保持不变，空值按种子补齐。
     /// </remarks>
     [TaktAuthSeed(typeof(TaktSerialTxtUser), 30)]
     private static void SeedUsers(TaktDbContext db, string userName)
     {
-        var existing = db.Client.Queryable<TaktSerialTxtUser>()
-            .ToList();
-        var byName = existing.ToDictionary(x => x.UserCode, StringComparer.OrdinalIgnoreCase);
+        var existingRows = db.Client.Queryable<TaktSerialTxtUser>().ToList();
+        var byCode = existingRows
+            .GroupBy(x => x.UserCode, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(x => x.Key, x => x.OrderBy(item => item.IsDeleted).First(), StringComparer.OrdinalIgnoreCase);
         var insert = new List<TaktSerialTxtUser>();
+        var update = new List<TaktSerialTxtUser>();
         foreach (var item in TaktUserSeed.Rows())
         {
-            if (byName.ContainsKey(item.UserCode))
+            if (byCode.TryGetValue(item.UserCode, out var row))
+            {
+                var restored = RestoreSeedDeleted(row);
+                var passwordHash = string.IsNullOrEmpty(row.PasswordHash) ? item.PasswordHash : row.PasswordHash;
+                var avatar = string.IsNullOrEmpty(row.Avatar) ? item.Avatar : row.Avatar;
+                var same = !restored
+                    && string.Equals(row.UserName, item.UserName, StringComparison.Ordinal)
+                    && string.Equals(row.NickName, item.NickName, StringComparison.Ordinal)
+                    && string.Equals(row.Email, item.Email, StringComparison.Ordinal)
+                    && string.Equals(row.UserType, item.UserType, StringComparison.Ordinal)
+                    && string.Equals(row.PasswordHash, passwordHash, StringComparison.Ordinal)
+                    && string.Equals(row.Avatar, avatar, StringComparison.Ordinal)
+                    && row.IsBuiltin == item.IsBuiltin
+                    && row.IsEnabled == item.IsEnabled
+                    && row.SortOrder == item.SortOrder;
+                if (same)
+                    continue;
+
+                row.UserName = item.UserName;
+                row.NickName = item.NickName;
+                row.Email = item.Email;
+                row.UserType = item.UserType;
+                row.PasswordHash = passwordHash;
+                row.Avatar = avatar;
+                row.IsBuiltin = item.IsBuiltin;
+                row.IsEnabled = item.IsEnabled;
+                row.SortOrder = item.SortOrder;
+                StampSeedUpdate(row, userName);
+                update.Add(row);
                 continue;
+            }
 
             insert.Add(new TaktSerialTxtUser
             {
@@ -436,7 +546,8 @@ internal static class TaktDbSeed
                 IsBuiltin = item.IsBuiltin,
                 IsEnabled = item.IsEnabled,
                 SortOrder = item.SortOrder,
-                CreatedBy = userName
+                CreatedBy = userName,
+                CreatedIpAddr = TaktActor.CurrentIp
             });
         }
 
@@ -444,10 +555,15 @@ internal static class TaktDbSeed
         {
             QueueSeedInsert(insert.Count, () => db.Client.Insertable(insert).ExecuteCommand());
         }
+
+        if (update.Count > 0)
+        {
+            QueueSeedUpdate(update.Count, () => db.Client.Updateable(update).ExecuteCommand());
+        }
     }
 
     /// <summary>
-    /// 写入缺失的种子角色用户。
+    /// 按用户编码与角色编码写入种子角色用户。
     /// </summary>
     /// <param name="db">
     /// 数据库上下文。
@@ -455,23 +571,36 @@ internal static class TaktDbSeed
     /// <param name="userName">
     /// 写入 CreatedBy 的用户名。
     /// </param>
+    /// <remarks>
+    /// 按 UserCode 与 RoleCode 判断：不存在则插入，已存在则恢复删除并保持授予。
+    /// </remarks>
     [TaktAuthSeed(typeof(TaktSerialTxtUserRole), 40)]
     private static void SeedUserRoles(TaktDbContext db, string userName)
     {
-        var existing = db.Client.Queryable<TaktSerialTxtUserRole>()
-            .ToList()
-            .Select(x => x.UserCode + "\n" + x.RoleCode)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var existingRows = db.Client.Queryable<TaktSerialTxtUserRole>().ToList();
+        var byKey = existingRows
+            .GroupBy(x => x.UserCode + "\n" + x.RoleCode, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(x => x.Key, x => x.OrderBy(item => item.IsDeleted).First(), StringComparer.OrdinalIgnoreCase);
         var insert = new List<TaktSerialTxtUserRole>();
+        var update = new List<TaktSerialTxtUserRole>();
         foreach (var item in TaktUserSeed.UserRoles())
         {
-            if (existing.Contains(item.UserCode + "\n" + item.RoleCode))
+            var key = item.UserCode + "\n" + item.RoleCode;
+            if (byKey.TryGetValue(key, out var row))
+            {
+                if (!RestoreSeedDeleted(row))
+                    continue;
+                StampSeedUpdate(row, userName);
+                update.Add(row);
                 continue;
+            }
+
             insert.Add(new TaktSerialTxtUserRole
             {
                 UserCode = item.UserCode,
                 RoleCode = item.RoleCode,
-                CreatedBy = userName
+                CreatedBy = userName,
+                CreatedIpAddr = TaktActor.CurrentIp
             });
         }
 
@@ -479,10 +608,15 @@ internal static class TaktDbSeed
         {
             QueueSeedInsert(insert.Count, () => db.Client.Insertable(insert).ExecuteCommand());
         }
+
+        if (update.Count > 0)
+        {
+            QueueSeedUpdate(update.Count, () => db.Client.Updateable(update).ExecuteCommand());
+        }
     }
 
     /// <summary>
-    /// 为尚未有授予的角色写入默认权限。
+    /// 为种子角色写入默认权限。
     /// </summary>
     /// <param name="db">
     /// 数据库上下文。
@@ -490,6 +624,9 @@ internal static class TaktDbSeed
     /// <param name="userName">
     /// 写入 CreatedBy 的用户名。
     /// </param>
+    /// <remarks>
+    /// 为 super、enduser、guest 写入当前种子默认权限。
+    /// </remarks>
     [TaktAuthSeed(typeof(TaktSerialTxtRoleMenu), 50)]
     private static void SeedDefaultGrants(TaktDbContext db, string userName)
     {
@@ -499,10 +636,10 @@ internal static class TaktDbSeed
     }
 
     /// <summary>
-    /// 写入角色缺失的默认菜单编码。
+    /// 按角色编码与菜单编码写入默认授予。
     /// </summary>
     /// <remarks>
-    /// 已存在的角色菜单行不覆盖。
+    /// 不存在则插入，已存在则恢复删除并写入 IsGranted=1。
     /// </remarks>
     /// <param name="db">
     /// 数据库上下文。
@@ -518,34 +655,55 @@ internal static class TaktDbSeed
     /// </param>
     private static void SeedRoleGrants(TaktDbContext db, string roleCode, IReadOnlyList<string> menuCodes, string createdBy)
     {
-        var existing = db.Client.Queryable<TaktSerialTxtRoleMenu>()
+        var existingRows = db.Client.Queryable<TaktSerialTxtRoleMenu>()
             .Where(x => x.RoleCode == roleCode)
-            .Select(x => x.MenuCode)
-            .ToList()
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var insert = menuCodes
-            .Where(code => !existing.Contains(code))
-            .Select(code => new TaktSerialTxtRoleMenu
+            .ToList();
+        var byCode = existingRows
+            .GroupBy(x => x.MenuCode, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(x => x.Key, x => x.OrderBy(item => item.IsDeleted).First(), StringComparer.OrdinalIgnoreCase);
+        var insert = new List<TaktSerialTxtRoleMenu>();
+        var update = new List<TaktSerialTxtRoleMenu>();
+        foreach (var code in menuCodes)
+        {
+            if (byCode.TryGetValue(code, out var row))
+            {
+                var restored = RestoreSeedDeleted(row);
+                if (!restored && row.IsGranted == 1)
+                    continue;
+                row.IsGranted = 1;
+                StampSeedUpdate(row, createdBy);
+                update.Add(row);
+                continue;
+            }
+
+            insert.Add(new TaktSerialTxtRoleMenu
             {
                 RoleCode = roleCode,
                 MenuCode = code,
                 IsGranted = 1,
-                CreatedBy = createdBy
-            }).ToList();
+                CreatedBy = createdBy,
+                CreatedIpAddr = TaktActor.CurrentIp
+            });
+        }
 
         if (insert.Count > 0)
         {
             QueueSeedInsert(insert.Count, () => db.Client.Insertable(insert).ExecuteCommand());
         }
+
+        if (update.Count > 0)
+        {
+            QueueSeedUpdate(update.Count, () => db.Client.Updateable(update).ExecuteCommand());
+        }
     }
 
     /// <summary>
-    /// 写入缺失的语言种子行，并按种子同步已有行的 IsDefault 与 SortOrder。
+    /// 按语言代码写入语言种子行。
     /// </summary>
     /// <remarks>
-    /// 已存在的种子语言同步 IsDefault 与 SortOrder。
+    /// 按 CultureCode 判断：不存在则插入，已存在则按当前种子更新全部种子字段。
     /// en-US 的 IsDefault=1，其余种子语言 IsDefault=0。
-    /// 种子语言按 LanguageCode 字母序：en-US、ja-JP、zh-CN、zh-HK。
+    /// 种子语言按 CultureCode 字母序：en-US、ja-JP、zh-CN、zh-HK。
     /// </remarks>
     /// <param name="db">
     /// 数据库上下文。
@@ -553,52 +711,80 @@ internal static class TaktDbSeed
     /// <param name="userName">
     /// 写入 CreatedBy 的用户名。
     /// </param>
-    [TaktAuthSeed(typeof(TaktSerialTxtLanguage), 60)]
-    private static void SeedLanguages(TaktDbContext db, string userName)
+    [TaktAuthSeed(typeof(TaktSerialTxtCulture), 60)]
+    private static void SeedCultures(TaktDbContext db, string userName)
     {
-        var existingRows = db.Client.Queryable<TaktSerialTxtLanguage>()
-            .Where(x => x.IsDeleted == 0)
-            .ToList();
-        var insert = new List<TaktSerialTxtLanguage>();
-        foreach (var item in TaktLanguageSeed.Rows())
+        var existingRows = db.Client.Queryable<TaktSerialTxtCulture>().ToList();
+        var byCode = existingRows
+            .GroupBy(x => x.CultureCode, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(x => x.Key, x => x.OrderBy(item => item.IsDeleted).First(), StringComparer.OrdinalIgnoreCase);
+        var insert = new List<TaktSerialTxtCulture>();
+        var update = new List<TaktSerialTxtCulture>();
+        foreach (var item in TaktCultureSeed.Rows())
         {
-            var row = existingRows.FirstOrDefault(x =>
-                string.Equals(x.LanguageCode, item.LanguageCode, StringComparison.OrdinalIgnoreCase));
-            if (row is null)
+            if (byCode.TryGetValue(item.CultureCode, out var row))
             {
-                insert.Add(new TaktSerialTxtLanguage
-                {
-                    LanguageCode = item.LanguageCode,
-                    LanguageName = item.LanguageName,
-                    NativeName = item.NativeName,
-                    LanguageIcon = item.LanguageIcon,
-                    IsDefault = item.IsDefault,
-                    IsBuiltin = item.IsBuiltin,
-                    IsEnabled = item.IsEnabled,
-                    SortOrder = item.SortOrder,
-                    CreatedBy = userName
-                });
+                var restored = RestoreSeedDeleted(row);
+                var same = !restored
+                    && string.Equals(row.CultureName, item.CultureName, StringComparison.Ordinal)
+                    && string.Equals(row.NativeName, item.NativeName, StringComparison.Ordinal)
+                    && string.Equals(row.CultureIcon, item.CultureIcon, StringComparison.Ordinal)
+                    && string.Equals(row.DateFormat, item.DateFormat, StringComparison.Ordinal)
+                    && string.Equals(row.CurrencyCode, item.CurrencyCode, StringComparison.Ordinal)
+                    && string.Equals(row.Calendar, item.Calendar, StringComparison.Ordinal)
+                    && row.IsDefault == item.IsDefault
+                    && row.IsBuiltin == item.IsBuiltin
+                    && row.IsEnabled == item.IsEnabled
+                    && row.SortOrder == item.SortOrder;
+                if (same)
+                    continue;
+
+                row.CultureName = item.CultureName;
+                row.NativeName = item.NativeName;
+                row.CultureIcon = item.CultureIcon;
+                row.DateFormat = item.DateFormat;
+                row.CurrencyCode = item.CurrencyCode;
+                row.Calendar = item.Calendar;
+                row.IsDefault = item.IsDefault;
+                row.IsBuiltin = item.IsBuiltin;
+                row.IsEnabled = item.IsEnabled;
+                row.SortOrder = item.SortOrder;
+                StampSeedUpdate(row, userName);
+                update.Add(row);
                 continue;
             }
 
-            if (row.IsDefault == item.IsDefault && row.SortOrder == item.SortOrder)
-                continue;
-            row.IsDefault = item.IsDefault;
-            row.SortOrder = item.SortOrder;
-            row.UpdatedBy = userName;
-            row.UpdatedAt = DateTime.Now;
-            var languageRow = row;
-            QueueSeedUpdate(1, () => db.Client.Updateable(languageRow).ExecuteCommand());
+            insert.Add(new TaktSerialTxtCulture
+            {
+                CultureCode = item.CultureCode,
+                CultureName = item.CultureName,
+                NativeName = item.NativeName,
+                CultureIcon = item.CultureIcon,
+                DateFormat = item.DateFormat,
+                CurrencyCode = item.CurrencyCode,
+                Calendar = item.Calendar,
+                IsDefault = item.IsDefault,
+                IsBuiltin = item.IsBuiltin,
+                IsEnabled = item.IsEnabled,
+                SortOrder = item.SortOrder,
+                CreatedBy = userName,
+                CreatedIpAddr = TaktActor.CurrentIp
+            });
         }
 
         if (insert.Count > 0)
         {
             QueueSeedInsert(insert.Count, () => db.Client.Insertable(insert).ExecuteCommand());
         }
+
+        if (update.Count > 0)
+        {
+            QueueSeedUpdate(update.Count, () => db.Client.Updateable(update).ExecuteCommand());
+        }
     }
 
     /// <summary>
-    /// 写入缺失的翻译种子行，并改写仍由种子维护的已有译文。
+    /// 按语言代码与翻译键写入翻译种子行。
     /// </summary>
     /// <param name="db">
     /// 数据库上下文。
@@ -607,174 +793,265 @@ internal static class TaktDbSeed
     /// 写入 CreatedBy 的用户名。
     /// </param>
     /// <remarks>
-    /// 翻译页改过的行保持不动。
-    /// 译文为空、仍等于键名、仍是简体原文，或启动种子写过的行，按当前种子改写。
+    /// 按 CultureCode 与 TransKey 判断：不存在则插入，已存在则按当前种子更新。
+    /// 已删除的种子翻译恢复后再更新。
+    /// 写入前锁表并重查，已存在的键改为更新。
     /// </remarks>
     [TaktAuthSeed(typeof(TaktSerialTxtTranslation), 70)]
     private static void SeedTranslations(TaktDbContext db, string userName)
     {
         var existingRows = db.Client.Queryable<TaktSerialTxtTranslation>().ToList();
         var existing = existingRows
-            .Where(x => x.IsDeleted == 0)
-            .GroupBy(x => x.LanguageCode + "\n" + x.TransKey, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(x => x.Key, x => x.First(), StringComparer.OrdinalIgnoreCase);
-        var deleted = existingRows
-            .Where(x => x.IsDeleted != 0)
-            .GroupBy(x => x.LanguageCode + "\n" + x.TransKey, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(x => x.Key, x => x.First(), StringComparer.OrdinalIgnoreCase);
-        var zhSeed = TaktTranslationSeed.Rows()
-            .Where(x => string.Equals(x.LanguageCode, "zh-CN", StringComparison.OrdinalIgnoreCase))
-            .GroupBy(x => x.TransKey, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(x => x.Key, x => x.First().TransValue, StringComparer.OrdinalIgnoreCase);
+            .GroupBy(x => x.CultureCode + "\n" + x.TransKey, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(x => x.Key, x => x.OrderBy(item => item.IsDeleted).First(), StringComparer.OrdinalIgnoreCase);
         var insert = new List<TaktSerialTxtTranslation>();
         var update = new List<TaktSerialTxtTranslation>();
         foreach (var item in TaktTranslationSeed.Rows())
         {
-            var key = item.LanguageCode + "\n" + item.TransKey;
-            if (!existing.TryGetValue(key, out var row))
+            var key = item.CultureCode + "\n" + item.TransKey;
+            if (existing.TryGetValue(key, out var row))
             {
-                if (deleted.TryGetValue(key, out var restored))
-                {
-                    restored.IsDeleted = 0;
-                    restored.DeletedBy = null;
-                    restored.DeletedAt = null;
-                    restored.TransKey = item.TransKey;
-                    restored.TransValue = item.TransValue;
-                    restored.Module = item.Module;
-                    restored.Description = item.Description;
-                    restored.UpdatedBy = userName;
-                    restored.UpdatedAt = DateTime.Now;
-                    update.Add(restored);
-                    existing[key] = restored;
+                if (!ApplyTranslationSeed(row, item, userName))
                     continue;
-                }
-
-                insert.Add(new TaktSerialTxtTranslation
-                {
-                    LanguageCode = item.LanguageCode,
-                    TransKey = item.TransKey,
-                    TransValue = item.TransValue,
-                    Module = item.Module,
-                    Description = item.Description,
-                    SortOrder = item.SortOrder,
-                    CreatedBy = userName
-                });
+                update.Add(row);
                 continue;
             }
 
-            if (!ShouldRefreshSeedTranslation(
-                    item.LanguageCode,
-                    item.TransKey,
-                    row.TransValue,
-                    item.TransValue,
-                    row.CreatedBy,
-                    row.UpdatedBy,
-                    userName,
-                    zhSeed))
-                continue;
-            row.TransValue = item.TransValue;
-            row.Module = item.Module;
-            row.Description = item.Description;
-            row.UpdatedBy = userName;
-            row.UpdatedAt = DateTime.Now;
-            update.Add(row);
+            insert.Add(new TaktSerialTxtTranslation
+            {
+                CultureCode = item.CultureCode,
+                TransKey = item.TransKey,
+                TransValue = item.TransValue,
+                Module = item.Module,
+                Description = item.Description,
+                SortOrder = item.SortOrder,
+                CreatedBy = userName,
+                CreatedIpAddr = TaktActor.CurrentIp
+            });
         }
 
-        if (insert.Count > 0)
+        if (insert.Count > 0 || update.Count > 0)
         {
-            QueueSeedInsert(insert.Count, () => db.Client.Insertable(insert).ExecuteCommand());
+            SeedInserted += insert.Count;
+            SeedUpdated += update.Count;
+            QueueSeedWrite(() => WriteTranslationSeed(db, insert, update, userName));
         }
-        if (update.Count > 0)
-            QueueSeedUpdate(update.Count, () => db.Client.Updateable(update).ExecuteCommand());
+
+        QueueSeedWrite(() => RemoveObsoleteBuiltinTranslations(db));
     }
 
     /// <summary>
-    /// 判断已有翻译是否仍可由种子改写。
+    /// 去掉当前种子目录以外的内置旧翻译键。
     /// </summary>
-    /// <param name="languageCode">
-    /// 语言代码。
+    /// <param name="db">
+    /// 数据库上下文。
     /// </param>
-    /// <param name="transKey">
+    /// <remarks>
+    /// 只删除当前种子不再包含的内置键：entity.menu、entity.dir、entity.btn、entity.perm，带哈希尾巴的 ui.text 键，以及 ui.text.menu 开头的重复菜单文案。
+    /// 用户自建翻译键保留。
+    /// </remarks>
+    private static void RemoveObsoleteBuiltinTranslations(TaktDbContext db)
+    {
+        var seedKeys = TaktTranslationSeed.Rows()
+            .Select(x => x.TransKey)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var obsolete = db.Client.Queryable<TaktSerialTxtTranslation>()
+            .Select(x => x.TransKey)
+            .ToList()
+            .Where(key => IsObsoleteBuiltinTransKey(key, seedKeys))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (obsolete.Count == 0)
+            return;
+
+        db.Client.Deleteable<TaktSerialTxtTranslation>()
+            .Where(x => obsolete.Contains(x.TransKey))
+            .ExecuteCommand();
+    }
+
+    /// <summary>
+    /// 判断翻译键是否为已淘汰的内置旧键。
+    /// </summary>
+    /// <param name="key">
     /// 翻译键。
     /// </param>
-    /// <param name="currentValue">
-    /// 库中当前译文。
-    /// </param>
-    /// <param name="seedValue">
-    /// 当前种子译文。
-    /// </param>
-    /// <param name="createdBy">
-    /// 创建人。
-    /// </param>
-    /// <param name="updatedBy">
-    /// 更新人。
-    /// </param>
-    /// <param name="seedUser">
-    /// 本次种子写入人。
-    /// </param>
-    /// <param name="zhSeed">
-    /// 简体种子原文。
+    /// <param name="seedKeys">
+    /// 当前种子键集合。
     /// </param>
     /// <returns>
-    /// 仍由种子维护且与当前种子不同时为 true。
+    /// 属于已淘汰内置键时为 true。
     /// </returns>
-    /// <remarks>
-    /// 译文已等于当前种子时返回 false。
-    /// 译文为空、仍等于翻译键或仍含 ui.text. 时返回 true。
-    /// 用户在翻译页改过的行返回 false。
-    /// </remarks>
-    private static bool ShouldRefreshSeedTranslation(
-        string languageCode,
-        string transKey,
-        string? currentValue,
-        string seedValue,
-        string? createdBy,
-        string? updatedBy,
-        string seedUser,
-        IReadOnlyDictionary<string, string> zhSeed)
+    private static bool IsObsoleteBuiltinTransKey(string key, HashSet<string> seedKeys)
     {
-        if (string.Equals(currentValue, seedValue, StringComparison.Ordinal))
+        if (TaktStringHelper.IsNullOrWhiteSpace(key) || seedKeys.Contains(key))
             return false;
-        if (TaktStringHelper.IsNullOrWhiteSpace(currentValue))
+        if (key.StartsWith("entity.menu.", StringComparison.OrdinalIgnoreCase)
+            || key.StartsWith("entity.dir.", StringComparison.OrdinalIgnoreCase)
+            || key.StartsWith("entity.btn.", StringComparison.OrdinalIgnoreCase)
+            || key.StartsWith("entity.perm.", StringComparison.OrdinalIgnoreCase))
             return true;
-        if (string.Equals(currentValue, transKey, StringComparison.Ordinal)
-            || currentValue.Contains("ui.text.", StringComparison.Ordinal))
+        if (!key.StartsWith("ui.text.", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        var parts = key.Split('.');
+        if (parts.Length < 4)
+            return false;
+        var name = string.Join(".", parts.Skip(2).Take(parts.Length - 3));
+        if (name.StartsWith("text", StringComparison.OrdinalIgnoreCase)
+            && name.Length > 4
+            && name[4..].All(Uri.IsHexDigit))
             return true;
-        if (!string.Equals(languageCode, "zh-CN", StringComparison.OrdinalIgnoreCase)
-            && zhSeed.TryGetValue(transKey, out var zh)
-            && string.Equals(currentValue, zh, StringComparison.Ordinal))
-            return true;
-        return IsSeedOwnedTranslation(createdBy, updatedBy, seedUser);
+        if (name.Length >= 6)
+        {
+            var tail = name[^6..];
+            if (tail.All(Uri.IsHexDigit) && tail.Any(char.IsDigit))
+                return true;
+        }
+
+        return name.StartsWith("menu", StringComparison.OrdinalIgnoreCase)
+            && key.EndsWith(".message", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
-    /// 判断翻译行是否仍由启动种子维护。
+    /// 锁住翻译表后写入或更新种子翻译。
     /// </summary>
-    /// <param name="createdBy">
-    /// 创建人。
+    /// <param name="db">
+    /// 数据库上下文。
     /// </param>
-    /// <param name="updatedBy">
-    /// 更新人。
+    /// <param name="insert">
+    /// 计划新增的翻译行。
     /// </param>
-    /// <param name="seedUser">
-    /// 本次种子写入人。
+    /// <param name="update">
+    /// 计划更新的翻译行。
     /// </param>
-    /// <returns>
-    /// 尚未被登录用户改过时为 true。
-    /// </returns>
+    /// <param name="userName">
+    /// 写入 UpdatedBy 的用户。
+    /// </param>
     /// <remarks>
-    /// 启动种子在登录前写入，审计名只有域/系统用户。
-    /// 翻译页保存后更新人为应用用户:域/系统用户。
+    /// 多开进程时两边都可能判定为缺失。锁表后重查，已存在的键改为按当前种子更新。
     /// </remarks>
-    private static bool IsSeedOwnedTranslation(string? createdBy, string? updatedBy, string seedUser)
+    private static void WriteTranslationSeed(
+        TaktDbContext db,
+        List<TaktSerialTxtTranslation> insert,
+        List<TaktSerialTxtTranslation> update,
+        string userName)
     {
-        if (TaktStringHelper.IsNullOrWhiteSpace(updatedBy))
-            return true;
-        if (string.Equals(updatedBy, createdBy, StringComparison.OrdinalIgnoreCase))
-            return true;
-        if (string.Equals(updatedBy, seedUser, StringComparison.OrdinalIgnoreCase))
-            return true;
-        return updatedBy.IndexOf(':') < 0;
+        db.Client.Ado.BeginTran();
+        try
+        {
+            db.Client.Ado.ExecuteCommand("SELECT TOP (1) 1 FROM [Takt_Wpf_SerialTxt_Translation] WITH (TABLOCKX, HOLDLOCK)");
+            if (insert.Count > 0)
+            {
+                var present = db.Client.Queryable<TaktSerialTxtTranslation>()
+                    .ToList()
+                    .GroupBy(x => x.CultureCode + "\n" + x.TransKey, StringComparer.OrdinalIgnoreCase)
+                    .ToDictionary(x => x.Key, x => x.OrderBy(item => item.IsDeleted).First(), StringComparer.OrdinalIgnoreCase);
+                var remaining = new List<TaktSerialTxtTranslation>();
+                foreach (var row in insert)
+                {
+                    var key = row.CultureCode + "\n" + row.TransKey;
+                    if (!present.TryGetValue(key, out var existing))
+                    {
+                        remaining.Add(row);
+                        continue;
+                    }
+
+                    if (ApplyTranslationSeed(existing, row, userName))
+                        update.Add(existing);
+                }
+
+                if (remaining.Count > 0)
+                    db.Client.Insertable(remaining).ExecuteCommand();
+            }
+
+            if (update.Count > 0)
+                db.Client.Updateable(update).ExecuteCommand();
+            db.Client.Ado.CommitTran();
+        }
+        catch
+        {
+            db.Client.Ado.RollbackTran();
+            throw;
+        }
     }
 
+    /// <summary>
+    /// 按当前种子改写已有翻译行。
+    /// </summary>
+    /// <param name="row">
+    /// 库中已有翻译行。
+    /// </param>
+    /// <param name="item">
+    /// 当前种子翻译行。
+    /// </param>
+    /// <param name="userName">
+    /// 写入 UpdatedBy 的用户。
+    /// </param>
+    /// <returns>
+    /// 需要更新时为 true。
+    /// </returns>
+    /// <remarks>
+    /// 恢复已删除行，并写入 TransValue、Module、Description、SortOrder。
+    /// </remarks>
+    private static bool ApplyTranslationSeed(TaktSerialTxtTranslation row, TaktSerialTxtTranslation item, string userName)
+    {
+        var restored = RestoreSeedDeleted(row);
+        var same = !restored
+            && string.Equals(row.TransValue, item.TransValue, StringComparison.Ordinal)
+            && string.Equals(row.Module, item.Module, StringComparison.Ordinal)
+            && string.Equals(row.Description, item.Description, StringComparison.Ordinal)
+            && row.SortOrder == item.SortOrder;
+        if (same)
+            return false;
+
+        row.TransKey = item.TransKey;
+        row.TransValue = item.TransValue;
+        row.Module = item.Module;
+        row.Description = item.Description;
+        row.SortOrder = item.SortOrder;
+        StampSeedUpdate(row, userName);
+        return true;
+    }
+
+    /// <summary>
+    /// 恢复已删除的种子行。
+    /// </summary>
+    /// <param name="row">
+    /// 审计实体。
+    /// </param>
+    /// <returns>
+    /// 本次从已删除恢复为未删除时为 true。
+    /// </returns>
+    /// <remarks>
+    /// IsDeleted：0=未删除，1=已删除。恢复时清空 DeletedBy、DeletedIpAddr、DeletedAt。
+    /// </remarks>
+    private static bool RestoreSeedDeleted(TaktAuditEntityBase row)
+    {
+        if (row.IsDeleted == 0)
+            return false;
+        row.IsDeleted = 0;
+        row.DeletedBy = null;
+        row.DeletedIpAddr = null;
+        row.DeletedAt = null;
+        return true;
+    }
+
+    /// <summary>
+    /// 写入种子更新审计字段。
+    /// </summary>
+    /// <param name="row">
+    /// 审计实体。
+    /// </param>
+    /// <param name="userName">
+    /// 更新人。
+    /// </param>
+    /// <remarks>
+    /// 写入 UpdatedBy、UpdatedIpAddr 与 UpdatedAt。
+    /// </remarks>
+    private static void StampSeedUpdate(TaktAuditEntityBase row, string userName)
+    {
+        row.UpdatedBy = userName;
+        row.UpdatedIpAddr = TaktActor.CurrentIp;
+        row.UpdatedAt = DateTime.Now;
+    }
 }

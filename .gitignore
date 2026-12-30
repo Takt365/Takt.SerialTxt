@@ -16,10 +16,10 @@ artifacts/
 *.suo
 
 ## 含真实连接串或密码，禁止入库
-src/Takt.Wpf/appsettings.json
+src/Takt.Serial/appsettings.json
 appsettings.*.local.json
-src/Takt.Wpf/SerialTxtFtpSetting.xml
-src/Takt.Wpf/SerialTxtMail.xml
+src/Takt.Serial/SerialTxtFtpSetting.xml
+src/Takt.Serial/SerialTxtMail.xml
 **/SerialTxtFtpSetting.xml
 **/SerialTxtMail.xml
 !**/SerialTxtFtpSetting.example.xml

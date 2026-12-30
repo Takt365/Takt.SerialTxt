@@ -173,7 +173,7 @@ public sealed class TaktConnectionSettings
     {
         if (value.IndexOfAny([';', '\'', '"', '\0', '\r', '\n']) >= 0)
             throw new InvalidOperationException(TaktUiRuntime.Fill(
-                "ui.text.fieldnamecontainsillegalcharactersandcon82cc81.message",
+                "ui.text.containsillegalcharactersandcontrolchara.message",
                 ("fieldName", fieldName)));
     }
 

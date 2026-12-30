@@ -83,6 +83,12 @@ public class TaktSerialTxtMenu : TaktAuditEntityBase
     public string? MenuPath { get; set; }
 
     /// <summary>
+    /// 排序号。
+    /// </summary>
+    [SugarColumn(ColumnName = "SortOrder", ColumnDescription = "排序号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int SortOrder { get; set; } = 0;
+
+    /// <summary>
     /// 是否叶子。
     /// </summary>
     /// <remarks>
@@ -141,12 +147,6 @@ public class TaktSerialTxtMenu : TaktAuditEntityBase
     /// </remarks>
     [SugarColumn(ColumnName = "IsBuiltin", ColumnDescription = "是否内置", ColumnDataType = "int", IsNullable = false, DefaultValue = "1")]
     public int IsBuiltin { get; set; } = 1;
-
-    /// <summary>
-    /// 排序号。
-    /// </summary>
-    [SugarColumn(ColumnName = "SortOrder", ColumnDescription = "排序号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int SortOrder { get; set; } = 0;
 
     /// <summary>
     /// 是否启用。

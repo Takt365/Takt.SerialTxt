@@ -785,7 +785,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         if (!TaktRegexHelper.IsMenuCode(menuCode))
             throw new InvalidOperationException("ui.text.menucode.invalid");
         if (!TaktRegexHelper.IsPermCode(permission))
-            throw new InvalidOperationException("ui.text.thepermissioncodemustbealllowercaseandha4adbcb.message");
+            throw new InvalidOperationException("ui.text.thepermissioncodemustbealllowercaseandha.message");
         isEnabled = isEnabled == 0 ? 0 : 1;
 
         var db = _dbContext;
@@ -863,7 +863,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         if (!TaktRegexHelper.IsMenuName(menuName))
             throw new InvalidOperationException("ui.text.permname.invalid");
         if (!TaktRegexHelper.IsPermCode(permission))
-            throw new InvalidOperationException("ui.text.thepermissioncodemustbealllowercaseandha4adbcb.message");
+            throw new InvalidOperationException("ui.text.thepermissioncodemustbealllowercaseandha.message");
         isEnabled = isEnabled == 0 ? 0 : 1;
 
         var db = _dbContext;
@@ -958,7 +958,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         db.EnsureLogTables();
         var grant = LoadRows<TaktSerialTxtRoleMenu>(x => x.IsDeleted == 0 && x.Id == id)
             .FirstOrDefault()
-            ?? throw new InvalidOperationException("ui.text.rolepermissionsdonotexist.message");
+            ?? throw new InvalidOperationException("ui.text.rolePermsdonotexist.message");
         grant.IsDeleted = 1;
         grant.DeletedBy = TaktActor.Stamp(CurrentUser);
         grant.DeletedAt = DateTime.Now;
@@ -1189,13 +1189,13 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     private void FillGrantRoleNames(ITaktDbContext db, List<TaktSerialTxtRoleMenu> rows)
     {
         var names = LoadRoleNames(db);
-        var permissions = LoadRows<TaktSerialTxtMenu>(x => x.IsDeleted == 0)
+        var Perms = LoadRows<TaktSerialTxtMenu>(x => x.IsDeleted == 0)
             .GroupBy(x => x.MenuCode, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(x => x.Key, x => x.First().Permission, StringComparer.OrdinalIgnoreCase);
         foreach (var row in rows)
         {
             row.RoleName = names.TryGetValue(row.RoleCode, out var name) ? name : row.RoleCode;
-            row.Permission = permissions.TryGetValue(row.MenuCode, out var permission) ? permission : string.Empty;
+            row.Permission = Perms.TryGetValue(row.MenuCode, out var permission) ? permission : string.Empty;
         }
     }
 
@@ -1464,7 +1464,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     private int NextSort<TEntity>()
         where TEntity : class, new()
     {
-        var property = typeof(TEntity).GetProperty("SortOrder") ?? throw new InvalidOperationException(typeof(TEntity).Name + "ui.text.text6b3faf86.message");
+        var property = typeof(TEntity).GetProperty("SortOrder") ?? throw new InvalidOperationException(typeof(TEntity).Name + "ui.text.hasnosortorder.message");
         var max = LoadRows<TEntity>().Select(x => (int)property.GetValue(x)!).DefaultIfEmpty(0).Max();
         return TaktSortOrder.Next(max);
     }
@@ -1564,7 +1564,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
             StoreBaseFields(x => string.Equals(x.MenuCode, (dto.MenuCode ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase), dto.ExtField, dto.Remark);
             var code = (dto.MenuCode ?? string.Empty).Trim();
             var entity = _serialTxtPermRepository.GetAllAsync().ConfigureAwait(false).GetAwaiter().GetResult().FirstOrDefault(x => string.Equals(x.MenuCode, code, StringComparison.OrdinalIgnoreCase))
-                ?? throw new InvalidOperationException("ui.text.text3d450816.message" + code);
+                ?? throw new InvalidOperationException("ui.text.systemmenudoesnotexist.message" + code);
             return entity.Adapt<TaktSerialTxtMenuDto>();
         });
 

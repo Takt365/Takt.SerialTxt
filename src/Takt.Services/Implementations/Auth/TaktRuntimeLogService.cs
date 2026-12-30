@@ -120,7 +120,7 @@ public sealed class TaktRuntimeLogService : ITaktRuntimeLogService
                 {
                     fail++;
                     if (errors.Count < 20)
-                        errors.Add("ui.text.no.message" + lineNo + "ui.text.text4381c483.message");
+                        errors.Add("ui.text.no.message" + lineNo + "ui.text.rowsarenotinruntimelogformat.message");
                     continue;
                 }
 
@@ -136,7 +136,7 @@ public sealed class TaktRuntimeLogService : ITaktRuntimeLogService
                 {
                     fail++;
                     if (errors.Count < 20)
-                        errors.Add("ui.text.no.message" + lineNo + "ui.text.text25f1892c.message" + ex.Message);
+                        errors.Add("ui.text.no.message" + lineNo + "ui.text.rows.message" + ex.Message);
                     continue;
                 }
 
@@ -192,6 +192,9 @@ public sealed class TaktRuntimeLogService : ITaktRuntimeLogService
             for (var i = parsed.Count - 1; i >= 0; i--)
                 rows.Add(parsed[i]);
         }
+
+        for (var i = 0; i < rows.Count; i++)
+            rows[i].Id = i + 1;
 
         return rows;
     }

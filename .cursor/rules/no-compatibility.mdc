@@ -20,8 +20,8 @@ alwaysApply: true
 ## 保留
 
 - 当前 CodeFirst 建表与当前列 DEFAULT。
-- 当前种子：缺失则插入，已存在不改写业务字段。
-- 当前多语言：缺译文时回落 zh-CN。
+- 当前种子：不存在则插入，已存在则按当前种子更新。
+- 当前多语言：默认 en-US。启动按操作系统语言切换。缺译文时回落 en-US。全部没有则显示键值。
 - 当前业务字段。
 
 ```csharp
@@ -30,6 +30,13 @@ if (byName.TryGetValue(item.UserName, out var row) && string.IsNullOrWhiteSpace(
     row.UserType = item.UserType;
 
 // ✅ 必须
-if (byName.ContainsKey(item.UserName))
-    continue;
+if (byName.TryGetValue(item.UserCode, out var row))
+{
+    row.UserName = item.UserName;
+    row.UserType = item.UserType;
+}
+else
+{
+    insert.Add(item);
+}
 ```

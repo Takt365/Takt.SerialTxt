@@ -31,7 +31,7 @@ alwaysApply: true
 ```xml
 <!-- ========================================
      项目名称：节拍·Takt.SerialTxt
-     命名空间：Takt.Wpf.Resources
+     命名空间：Takt.Serial.Resources
      文件名称：TaktFormStyles.xaml
      创建时间：2026-12-15
      创建人：Takt365(Cursor AI)

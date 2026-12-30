@@ -1,252 +1,253 @@
-# 序号数据
+# Serial Data
+
+[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-HK.md) · [日本語](README.ja-JP.md)
 
 <p align="center">
-  <img src="src/Takt.Wpf/Assets/takt-serial.png" alt="序号数据" width="96" />
+  <img src="src/Takt.Serial/Assets/takt-serial.png" alt="Serial Data" width="96" />
 </p>
 
-<p align="center"><strong>算节拍 · 调平衡 · 稳产线</strong></p>
+<p align="center"><strong>Calculate takt · Balance the line · Stabilize production</strong></p>
 
-从内部库 `LeanSerial` 展开出货序号，同步业务表，写出定长 `sndta.txt` 并上传 FTP。  
-Windows 10.0.17763 或更高 · WinUI 3 · 自包含发布
+Expand shipment serial numbers from the internal database `LeanSerial`, sync the business tables, write fixed-length `sndta.txt`, and upload it to FTP.
 
-工程名：**Takt.SerialTxt**　版本：**0.1.0.0**　开发者：**Takt365**
+Windows 10.0.17763 or later · WinUI 3 · Self-contained
+
+> [!NOTE]
+> Project **Takt.SerialTxt** · Version **0.1.0.0** · Developer **Takt365**.
+> FTP and mail passwords must be DPAPI ciphertext. Do not store plaintext.
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/main.png" alt="主界面" width="860" />
+  <img src="src/Takt.Serial/Docs/Images/en-US/main.png" alt="Main window" width="860" />
 </p>
 
-<p align="center"><em>左侧：FTP服务器 / 工作目录 / 系统信息 / 定时任务；帮助在栏底</em></p>
+<p align="center"><em>Main window. Left pane: Home, Settings, Scheduling, Report, Identity, Localization, Logs, and Help.</em></p>
 
-[要点](#要点) ·
-[安装](#安装) ·
-[首次运行](#首次运行) ·
-[日常使用](#日常使用) ·
-[业务规则](#业务规则) ·
-[配置](#配置) ·
-[工程结构](#工程结构) ·
-[开发与打包](#开发与打包) ·
-[帮助](#帮助) ·
-[截图](#截图) ·
-[许可与致谢](#许可与致谢)
-
----
-
-## 要点
-
-### 定时可靠
-每天 `12:00`、`22:00` 取数上传；每月 1 日 `00:00` 压缩备份。定时开启后手工操作自动锁定。
-
-### 覆盖可追溯
-远程 `sndta.txt` 已存在时先删再传；日志与完成邮件写明是否覆盖。
-
-### 目录可切换
-首次无记录时选择数据根；之后写入 `SerialTxtDirs.xml` 自动沿用，也可用「切换」重选。
+[Highlights](#highlights) ·
+[Install](#install) ·
+[First run](#first-run) ·
+[Daily use](#daily-use) ·
+[Business rules](#business-rules) ·
+[Configuration](#configuration) ·
+[Project layout](#project-layout) ·
+[Development](#development) ·
+[Help](#help) ·
+[Screenshots](#screenshots) ·
+[License](#license)
 
 ---
 
-## 安装
+## Highlights
 
-1. 运行 `Takt.SerialTxt-{版本}-win-x86_64.exe` 或 `Takt.SerialTxt-{版本}-win-arm64.exe`，或解压 `artifacts\publish\{tfm}\win-x86` / `win-x64` / `win-arm64` 后运行 `Takt.Wpf.exe`。
-2. 确认安装目录已有：
-   - `appsettings.json`（连接串）
-   - `SerialTxtFtpSetting.xml`（FTP）
-   - `SerialTxtMail.xml`（邮件）
-3. FTP / 邮件密码须为 DPAPI 密文（`Takt.Dpapi\pwd` 生成），勿写明文。
+### A schedule you can leave running
+Fetch and upload every day at `12:00` and `22:00`. Compress backups on the 1st of each month at `00:00`. While the schedule is on, manual actions lock.
 
-目标安装版本：Windows 10.0.17763 或更高。安装程序先核对该机器已安装的 OS、架构、.NET Desktop Runtime 8.0 或更高、Visual C++ 可再发行组件；不匹配时提示当前版本、需要版本，以及如何安装和升级。
+### Overwrite you can trace
+If remote `sndta.txt` already exists, the app deletes it before upload. The log and completion mail state whether the file was overwritten.
+
+### Folders you can switch
+On first run with no record, choose the data root. The choice is saved in `SerialTxtDirs.xml` and reused later. Switch can reselect it.
 
 ---
 
-## 首次运行
+## Install
+
+1. Run `Takt.SerialTxt-{version}-win-x86_64.exe` or `Takt.SerialTxt-{version}-win-arm64.exe`. You can also extract `artifacts\publish\{tfm}\win-x86`, `win-x64`, or `win-arm64` and run `Takt.Serial.exe`.
+2. Confirm the install folder contains:
+   - `appsettings.json` (connection string)
+   - `SerialTxtFtpSetting.xml` (FTP)
+   - `SerialTxtMail.xml` (mail)
+
+Setup first checks the installed OS, architecture, .NET Desktop Runtime 8.0 or later, and the Visual C++ redistributable. If they do not match, it reports the current version, the required version, and how to install or upgrade.
+
+---
+
+## First run
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/login.png" alt="登录窗口" width="640" />
+  <img src="src/Takt.Serial/Docs/Images/en-US/login.png" alt="Sign-in window" width="640" />
 </p>
 
-<p align="center"><em>登录窗：域用户、取消 / 登录</em></p>
+<p align="center"><em>Sign-in window: current domain user, Cancel / Sign in.</em></p>
 
-1. 启动 → 登录（显示当前域用户）。
-2. **无目录记录时**弹出选择数据根（起点：文档目录）。例如选 `C:\takt`，程序使用或创建：
-   - `C:\takt\DownFile`（下载）
-   - `C:\takt\BackFile`（备份）
-   - 写入 `SerialTxtDirs.xml`；下次启动自动沿用，不再弹窗。
-3. 进入主界面。
-
----
-
-## 日常使用
-
-| 按钮 | 作用 |
-|------|------|
-| FTP服务器 | 主机 / 远程目录 / 用户；「测试」测连接与列目录 |
-| 工作目录 | 下载 / 备份路径；「切换」重选数据根并保存 |
-| 系统信息 | 当前内部库 |
-| 定时任务 | 执行计划、定时 / 执行 / 压缩与执行日志 |
-| 帮助 | 左侧栏底部手风琴：文档 / 许可 / 关于 |
-
-定时开启后：执行 / 压缩 / 测试 / 切换不可用，须先停定时。
+1. Start the app and sign in. The window shows the current domain user.
+2. **If no folder record exists**, choose the data root. The picker starts at Documents. For example, choose `C:\takt`. The app uses or creates:
+   - `C:\takt\DownFile` (download)
+   - `C:\takt\BackFile` (backup)
+   - Writes `SerialTxtDirs.xml`. The next start reuses it and does not prompt again.
+3. Open the main window.
 
 ---
 
-## 业务规则
+## Daily use
 
-**取数窗口（定时）**
+| Page | What it does |
+|---|---|
+| Home | Shortcuts to the main tasks. |
+| Settings | Tabs: FTP, Directory, Configs, and Passwords. FTP holds host, remote folder, and user; Test checks the connection and lists the folder. Directory holds download and backup paths; Switch reselects the data root and saves it. Configs shows the current internal database. |
+| Scheduling | Plan, schedule, run, compress, and the run log. |
+| Report | Serial report. |
+| Help | Tabs: Docs, License, About, and System Info. |
 
-- 执行时刻在 08:00 之后且 13:30 之前 → 当天 `080000`–`133000`
-- 其余时刻 → `133001`–`235959`
+While the schedule is on, Run, Compress, Test, and Switch are unavailable. Stop the schedule first.
 
-**文件**
+---
 
-- 上传固定名：`sndta.txt`；远程已存在则**先删再传**（强制覆盖），日志与完成邮件会写明
-- 本地备份：`yyyyMMddHHmm_task_sndta.txt` / `yyyyMMddHHmm_manual_sndta.txt`；重名加 `_1`、`_2`，不覆盖
-- 压缩：定时 `yyyyMM_task.zip`；手工 `yyyyMM_manual.zip`；重名加序号
+## Business rules
 
-**定长行**：107 字符，GB2312  
+**Fetch window (schedule)**
+
+- Run time after 08:00 and before 13:30 → that day `080000`–`133000`
+- Other times → `133001`–`235959`
+
+**Files**
+
+- The upload name is fixed: `sndta.txt`. If the remote file exists, the app **deletes then uploads** (forced overwrite). The log and completion mail state this.
+- Local backup: `yyyyMMddHHmm_task_sndta.txt` / `yyyyMMddHHmm_manual_sndta.txt`. Duplicates add `_1`, `_2` and do not overwrite.
+- Compression: scheduled `yyyyMM_task.zip`; manual `yyyyMM_manual.zip`. Duplicates add a sequence number.
+
+**Fixed-length row:** 107 characters, GB2312  
 日付 8 · 出荷伝票番号 9 · 明細番号 3 · 品目コード 10 · 合計数量 7 · シリアルNO 7 · 箱の入り数 3 · 仕入先 20 · 品番テキスト 40
 
-**库表**
+**Tables**
 
-- `Database:InitDb=true` 时只建：`Takt_Wpf_SerialTxt`、`Takt_Wpf_SerialTxt_OperLog`、`Takt_Wpf_SerialTxt_FileLog`
-- 不建、不改业务三表
+- When `Database:InitDb=true`, create only `Takt_Wpf_SerialTxt`, `Takt_Wpf_SerialTxt_OperLog`, and `Takt_Wpf_SerialTxt_FileLog`.
+- The three business tables are not created or altered.
 
-**邮件**：主题 `[DB序列号-sndta.txt]`；发送失败不回滚已上传文件。
-
----
-
-## 配置
-
-| 文件 | 用途 |
-|------|------|
-| `appsettings.json` | `ConnectionStrings:Default` → `LeanSerial`；`Database:InitDb`；`Serial:FileName` |
-| `SerialTxtFtpSetting.xml` | FTP 主机 / 端口 / 用户 / 密文密码 / 远端目录 |
-| `SerialTxtMail.xml` | SMTP + `/Root/Upload` 完成与压缩通知 |
-| `SerialTxtDirs.xml` | 运行期：数据根与 DownFile / BackFile |
-
-开发时从 `*.example.json` / `*.example.xml` 复制为真实文件后填写。版本与版权以根目录 `Directory.Build.props` 为准。
+**Mail:** subject `[DB序列号-sndta.txt]`. A send failure does not roll back an uploaded file.
 
 ---
 
-## 工程结构
+## Configuration
+
+| File | Purpose |
+|---|---|
+| `appsettings.json` | `ConnectionStrings:Default` → `LeanSerial`; `Database:InitDb`; `Serial:FileName` |
+| `SerialTxtFtpSetting.xml` | FTP host, port, user, encrypted password, and remote folder |
+| `SerialTxtMail.xml` | SMTP + `/Root/Upload` completion and compression notices |
+| `SerialTxtDirs.xml` | Runtime data root and `DownFile` / `BackFile` |
+
+For development, copy `*.example.json` / `*.example.xml` to the real files and fill them in. Version and copyright come from `Directory.Build.props` in the repo root.
+
+---
+
+## Project layout
 
 ```
 src/
-├── Takt.Models
-├── Takt.Infrastructure
-├── Takt.Services
-└── Takt.Wpf          ← 启动项目
+├── Takt.Models          ← anemic entities (SqlSugar attributes) + DTOs/constants & seeds/enums/paging & utilities; repository & port interfaces, RBAC, config options
+├── Takt.Infrastructure  ← SqlSugar context & schema, generic repository TaktRepository<T> (with transactions), config, Serilog logging, DPAPI crypto, FTP/Mail access
+├── Takt.Services        ← use cases & interfaces: Auth/Biz service interfaces & implementations, FluentValidation, Mapster; coordinates ITaktRepository<T> without owning a DB connection
+└── Takt.Serial          ← startup project (WinUI 3): windows/pages/controls, ViewModels (MVVM), commands/binding/navigation, localization, Hangfire scheduling; business via Services, connection test/password re-encrypt/config read-write reach Infrastructure directly
     └── Docs
-        ├── Images/{语言}/     ← README 与手册共用截图
-        └── Guides/{语言}/index.html ← 应用内手册
+        ├── Images/{language}/              ← screenshots shared by README and the guide
+        └── Guides/{language}/index.html    ← in-app guide
 ```
+
+Dependency direction: `Takt.Serial → Takt.Services → Takt.Models` and `Takt.Serial → Takt.Infrastructure → Takt.Models` (UI references both Services and Infrastructure).
 
 ---
 
-## 开发与打包
+## Development
 
-开发机需：Windows 10.0.17763 或更高。  
-目标安装版本：Windows 10.0.17763 或更高。
+Development machine: Windows 10.0.17763 or later.  
+Target install version: Windows 10.0.17763 or later.
 
-| 脚本 | 作用 |
-|------|------|
-| `build.bat` | 检查 SDK / MSVC 后编译 |
-| `startup.bat` | 开发运行 |
-| `publish.bat` | 自包含发布 .NET 8/9/10 × win-x86 / win-x64 / win-arm64 → `artifacts\publish\{tfm}\{rid}` |
-| `package.bat` | 先 publish，再打出 `-win-x86_64` 与 `-win-arm64` 两个安装包，支持 .NET 8 及以上 |
-| `tools\Capture-Window.ps1` | 捕获指定窗口到 PNG |
-| `tools\Capture-DocsScreenshots.ps1` | 启动程序并更新 `src\Takt.Wpf\Docs\Images\{语言}` 下各页截图，并同步到输出目录 `Docs\Images` |
+| Script | Purpose |
+|---|---|
+| `build.bat` | Check SDK / MSVC, then build |
+| `startup.bat` | Run for development |
+| `publish.bat` | Self-contained publish: .NET 8/9/10 × win-x86 / win-x64 / win-arm64 → `artifacts\publish\{tfm}\{rid}` |
+| `package.bat` | Publish first, then build `-win-x86_64` and `-win-arm64` installers. Supports .NET 8 or later. |
+| `tools\Capture-Window.ps1` | Capture a window to PNG |
+| `tools\Capture-DocsScreenshots.ps1` | Start the app, refresh screenshots under `src\Takt.Serial\Docs\Images\{language}`, and sync them to output `Docs\Images` |
 
 ```text
 .\package.bat
-→ artifacts\setup\Takt.SerialTxt-{版本}-win-x86_64.exe
-→ artifacts\setup\Takt.SerialTxt-{版本}-win-arm64.exe
+→ artifacts\setup\Takt.SerialTxt-{version}-win-x86_64.exe
+→ artifacts\setup\Takt.SerialTxt-{version}-win-arm64.exe
 ```
 
-打包前请关闭正在运行的本程序，避免 DLL 锁定。  
-图标：`src\Takt.Wpf\Assets\takt-serial.ico`（须与 `setup\Takt.SerialTxt.iss` 中 `SetupIconFile` 一致）。
+Close this app before packaging so DLLs are not locked.  
+Icon: `src\Takt.Serial\Assets\takt-serial.ico` (must match `SetupIconFile` in `setup\Takt.SerialTxt.iss`).
 
 ---
 
-## 帮助
+## Help
 
-左侧栏底部「帮助」手风琴展开后：
+Open Help on the left pane:
 
-- **文档**：应用内手册窗，加载 `Docs\Guides\{语言}\index.html`
-- **许可**：专有许可与版权说明
-- **关于**：产品名、版本、开发者；内含「服务条款」「许可状态」
+- **Docs**: in-app guide. Loads `Docs\Guides\{language}\index.html`.
+- **License**: proprietary license and copyright.
+- **About**: product name, version, and developer. Includes Terms of Service and License status.
+- **System Info**: current internal database.
 
 ---
 
-## 截图
+## Screenshots
 
-应用内手册按当前语言加载 `src/Takt.Wpf/Docs/Guides/{语言}/index.html`。截图只放在 `src/Takt.Wpf/Docs/Images/{语言}/`，手册与 README 共用这一份。其余语言目录内容相同、界面语言不同。
-
-<p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/login.png" alt="登录窗口" width="640" />
-</p>
+The in-app guide loads `src/Takt.Serial/Docs/Guides/{language}/index.html` for the current language. Screenshots live only in `src/Takt.Serial/Docs/Images/{language}/` and are shared by the guide and this README. Other language folders show the same pages with a different UI language: `zh-CN`, `en-US`, `ja-JP`, `zh-HK`.
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/main.png" alt="主界面" width="860" />
+  <img src="src/Takt.Serial/Docs/Images/en-US/ftp.png" alt="Settings → FTP" width="860" />
 </p>
+
+<p align="center"><em>Settings → FTP</em></p>
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/ftp.png" alt="FTP服务器" width="860" />
+  <img src="src/Takt.Serial/Docs/Images/en-US/dirs.png" alt="Settings → Directory" width="860" />
 </p>
+
+<p align="center"><em>Settings → Directory</em></p>
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/dirs.png" alt="工作目录" width="860" />
+  <img src="src/Takt.Serial/Docs/Images/en-US/system.png" alt="Help → System Info" width="860" />
 </p>
+
+<p align="center"><em>Help → System Info</em></p>
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/system.png" alt="系统信息" width="860" />
+  <img src="src/Takt.Serial/Docs/Images/en-US/schedule.png" alt="Scheduling" width="860" />
 </p>
+
+<p align="center"><em>Scheduling</em></p>
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/schedule.png" alt="定时任务" width="860" />
+  <img src="src/Takt.Serial/Docs/Images/en-US/report.png" alt="Report" width="860" />
 </p>
+
+<p align="center"><em>Report</em></p>
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/report.png" alt="序号报表" width="860" />
+  <img src="src/Takt.Serial/Docs/Images/en-US/perm.png" alt="Authentication" width="860" />
 </p>
+
+<p align="center"><em>Authentication</em></p>
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/perm.png" alt="身份认证" width="860" />
+  <img src="src/Takt.Serial/Docs/Images/en-US/culture.png" alt="Localization" width="860" />
 </p>
+
+<p align="center"><em>Localization</em></p>
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/language.png" alt="本地化" width="860" />
+  <img src="src/Takt.Serial/Docs/Images/en-US/help.png" alt="Docs" width="860" />
 </p>
+
+<p align="center"><em>Docs</em></p>
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/help.png" alt="文档" width="860" />
+  <img src="src/Takt.Serial/Docs/Images/en-US/license.png" alt="License" width="860" />
 </p>
+
+<p align="center"><em>License</em></p>
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/license.png" alt="许可" width="860" />
+  <img src="src/Takt.Serial/Docs/Images/en-US/about.png" alt="About" width="860" />
 </p>
 
-<p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/about.png" alt="关于" width="860" />
-</p>
+<p align="center"><em>About</em></p>
 
-| 文件 | 说明 |
-|------|------|
-| `src/Takt.Wpf/Assets/takt-serial.png` | 产品图标 |
-| `src/Takt.Wpf/Docs/Images/{语言}/login.png` | 登录窗口 |
-| `src/Takt.Wpf/Docs/Images/{语言}/main.png` | 主界面 |
-| `src/Takt.Wpf/Docs/Images/{语言}/ftp.png` | FTP服务器 |
-| `src/Takt.Wpf/Docs/Images/{语言}/dirs.png` | 工作目录 |
-| `src/Takt.Wpf/Docs/Images/{语言}/system.png` | 系统信息 |
-| `src/Takt.Wpf/Docs/Images/{语言}/schedule.png` | 定时任务 |
-| `src/Takt.Wpf/Docs/Images/{语言}/report.png` | 序号报表 |
-| `src/Takt.Wpf/Docs/Images/{语言}/perm.png` | 身份认证 |
-| `src/Takt.Wpf/Docs/Images/{语言}/language.png` | 本地化 |
-| `src/Takt.Wpf/Docs/Images/{语言}/help.png` | 文档 |
-| `src/Takt.Wpf/Docs/Images/{语言}/license.png` | 许可 |
-| `src/Takt.Wpf/Docs/Images/{语言}/about.png` | 关于 |
-
-语言目录：`zh-CN`、`en-US`、`ja-JP`、`zh-HK`。
-
-更新截图：
+Refresh screenshots:
 
 ```powershell
 .\tools\Capture-DocsScreenshots.ps1 -App SerialTxt
@@ -254,15 +255,15 @@ src/
 
 ---
 
-## 许可与致谢
+## License
 
-| 项 | 内容 |
-|----|------|
-| 项目名称 | Takt.SerialTxt |
-| 产品名称 | 序号数据 |
-| 开发者 | Takt365 |
-| 版本号 | 0.1.0.0 |
-| 许可 | 专有软件。未经授权不得复制、修改、分发或用于其他用途。 |
-| 版权 | Copyright (c) 2025-2026 节拍科技有限公司。保留所有权利。 |
+| Item | Content |
+|---|---|
+| Project | Takt.SerialTxt |
+| Product | Serial Data |
+| Developer | Takt365 |
+| Version | 0.1.0.0 |
+| License | Proprietary software. Copying, modification, distribution, or other use without authorization is not allowed. |
+| Copyright | Copyright (c) 2025-2026 Takt Technology Co., Ltd. All rights reserved. |
 
-口号：让产线，踩准客户的节拍。
+Keep the line on the customer's takt.

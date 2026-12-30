@@ -132,14 +132,14 @@ public static class TaktTransKey
     /// <summary>
     /// 生成语言名称翻译键。
     /// </summary>
-    /// <param name="languageCode">
+    /// <param name="cultureCode">
     /// 语言代码。
     /// </param>
     /// <returns>
-    /// language.name.{语言代码}。
+    /// culture.name.{语言代码}。
     /// </returns>
-    public static string Language(string languageCode)
-        => "language.name." + Segment(languageCode);
+    public static string Culture(string cultureCode)
+        => "culture.name." + Segment(cultureCode);
 
     /// <summary>
     /// 判断翻译键是否合法。

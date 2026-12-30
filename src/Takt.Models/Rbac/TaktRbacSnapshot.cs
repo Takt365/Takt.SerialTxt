@@ -35,5 +35,5 @@ public sealed class TaktRbacSnapshot
     /// <summary>
     /// 权限目录。
     /// </summary>
-    public List<TaktRbacPermission> Permissions { get; set; } = [];
+    public List<TaktRbacPermission> Perms { get; set; } = [];
 }

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================
+     项目名称：节拍·Takt.SerialTxt
+     命名空间：Takt.Serial.Controls
+     文件名称：TaktTreeTable.xaml
+     创建时间：2026-12-20
+     创建人：Takt365(Cursor AI)
+     功能描述：通用树表：查询栏、工具栏、可展开层级表格与操作列。
+
+     版权信息：Copyright (c) 2026 Takt All rights reserved.
+     免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+     ======================================== -->
+<UserControl
+    x:Class="Takt.Serial.Controls.TaktTreeTable"
+    x:Name="ucRoot"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:grid="using:CommunityToolkit.WinUI.UI.Controls"
+    xmlns:local="using:Takt.Serial.Controls"
+    HorizontalAlignment="Stretch"
+    VerticalAlignment="Stretch">
+  <Grid RowSpacing="12" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <local:TaktQueryBar
+        x:Name="ucQueryBar"
+        Keyword="{Binding Keyword, ElementName=ucRoot, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+        PlaceholderText="{Binding PlaceholderText, ElementName=ucRoot}"
+        QueryCommand="{Binding QueryCommand, ElementName=ucRoot}"
+        ResetCommand="{Binding ResetCommand, ElementName=ucRoot}"
+        QueryFields="{Binding QueryFields, ElementName=ucRoot}" />
+    <local:TaktGridToolbar
+        x:Name="ucToolbar"
+        Grid.Row="1"
+        ToolbarContent="{Binding ToolbarContent, ElementName=ucRoot}"
+        RefreshCommand="{Binding RefreshCommand, ElementName=ucRoot}" />
+    <Border
+        Grid.Row="2"
+        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+        BorderThickness="1"
+        HorizontalAlignment="Stretch"
+        VerticalAlignment="Stretch">
+      <Grid>
+        <grid:DataGrid
+            x:Name="dgInner"
+            Style="{StaticResource TaktDataGridStyle}"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch"
+            AutoGenerateColumns="False"
+            CanUserSortColumns="False"
+            CanUserReorderColumns="True"
+            CanUserResizeColumns="True" />
+        <local:TaktWaitOverlay x:Name="ucWait" />
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

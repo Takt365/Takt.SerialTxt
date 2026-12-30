@@ -4,7 +4,7 @@
 // 文件名称：TaktMailClient.cs
 // 创建时间：2026-12-19
 // 创建人：Takt365(Cursor AI)
-// 功能描述：用 MailKit 发信。SMTP 每次从程序目录 SerialTxtMail.xml 重新读取（/Root/Upload 与 /Root/ecn）。
+// 功能描述：用 MailKit 发信。SMTP 每次从程序目录 SerialTxtMail.xml 重新读取（/Root/Upload 与 /Root/Ecn）。
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -27,7 +27,7 @@ using Takt.Models.Helpers;
 namespace Takt.Infrastructure.Mail;
 
 /// <summary>
-/// 用 MailKit 发信。SMTP 每次从程序目录 SerialTxtMail.xml 重新读取（/Root/Upload 与 /Root/ecn）。
+/// 用 MailKit 发信。SMTP 每次从程序目录 SerialTxtMail.xml 重新读取（/Root/Upload 与 /Root/Ecn）。
 /// </summary>
 public sealed class TaktMailClient : ITaktMailClient
 {
@@ -429,7 +429,7 @@ public sealed class TaktMailClient : ITaktMailClient
         var endpoint = TaktXmlConfig.LoadEcnNew();
         if (!endpoint.IsConfigured)
         {
-            Log.Information("设变新增通知邮件跳过：SerialTxtMail.xml 的 /Root/ecn 未配置完整");
+            Log.Information("设变新增通知邮件跳过：SerialTxtMail.xml 的 /Root/Ecn 未配置完整");
             return "设变新增通知邮件未发送：未配置 SMTP。";
         }
 

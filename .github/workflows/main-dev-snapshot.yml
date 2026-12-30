@@ -9,7 +9,7 @@ on:
       - main
       - master
 
-permissions:
+Perms:
   actions: write
   contents: write
 

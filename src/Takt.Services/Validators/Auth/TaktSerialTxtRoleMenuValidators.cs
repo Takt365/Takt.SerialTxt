@@ -28,17 +28,17 @@ public sealed class TaktSerialTxtRoleMenuCreateValidator : AbstractValidator<Tak
     public TaktSerialTxtRoleMenuCreateValidator()
     {
         RuleFor(x => x.ExtField)
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text699d4768.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
         RuleFor(x => x.RoleCode)
-            .NotEmpty().WithMessage("ui.text.text29a2bd0f.required")
+            .NotEmpty().WithMessage("ui.text.rolecodecannotbeempty2.required")
             .MaximumLength(20).WithMessage("ui.text.n206.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.rolecodecontainsspecialcharactersple.invalid")
-            .Matches(TaktRegexHelper.RoleCodePattern).WithMessage("ui.text.text18e207be.invalid");
+            .Matches(TaktRegexHelper.RoleCodePattern).WithMessage("ui.text.rolecodeformatisinvalid.invalid");
         RuleFor(x => x.MenuCode)
-            .NotEmpty().WithMessage("ui.text.text46f35356.required")
+            .NotEmpty().WithMessage("ui.text.permissioncodecannotbeempty.required")
             .MaximumLength(80).WithMessage("ui.text.n803.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.permissioncodecontainsspecialcharact.invalid")
             .Matches(TaktRegexHelper.MenuCodePattern).WithMessage("ui.text.menucode.invalid");
@@ -61,17 +61,17 @@ public sealed class TaktSerialTxtRoleMenuUpdateValidator : AbstractValidator<Tak
     public TaktSerialTxtRoleMenuUpdateValidator()
     {
         RuleFor(x => x.ExtField)
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text699d4768.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
         RuleFor(x => x.RoleCode)
-            .NotEmpty().WithMessage("ui.text.text29a2bd0f.required")
+            .NotEmpty().WithMessage("ui.text.rolecodecannotbeempty2.required")
             .MaximumLength(20).WithMessage("ui.text.n206.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.rolecodecontainsspecialcharactersple.invalid")
-            .Matches(TaktRegexHelper.RoleCodePattern).WithMessage("ui.text.text18e207be.invalid");
+            .Matches(TaktRegexHelper.RoleCodePattern).WithMessage("ui.text.rolecodeformatisinvalid.invalid");
         RuleFor(x => x.MenuCode)
-            .NotEmpty().WithMessage("ui.text.text46f35356.required")
+            .NotEmpty().WithMessage("ui.text.permissioncodecannotbeempty.required")
             .MaximumLength(80).WithMessage("ui.text.n803.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.permissioncodecontainsspecialcharact.invalid")
             .Matches(TaktRegexHelper.MenuCodePattern).WithMessage("ui.text.menucode.invalid");
@@ -96,17 +96,17 @@ public sealed class TaktSerialTxtRoleMenuImportValidator : AbstractValidator<Tak
     public TaktSerialTxtRoleMenuImportValidator()
     {
         RuleFor(x => x.ExtField)
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text699d4768.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
         RuleFor(x => x.RoleCode)
-            .NotEmpty().WithMessage("ui.text.text29a2bd0f.required")
+            .NotEmpty().WithMessage("ui.text.rolecodecannotbeempty2.required")
             .MaximumLength(20).WithMessage("ui.text.n206.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.rolecodecontainsspecialcharactersple.invalid")
-            .Matches(TaktRegexHelper.RoleCodePattern).WithMessage("ui.text.text18e207be.invalid");
+            .Matches(TaktRegexHelper.RoleCodePattern).WithMessage("ui.text.rolecodeformatisinvalid.invalid");
         RuleFor(x => x.MenuCode)
-            .NotEmpty().WithMessage("ui.text.text46f35356.required")
+            .NotEmpty().WithMessage("ui.text.permissioncodecannotbeempty.required")
             .MaximumLength(80).WithMessage("ui.text.n803.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.permissioncodecontainsspecialcharact.invalid")
             .Matches(TaktRegexHelper.MenuCodePattern).WithMessage("ui.text.menucode.invalid");

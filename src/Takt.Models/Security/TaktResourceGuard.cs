@@ -74,7 +74,7 @@ public static class TaktResourceGuard
         {
             throw new OutOfMemoryException(
                 TaktUiRuntime.Fill(
-                    "ui.text.insufficientmemoryavailablepreflightrequ2f6e9a.message",
+                    "ui.text.insufficientmemoryavailablepreflightrequ.message",
                     ("megabytes", megabytes.ToString())),
                 ex);
         }

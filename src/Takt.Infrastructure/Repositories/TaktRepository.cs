@@ -1152,8 +1152,10 @@ public class TaktRepository<TEntity> : ITaktRepository<TEntity> where TEntity : 
         {
             audit.DeletedAt = now;
             audit.DeletedBy = actor;
+            audit.DeletedIpAddr = TaktActor.CurrentIp;
             audit.UpdatedAt = now;
             audit.UpdatedBy = actor;
+            audit.UpdatedIpAddr = TaktActor.CurrentIp;
             return;
         }
 
@@ -1194,6 +1196,8 @@ public class TaktRepository<TEntity> : ITaktRepository<TEntity> where TEntity : 
             return;
         if (TaktStringHelper.IsNullOrWhiteSpace(audit.CreatedBy))
             audit.CreatedBy = TaktActor.Current;
+        if (TaktStringHelper.IsNullOrWhiteSpace(audit.CreatedIpAddr))
+            audit.CreatedIpAddr = TaktActor.CurrentIp;
         if (audit.CreatedAt == default)
             audit.CreatedAt = DateTime.Now;
     }
@@ -1211,11 +1215,14 @@ public class TaktRepository<TEntity> : ITaktRepository<TEntity> where TEntity : 
         if (entity is not TaktAuditEntityBase audit)
             return;
         audit.UpdatedBy = TaktActor.Current;
+        audit.UpdatedIpAddr = TaktActor.CurrentIp;
         audit.UpdatedAt = DateTime.Now;
         if (audit.IsDeleted != 0)
         {
             if (TaktStringHelper.IsNullOrWhiteSpace(audit.DeletedBy))
                 audit.DeletedBy = audit.UpdatedBy;
+            if (TaktStringHelper.IsNullOrWhiteSpace(audit.DeletedIpAddr))
+                audit.DeletedIpAddr = audit.UpdatedIpAddr;
             audit.DeletedAt ??= audit.UpdatedAt;
         }
     }
@@ -1297,10 +1304,10 @@ public class TaktRepository<TEntity> : ITaktRepository<TEntity> where TEntity : 
                 ElapsedMs = 0,
                 MachineName = Environment.MachineName,
                 SystemInfo = Environment.OSVersion.VersionString,
-                OsUiLanguage = CultureInfo.CurrentUICulture.Name,
+                OsUiCulture = CultureInfo.CurrentUICulture.Name,
                 CpuId = string.Empty,
                 CreatedBy = TaktActor.Current,
-                CreatedIpAddr = string.Empty,
+                CreatedIpAddr = TaktActor.CurrentIp,
                 CreatedAt = DateTime.Now,
                 IsDeleted = 0
             };

@@ -1,5 +1,5 @@
-# 以文档截图模式启动程序，按语言截取登录窗、菜单主界面，以及每一项菜单页面。
-# 截图保存到 src\Takt.Wpf\Docs\Images\{语言}，并同步到输出目录 Docs\Images。手册位于 src\Takt.Wpf\Docs\Guides\{语言}\index.html。
+﻿# 以文档截图模式启动程序，按语言截取登录窗、菜单主界面，以及每一项菜单页面。
+# 截图保存到 src\Takt.Serial\Docs\Images\{语言}，并同步到输出目录 Docs\Images。手册位于 src\Takt.Serial\Docs\Guides\{语言}\index.html。
 param(
     [Parameter(Mandatory = $true)]
     [ValidateSet("SerialTxt", "MesAccdb")]
@@ -22,14 +22,14 @@ if (-not (Test-Path $capture)) {
 }
 
 $exeCandidates = @(
-    (Join-Path $root "src\Takt.Wpf\bin\Debug\net8.0-windows10.0.26100.0\win-x64\Takt.Wpf.exe"),
-    (Join-Path $root "src\Takt.Wpf\bin\Debug\net10.0-windows10.0.26100.0\win-x64\Takt.Wpf.exe"),
-    (Join-Path $root "src\Takt.Wpf\bin\x64\Debug\net10.0-windows10.0.26100.0\win-x64\Takt.Wpf.exe"),
-    (Join-Path $root "src\Takt.Wpf\bin\x64\Debug\net8.0-windows10.0.26100.0\win-x64\Takt.Wpf.exe")
+    (Join-Path $root "src\Takt.Serial\bin\Debug\net8.0-windows10.0.26100.0\win-x64\Takt.Serial.exe"),
+    (Join-Path $root "src\Takt.Serial\bin\Debug\net10.0-windows10.0.26100.0\win-x64\Takt.Serial.exe"),
+    (Join-Path $root "src\Takt.Serial\bin\x64\Debug\net10.0-windows10.0.26100.0\win-x64\Takt.Serial.exe"),
+    (Join-Path $root "src\Takt.Serial\bin\x64\Debug\net8.0-windows10.0.26100.0\win-x64\Takt.Serial.exe")
 )
 $exe = $exeCandidates | Where-Object { Test-Path $_ } | Sort-Object { (Get-Item $_).LastWriteTime } -Descending | Select-Object -First 1
 if ([string]::IsNullOrWhiteSpace($exe)) {
-    throw "Executable not found. Build Takt.Wpf Debug first."
+    throw "Executable not found. Build Takt.Serial Debug first."
 }
 $exeDir = Split-Path $exe -Parent
 $dirsName = if ($App -eq "SerialTxt") { "SerialTxtDirs.xml" } else { "MesAccdbDirs.xml" }
@@ -44,7 +44,7 @@ if (-not (Test-Path $dirsTarget)) {
     }
     Copy-Item -Force $dirsSource $dirsTarget
 }
-$docs = Join-Path $root "src\Takt.Wpf\Docs"
+$docs = Join-Path $root "src\Takt.Serial\Docs"
 $images = Join-Path $docs "Images"
 $guides = Join-Path $docs "Guides"
 $outputDocs = Join-Path $exeDir "Docs"
@@ -60,7 +60,7 @@ if ($App -eq "SerialTxt") {
 }
 $pageMenus += @(
     @{ Id = "nviPerm"; File = "perm.png" },
-    @{ Id = "nviLanguage"; File = "language.png" }
+    @{ Id = "nviCulture"; File = "culture.png" }
 )
 $helpNames = @{
     "zh-CN" = @{ Help = "帮助"; Docs = "文档"; License = "许可"; About = "关于"; Close = "关闭"; Terms = "服务条款" }
@@ -93,14 +93,14 @@ function Sync-DocsOutput {
     Write-Output "SYNCED docs -> $outputDocs"
 }
 
-function Write-LanguageFile([string]$Dir, [string]$Code) {
-    $xml = @"
+function Write-CultureFile([string]$Dir, [string]$Code) {
+    $culture = @"
 <?xml version="1.0" encoding="utf-8"?>
 <Root>
-  <Language Code="$Code" UserChosen="1" />
+  <Culture Code="$Code" UserChosen="1" />
 </Root>
 "@
-    Set-Content -Path (Join-Path $Dir "TaktLanguage.xml") -Value $xml -Encoding UTF8
+    Set-Content -Path (Join-Path $Dir "TaktCulture.xml") -Value $culture -Encoding UTF8
     $theme = @"
 <?xml version="1.0" encoding="utf-8"?>
 <Root>
@@ -389,7 +389,7 @@ function Invoke-Capture(
     [switch]$PreferScreenCapture) {
     $captureArgs = @(
         "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $CaptureScript,
-        "-ProcessName", "Takt.Wpf",
+        "-ProcessName", "Takt.Serial",
         "-ProcessId", "$ProcessId",
         "-OutputPath", $OutputPath
     )
@@ -440,17 +440,11 @@ function Login-Admin([int]$ProcessId) {
     Invoke-Ui $loginButton
 }
 
-$originalLanguage = $null
-$languagePath = Join-Path $exeDir "TaktLanguage.xml"
-if (Test-Path $languagePath) {
-    $originalLanguage = Get-Content $languagePath -Raw
-}
-
 try {
     foreach ($lang in $languages) {
-        Get-Process -Name "Takt.Wpf" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+        Get-Process -Name "Takt.Serial" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
         Start-Sleep -Seconds 1
-        Write-LanguageFile $exeDir $lang
+        Write-CultureFile $exeDir $lang
         $langDir = Join-Path $images $lang
         New-Item -ItemType Directory -Force -Path $langDir | Out-Null
         Sync-DocsOutput
@@ -467,6 +461,10 @@ try {
         [void](Wait-Id $p.Id $defaultMenuId 40)
         Start-Sleep -Seconds 2
 
+        $mainOut = Join-Path $langDir "main.png"
+        Invoke-Capture -ProcessId $p.Id -CaptureScript $capture -OutputPath $mainOut -Title ""
+        Write-Output "CAPTURED $lang main -> $mainOut"
+
         foreach ($menu in $pageMenus) {
             $mainEl = Get-AppRoot $p.Id
             $item = Find-ById $mainEl $menu.Id
@@ -482,10 +480,6 @@ try {
             $out = Join-Path $langDir $menu.File
             Invoke-Capture -ProcessId $p.Id -CaptureScript $capture -OutputPath $out -Title ""
             Write-Output "CAPTURED $lang $($menu.Id) -> $out"
-            if ($menu.Id -eq $defaultMenuId) {
-                Copy-Item -Force $out (Join-Path $langDir "main.png")
-                Write-Output "CAPTURED $lang main -> $(Join-Path $langDir 'main.png')"
-            }
         }
 
         Sync-DocsOutput
@@ -520,11 +514,8 @@ try {
     }
 }
 finally {
-    Get-Process -Name "Takt.Wpf" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Get-Process -Name "Takt.Serial" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
     Remove-Item Env:TAKT_DOCS_SCREENSHOT -ErrorAction SilentlyContinue
-    if ($null -ne $originalLanguage) {
-        Set-Content -Path $languagePath -Value $originalLanguage -Encoding UTF8
-    }
 }
 
 Write-Output "Done: $images"

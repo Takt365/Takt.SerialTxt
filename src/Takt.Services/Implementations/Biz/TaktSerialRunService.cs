@@ -283,11 +283,11 @@ public sealed class TaktSerialRunService : ITaktSerialService
         if (Interlocked.CompareExchange(ref _busy, 1, 0) != 0)
         {
             Log.Information("已有成品序号处理在执行，跳过本次");
-            Report(progress, "ui.text.finishedproductserialnumberprocessingisa2f7ce5.message");
+            Report(progress, "ui.text.finishedproductserialnumberprocessingisa.message");
             return new TaktSerialRunDto
             {
                 Skipped = true,
-                Message = "ui.text.finishedproductserialnumberprocessingisa2f7ce5.message"
+                Message = "ui.text.finishedproductserialnumberprocessingisa.message"
             };
         }
 
@@ -325,7 +325,7 @@ public sealed class TaktSerialRunService : ITaktSerialService
         var fileName = _serialOptions.ResolveFileName();
         var watch = Stopwatch.StartNew();
         Log.Information("成品序号开始 文件={File}", fileName);
-        Report(progress, "ui.text.startsynchronizingthefinishedproductseriea26d7.message" + fileName);
+        Report(progress, "ui.text.startsynchronizingthefinishedproductseri.message" + fileName);
 
         string stime;
         string etime;
@@ -409,7 +409,7 @@ public sealed class TaktSerialRunService : ITaktSerialService
             Report(progress, "ui.text.connectingftp.status" + ftpOptions.Host + ":" + ftpOptions.Port + " …");
             remoteFiles = _ftp.ListFiles(ftpOptions);
             Log.Information("FTP 连接成功 {Ftp} 匹配={Count}", ftpContext, remoteFiles.Count);
-            Report(progress, "ui.text.ftpconnectionsuccessfulmatchingfiles.success" + remoteFiles.Count + "ui.text.text3471069a.fragment");
+            Report(progress, "ui.text.ftpconnectionsuccessfulmatchingfiles.success" + remoteFiles.Count + "ui.text.uitext.fragment");
         }
         catch (Exception ex)
         {
@@ -417,7 +417,7 @@ public sealed class TaktSerialRunService : ITaktSerialService
             Log.Error(ex, "FTP 连接失败，Takt_Wpf_SerialTxt 与本地文件已写出 {Path}", localPath);
             Report(progress, "ui.text.ftpconnectionfailed3.error" + TaktSecretSanitizer.Mask(ex.Message));
             var mailWarning = _mail.SendFtpConnectFailed(TaktSecretSanitizer.Mask(detail), watch.Elapsed);
-            var message = "ui.text.ftpconnectionfailedtaktwpfserialtxtandlo82beaa.error" + mailWarning;
+            var message = "ui.text.ftpconnectionfailedtaktwpfserialtxtandlo.error" + mailWarning;
             result.Files.Add(Fail(fileName, message));
             result.Message = message;
             Report(progress, message);
@@ -444,7 +444,7 @@ public sealed class TaktSerialRunService : ITaktSerialService
                 if (remoteOverwritten)
                 {
                     Log.Information("FTP 已先删除远程同名文件并重新上传 File={File}", fileName);
-                    Report(progress, "ui.text.remotealreadyexists.message" + fileName + "ui.text.hasbeendeletedfirstandthenuploadedforced7e8f20.fragment");
+                    Report(progress, "ui.text.remotealreadyexists.message" + fileName + "ui.text.hasbeendeletedfirstandthenuploadedforced.fragment");
                 }
                 else
                 {
@@ -493,10 +493,10 @@ public sealed class TaktSerialRunService : ITaktSerialService
             Report(progress, "ui.text.notificationemailhasbeensent.message");
 
         var overwriteNote = remoteOverwritten
-            ? "ui.text.afilewiththesamenamealreadyexistsremotelda8447.message"
+            ? "ui.text.afilewiththesamenamealreadyexistsremotel.message"
             : string.Empty;
         var done = written == 0
-            ? "ui.text.theinternaldownloadiscompletedtheshipmenf3ffac.success" + mailResult
+            ? "ui.text.theinternaldownloadiscompletedtheshipmen.success" + mailResult
             : "ui.text.internaldownloadanduploadftpcompletedok.success" + written + "ui.text.expand.fragment" + inserted + "。"
               + overwriteNote
               + mailResult;
@@ -511,7 +511,7 @@ public sealed class TaktSerialRunService : ITaktSerialService
         });
         result.Message = done;
         Log.Information(
-            "ui.text.endoffinishedproductserialnumberoverwrit92cf7d.message",
+            "ui.text.endoffinishedproductserialnumberoverwrit.message",
             remoteOverwritten,
             done);
         Report(progress, done);
@@ -725,7 +725,7 @@ public sealed class TaktSerialRunService : ITaktSerialService
         var (inserted, queried) = DownloadInternal(_dbOptions.DbType, stime, etime, manual);
         var (saved, layoutInserted, layoutUpdated) = SaveLayout(queried);
         Log.Information(
-            "ui.text.thetwotableshavebeensynchronizedupwritei04a39a.message",
+            "ui.text.thetwotableshavebeensynchronizedupwritet.message",
             inserted,
             saved.Count,
             layoutInserted,
@@ -1088,7 +1088,7 @@ public sealed class TaktSerialRunService : ITaktSerialService
                 return (name, path);
         }
 
-        throw new IOException("ui.text.unabletogenerateuniquefilenamesintheback43f21c.message" + baseName);
+        throw new IOException("ui.text.unabletogenerateuniquefilenamesintheback.message" + baseName);
     }
 
     /// <summary>
@@ -1159,7 +1159,7 @@ public sealed class TaktSerialRunService : ITaktSerialService
     {
         if (Interlocked.CompareExchange(ref _busy, 1, 0) != 0)
         {
-            const string skip = "ui.text.thefinishedproductserialnumberprocessingdbda5a.message";
+            const string skip = "ui.text.thefinishedproductserialnumberprocessing2.message";
             Log.Information(skip);
             Report(progress, skip);
             return new TaktBackupCompressDto { Skipped = true, Message = skip };
@@ -1174,11 +1174,11 @@ public sealed class TaktSerialRunService : ITaktSerialService
             backupDir = _serialOptions.ResolveBackupDirectory();
             var trigger = monthFilter is null ? "scheduled" : "manual";
             Report(progress, monthFilter is null
-                ? "ui.text.scheduledcompressionstartscompactingbulk04b6df.message"
+                ? "ui.text.scheduledcompressionstartscompactingbulk.message"
                 : "ui.text.manualcompressionstartsmonth.message" + monthFilter + "。");
             var zipped = CompressBackups(backupDir, DateTime.Now, monthFilter, zipTag);
             var message = zipped.Count == 0
-                ? (monthFilter is null ? "ui.text.scheduledcompressioncompletednobulkfilescee620.success" : "ui.text.manualcompressioncompletednoloosefilesthismonth.success")
+                ? (monthFilter is null ? "ui.text.scheduledcompressioncompletednobulkfiles.success" : "ui.text.manualcompressioncompletednoloosefilesthismonth.success")
                 : "ui.text.compressioncompleted2.success" + string.Join("、", zipped) + "。";
             Report(progress, message);
             Log.Information("BackFile 压缩结果 Trigger={Trigger} Tag={Tag} Month={Month} Zips=[{Zips}]", trigger, zipTag, monthFilter ?? "(before-current)", string.Join(", ", zipped));
@@ -1253,7 +1253,7 @@ public sealed class TaktSerialRunService : ITaktSerialService
 
         var currentMonth = TaktDateHelper.FormatCompactMonth(asOf, CultureInfo.InvariantCulture);
         Log.Information(
-            "ui.text.backfilemonthlycompressionstartsdirdircu6742cf.message",
+            "ui.text.backfilemonthlycompressionstartsdircurre.message",
             backupDir,
             currentMonth,
             monthFilter is null ? "ScheduledBeforeCurrent" : "ManualMonth",
@@ -1305,7 +1305,7 @@ public sealed class TaktSerialRunService : ITaktSerialService
         }
 
         Log.Information(
-            "ui.text.backfilemonthlycompressionscancompleteds22b947.success",
+            "ui.text.backfilemonthlycompressionscancompleteds.success",
             scanned,
             groups.Count,
             skippedZip,
@@ -1325,7 +1325,7 @@ public sealed class TaktSerialRunService : ITaktSerialService
             var ordered = files.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList();
             var totalBytes = ordered.Sum(f => new FileInfo(f).Length);
             Log.Information(
-                "ui.text.backfileiscompressedbymonthmonthmonthzip3be507.message",
+                "ui.text.backfileiscompressedbymonthmonthziptagmo.message",
                 month,
                 zipPath,
                 zipTag,
@@ -1388,7 +1388,7 @@ public sealed class TaktSerialRunService : ITaktSerialService
 
             created.Add(zipName);
             Log.Information(
-                "ui.text.backfilecompressioncompletedonamonthlyba2442c9.success",
+                "ui.text.backfilecompressioncompletedonamonthlyba.success",
                 zipName,
                 packed.Count,
                 deleted);

@@ -40,7 +40,7 @@ public interface ITaktDbContext
     void EnsureLogTables();
 
     /// <summary>
-    /// 按 SeedData 开关写入缺失的种子行。
+    /// 按 SeedData 开关写入或更新种子行。
     /// </summary>
     /// <param name="enabled">
     /// 是否写入种子；对应 Database:SeedData。
@@ -48,6 +48,9 @@ public interface ITaktDbContext
     /// <param name="userName">
     /// 写入 CreatedBy 的用户名。
     /// </param>
+    /// <remarks>
+    /// 按业务键判断：不存在则插入，已存在则按当前种子更新。
+    /// </remarks>
     void Seed(bool enabled, string userName);
 
     /// <summary>

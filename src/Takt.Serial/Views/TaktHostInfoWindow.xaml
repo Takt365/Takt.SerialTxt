@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================
+     项目名称：节拍·Takt.SerialTxt
+     命名空间：Takt.Serial.Views
+     文件名称：TaktHostInfoWindow.xaml
+     创建时间：2026-12-15
+     创建人：Takt365(Cursor AI)
+     功能描述：登录关于窗：仅保留主机摘要卡片，详细清单在系统信息页。
+
+     版权信息：Copyright (c) 2026 Takt All rights reserved.
+     免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+     ======================================== -->
+<Window
+    x:Class="Takt.Serial.Views.TaktHostInfoWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Takt.Serial.Localization"
+    xmlns:views="using:Takt.Serial.Views"
+    Title="{loc:TaktDynamicResource Key='ui.text.userinformation.title'}">
+  <Window.SystemBackdrop>
+    <MicaBackdrop />
+  </Window.SystemBackdrop>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <TitleBar x:Name="barAppTitle" Title="{loc:TaktDynamicResource Key='ui.text.userinformation.title'}">
+      <TitleBar.IconSource>
+        <ImageIconSource ImageSource="ms-appx:///Assets/takt-serial.png" />
+      </TitleBar.IconSource>
+    </TitleBar>
+
+    <Border
+        Grid.Row="1"
+        Margin="16"
+        Padding="16"
+        CornerRadius="8"
+        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+        BorderThickness="1">
+      <ScrollViewer>
+        <Grid ColumnSpacing="12" RowSpacing="8">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="120" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+
+          <TextBlock Grid.Row="0" Text="{loc:TaktDynamicResource Key='ui.text.systemuser.label'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <TextBlock Grid.Row="0" Grid.Column="1" Text="{x:Bind ViewModel.SystemUserName, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+          <TextBlock Grid.Row="1" Text="{loc:TaktDynamicResource Key='ui.text.computername.label'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Bind ViewModel.MachineName, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+          <TextBlock Grid.Row="2" Text="{loc:TaktDynamicResource Key='ui.text.hostname.label'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <TextBlock Grid.Row="2" Grid.Column="1" Text="{x:Bind ViewModel.HostName, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+          <TextBlock Grid.Row="3" Text="{loc:TaktDynamicResource Key='ui.text.ipv4.label'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <TextBlock Grid.Row="3" Grid.Column="1" Text="{x:Bind ViewModel.LocalIpv4Addresses, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+          <TextBlock Grid.Row="4" Text="{loc:TaktDynamicResource Key='ui.text.system.label'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <TextBlock Grid.Row="4" Grid.Column="1" Text="{x:Bind ViewModel.SystemInfo, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+          <TextBlock Grid.Row="5" Text="{loc:TaktDynamicResource Key='ui.text.culture.label'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <TextBlock Grid.Row="5" Grid.Column="1" Text="{x:Bind ViewModel.OsCulture, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+          <TextBlock Grid.Row="6" Text="{loc:TaktDynamicResource Key='ui.text.cpu.label'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <TextBlock Grid.Row="6" Grid.Column="1" Text="{x:Bind ViewModel.CpuName, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+          <TextBlock Grid.Row="7" Text="{loc:TaktDynamicResource Key='ui.text.hostpackages.label'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <TextBlock Grid.Row="7" Grid.Column="1" Text="{x:Bind ViewModel.CpuPackageCount, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+          <TextBlock Grid.Row="8" Text="{loc:TaktDynamicResource Key='ui.text.hostphysicalcores.label'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <TextBlock Grid.Row="8" Grid.Column="1" Text="{x:Bind ViewModel.CpuCoreCount, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+          <TextBlock Grid.Row="9" Text="{loc:TaktDynamicResource Key='ui.text.hostlogicalprocessors.label'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <TextBlock Grid.Row="9" Grid.Column="1" Text="{x:Bind ViewModel.CpuLogicalCount, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+          <TextBlock Grid.Row="10" Text="{loc:TaktDynamicResource Key='ui.text.cpuid.label'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <TextBlock Grid.Row="10" Grid.Column="1" Text="{x:Bind ViewModel.CpuId, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+          <TextBlock Grid.Row="11" Text="{loc:TaktDynamicResource Key='ui.text.architecture.label'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <TextBlock Grid.Row="11" Grid.Column="1" Text="{x:Bind ViewModel.Architecture, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+          <TextBlock Grid.Row="12" Text="{loc:TaktDynamicResource Key='ui.text.runtime.label'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <TextBlock Grid.Row="12" Grid.Column="1" Text="{x:Bind ViewModel.FrameworkDescription, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+          <TextBlock Grid.Row="13" Text="{loc:TaktDynamicResource Key='ui.text.collectiontime.label'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <TextBlock Grid.Row="13" Grid.Column="1" Text="{x:Bind ViewModel.CapturedAtText, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+        </Grid>
+      </ScrollViewer>
+    </Border>
+
+    <Border
+        Grid.Row="2"
+        Padding="12,8"
+        BorderThickness="0,1,0,0"
+        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+      <views:TaktCopyrightFooter />
+    </Border>
+  </Grid>
+</Window>

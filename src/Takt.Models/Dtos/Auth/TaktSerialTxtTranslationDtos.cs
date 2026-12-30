@@ -19,7 +19,7 @@ namespace Takt.Models.Dtos.Auth;
 /// </summary>
 /// <remarks>
 /// 对应实体 TaktSerialTxtTranslation，表 Takt_Wpf_SerialTxt_Translation。
-/// 同一 LanguageCode + TransKey 唯一。
+/// 同一 CultureCode + TransKey 唯一。
 /// Module 空值写入时使用 Frontend。
 /// IsDeleted：0=未删除，1=已删除。
 /// </remarks>
@@ -33,7 +33,7 @@ public sealed class TaktSerialTxtTranslationDto
     /// <summary>
     /// 语言代码。
     /// </summary>
-    public string LanguageCode { get; set; } = string.Empty;
+    public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 翻译键。
@@ -123,6 +123,30 @@ public sealed class TaktSerialTxtTranslationDto
     /// 备注说明。最长 500 个字符，可空。
     /// </remarks>
     public string? Remark { get; set; }
+    /// <summary>
+    /// 创建 IP 地址。
+    /// </summary>
+    /// <remarks>
+    /// 紧跟 CreatedBy。nvarchar(200)，不可空。
+    /// </remarks>
+    public string CreatedIpAddr { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 更新 IP 地址。
+    /// </summary>
+    /// <remarks>
+    /// 紧跟 UpdatedBy。nvarchar(200)，可空。
+    /// </remarks>
+    public string? UpdatedIpAddr { get; set; }
+
+    /// <summary>
+    /// 删除 IP 地址。
+    /// </summary>
+    /// <remarks>
+    /// 紧跟 DeletedBy。软删除时写入操作 IP；未删除时为空。
+    /// </remarks>
+    public string? DeletedIpAddr { get; set; }
+
 }
 
 /// <summary>
@@ -138,7 +162,7 @@ public sealed class TaktSerialTxtTranslationQueryDto : TaktPagedQuery
     /// <summary>
     /// 语言代码。
     /// </summary>
-    public string LanguageCode { get; set; } = string.Empty;
+    public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 翻译键。
@@ -270,7 +294,7 @@ public class TaktSerialTxtTranslationCreateDto
     /// <summary>
     /// 语言代码。
     /// </summary>
-    public string LanguageCode { get; set; } = string.Empty;
+    public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 翻译键。
@@ -353,7 +377,7 @@ public sealed class TaktSerialTxtTranslationImportDto
     /// <summary>
     /// 语言代码。
     /// </summary>
-    public string LanguageCode { get; set; } = string.Empty;
+    public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 翻译键。
@@ -427,7 +451,7 @@ public sealed class TaktSerialTxtTranslationExportDto
     /// <summary>
     /// 语言代码。
     /// </summary>
-    public string LanguageCode { get; set; } = string.Empty;
+    public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 翻译键。

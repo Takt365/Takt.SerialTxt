@@ -28,20 +28,20 @@ public sealed class TaktSerialTxtUserCreateValidator : AbstractValidator<TaktSer
     public TaktSerialTxtUserCreateValidator()
     {
         RuleFor(x => x.ExtField)
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text699d4768.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
         RuleFor(x => x.UserCode)
-            .NotEmpty().WithMessage("ui.text.text434ba880.required")
+            .NotEmpty().WithMessage("ui.text.usernamecannotbeempty2.required")
             .MaximumLength(20).WithMessage("ui.text.n2011.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usernamecontainsspecialcharactersple.invalid")
-            .Matches(TaktRegexHelper.UserNamePattern).WithMessage("ui.text.text78a5206d.invalid");
+            .Matches(TaktRegexHelper.UserNamePattern).WithMessage("ui.text.usernameformatisinvalid.invalid");
         RuleFor(x => x.UserName)
-            .NotEmpty().WithMessage("ui.text.text37b70997.required")
+            .NotEmpty().WithMessage("ui.text.displaynamecannotbeempty2.required")
             .MaximumLength(100).WithMessage("ui.text.n1003.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.displaynamecontainsspecialcharacters.invalid")
-            .Matches(TaktRegexHelper.DisplayNamePattern).WithMessage("ui.text.text4f256108.invalid");
+            .Matches(TaktRegexHelper.DisplayNamePattern).WithMessage("ui.text.displaynameformatisinvalid.invalid");
         RuleFor(x => x.NickName)
             .NotEmpty().WithMessage("ui.text.nicknamecannotbeempty.required")
             .MaximumLength(40).WithMessage("ui.text.nicknamecannotexceed.invalid")
@@ -53,7 +53,7 @@ public sealed class TaktSerialTxtUserCreateValidator : AbstractValidator<TaktSer
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.emailcontainsspecialcharacters.invalid")
             .Matches(TaktRegexHelper.EmailPattern).WithMessage("ui.text.email.invalid");
         RuleFor(x => x.UserType)
-            .NotEmpty().WithMessage("ui.text.text4e433009.required")
+            .NotEmpty().WithMessage("ui.text.usertypecannotbeempty.required")
             .MaximumLength(20).WithMessage("ui.text.n208.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usertypecontainsspecialcharactersple.invalid");
         RuleFor(x => x.PasswordHash)
@@ -84,20 +84,20 @@ public sealed class TaktSerialTxtUserUpdateValidator : AbstractValidator<TaktSer
     public TaktSerialTxtUserUpdateValidator()
     {
         RuleFor(x => x.ExtField)
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text699d4768.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
         RuleFor(x => x.UserCode)
-            .NotEmpty().WithMessage("ui.text.text434ba880.required")
+            .NotEmpty().WithMessage("ui.text.usernamecannotbeempty2.required")
             .MaximumLength(20).WithMessage("ui.text.n2011.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usernamecontainsspecialcharactersple.invalid")
-            .Matches(TaktRegexHelper.UserNamePattern).WithMessage("ui.text.text78a5206d.invalid");
+            .Matches(TaktRegexHelper.UserNamePattern).WithMessage("ui.text.usernameformatisinvalid.invalid");
         RuleFor(x => x.UserName)
-            .NotEmpty().WithMessage("ui.text.text37b70997.required")
+            .NotEmpty().WithMessage("ui.text.displaynamecannotbeempty2.required")
             .MaximumLength(100).WithMessage("ui.text.n1003.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.displaynamecontainsspecialcharacters.invalid")
-            .Matches(TaktRegexHelper.DisplayNamePattern).WithMessage("ui.text.text4f256108.invalid");
+            .Matches(TaktRegexHelper.DisplayNamePattern).WithMessage("ui.text.displaynameformatisinvalid.invalid");
         RuleFor(x => x.NickName)
             .NotEmpty().WithMessage("ui.text.nicknamecannotbeempty.required")
             .MaximumLength(40).WithMessage("ui.text.nicknamecannotexceed.invalid")
@@ -109,7 +109,7 @@ public sealed class TaktSerialTxtUserUpdateValidator : AbstractValidator<TaktSer
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.emailcontainsspecialcharacters.invalid")
             .Matches(TaktRegexHelper.EmailPattern).WithMessage("ui.text.email.invalid");
         RuleFor(x => x.UserType)
-            .NotEmpty().WithMessage("ui.text.text4e433009.required")
+            .NotEmpty().WithMessage("ui.text.usertypecannotbeempty.required")
             .MaximumLength(20).WithMessage("ui.text.n208.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usertypecontainsspecialcharactersple.invalid");
         RuleFor(x => x.PasswordHash)
@@ -142,20 +142,20 @@ public sealed class TaktSerialTxtUserImportValidator : AbstractValidator<TaktSer
     public TaktSerialTxtUserImportValidator()
     {
         RuleFor(x => x.ExtField)
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text699d4768.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
         RuleFor(x => x.UserCode)
-            .NotEmpty().WithMessage("ui.text.text434ba880.required")
+            .NotEmpty().WithMessage("ui.text.usernamecannotbeempty2.required")
             .MaximumLength(20).WithMessage("ui.text.n2011.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usernamecontainsspecialcharactersple.invalid")
-            .Matches(TaktRegexHelper.UserNamePattern).WithMessage("ui.text.text78a5206d.invalid");
+            .Matches(TaktRegexHelper.UserNamePattern).WithMessage("ui.text.usernameformatisinvalid.invalid");
         RuleFor(x => x.UserName)
-            .NotEmpty().WithMessage("ui.text.text37b70997.required")
+            .NotEmpty().WithMessage("ui.text.displaynamecannotbeempty2.required")
             .MaximumLength(100).WithMessage("ui.text.n1003.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.displaynamecontainsspecialcharacters.invalid")
-            .Matches(TaktRegexHelper.DisplayNamePattern).WithMessage("ui.text.text4f256108.invalid");
+            .Matches(TaktRegexHelper.DisplayNamePattern).WithMessage("ui.text.displaynameformatisinvalid.invalid");
         RuleFor(x => x.NickName)
             .NotEmpty().WithMessage("ui.text.nicknamecannotbeempty.required")
             .MaximumLength(40).WithMessage("ui.text.nicknamecannotexceed.invalid")
@@ -167,7 +167,7 @@ public sealed class TaktSerialTxtUserImportValidator : AbstractValidator<TaktSer
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.emailcontainsspecialcharacters.invalid")
             .Matches(TaktRegexHelper.EmailPattern).WithMessage("ui.text.email.invalid");
         RuleFor(x => x.UserType)
-            .NotEmpty().WithMessage("ui.text.text4e433009.required")
+            .NotEmpty().WithMessage("ui.text.usertypecannotbeempty.required")
             .MaximumLength(20).WithMessage("ui.text.n208.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usertypecontainsspecialcharactersple.invalid");
         RuleFor(x => x.PasswordHash)

@@ -28,7 +28,7 @@ public sealed class TaktRuntimeLogCreateValidator : AbstractValidator<TaktRuntim
     public TaktRuntimeLogCreateValidator()
     {
         RuleFor(x => x.Level)
-            .NotEmpty().WithMessage("ui.text.text765af926.required")
+            .NotEmpty().WithMessage("ui.text.loglevelcannotbeempty.required")
             .MaximumLength(10).WithMessage("ui.text.n10.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.loglevelcontainsspecialcharactersple.invalid");
         RuleFor(x => x.Message)
@@ -47,13 +47,13 @@ public sealed class TaktRuntimeLogUpdateValidator : AbstractValidator<TaktRuntim
     public TaktRuntimeLogUpdateValidator()
     {
         RuleFor(x => x.Level)
-            .NotEmpty().WithMessage("ui.text.text765af926.required")
+            .NotEmpty().WithMessage("ui.text.loglevelcannotbeempty.required")
             .MaximumLength(10).WithMessage("ui.text.n10.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.loglevelcontainsspecialcharactersple.invalid");
         RuleFor(x => x.Message)
             .MaximumLength(4000).WithMessage("ui.text.n4000.invalid");
         RuleFor(x => x.FileName)
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text560fce3a.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.logfilenamecontainsspecialcharactersplea.invalid");
     }
 }
 
@@ -69,7 +69,7 @@ public sealed class TaktRuntimeLogImportValidator : AbstractValidator<TaktRuntim
     {
         RuleFor(x => x.FilePath)
             .MaximumLength(500).WithMessage("ui.text.n5006.invalid")
-            .Must(value => TaktStringHelper.IsNullOrWhiteSpace(value) || !value.Contains('\0')).WithMessage("ui.text.text617051d3.message")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text74fbdcef.invalid");
+            .Must(value => TaktStringHelper.IsNullOrWhiteSpace(value) || !value.Contains('\0')).WithMessage("ui.text.sourcelogpathcontainsillegalcharacters.message")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.sourcelogpathcontainsspecialcharacterspl.invalid");
     }
 }

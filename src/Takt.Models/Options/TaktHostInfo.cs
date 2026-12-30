@@ -72,12 +72,12 @@ public sealed class TaktHostInfo
     /// <summary>
     /// OS 安装 UI 语言（CultureInfo.InstalledUICulture，如 zh-CN）。
     /// </summary>
-    public string OsUiLanguage { get; init; } = string.Empty;
+    public string OsUiCulture { get; init; } = string.Empty;
 
     /// <summary>
     /// OS UI 语言本地名称（如 中文(简体，中国)）。
     /// </summary>
-    public string OsUiLanguageDisplayName { get; init; } = string.Empty;
+    public string OsUiCultureDisplayName { get; init; } = string.Empty;
 
     /// <summary>
     /// 当前区域格式（CultureInfo.CurrentCulture）。
@@ -317,7 +317,7 @@ public sealed class TaktHostInfo
         get
         {
             var name = TaktStringHelper.IsNullOrWhiteSpace(MachineName) ? "-" : MachineName;
-            var lang = TaktStringHelper.IsNullOrWhiteSpace(OsUiLanguage) ? "-" : OsUiLanguage;
+            var lang = TaktStringHelper.IsNullOrWhiteSpace(OsUiCulture) ? "-" : OsUiCulture;
             var ip = TaktStringHelper.IsNullOrWhiteSpace(LocalIpv4Addresses) ? "-" : LocalIpv4Addresses;
             return $"{name} | {SystemInfo} | {lang} | {ip}";
         }
@@ -330,7 +330,7 @@ public sealed class TaktHostInfo
     {
         get
         {
-            var lang = TaktStringHelper.IsNullOrWhiteSpace(OsUiLanguage) ? "-" : OsUiLanguage;
+            var lang = TaktStringHelper.IsNullOrWhiteSpace(OsUiCulture) ? "-" : OsUiCulture;
             var cpu = TaktStringHelper.IsNullOrWhiteSpace(CpuId) ? "-" : CpuId;
             return $"{MachineName} | {UserDisplayName} | {SystemInfo} | {lang} | CPU:{cpu} | {CpuPackageCount}P/{CpuCoreCount}C/{CpuLogicalCount}T | {OsArchitecture} | {FrameworkDescription}";
         }

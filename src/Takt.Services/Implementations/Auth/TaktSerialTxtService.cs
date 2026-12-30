@@ -123,7 +123,7 @@ public sealed class TaktSerialTxtService : ITaktSerialTxtService
     {
         TaktDtoValidator.EnsureValid(dto);
         var entity = await _serialTxtRepository.GetByIdAsync(dto.Id).ConfigureAwait(false)
-            ?? throw new InvalidOperationException("ui.text.text3cc4645e.message");
+            ?? throw new InvalidOperationException("ui.text.recorddoesnotexist.message");
         var keptExtField = entity.ExtField;
         var keptRemark = entity.Remark;
         dto.Adapt(entity);

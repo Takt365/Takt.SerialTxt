@@ -78,7 +78,7 @@ public sealed partial class TaktHostInfoService
         AddSection(sections, "ui.text.hostports.label", ReadPorts());
         AddSection(sections, "ui.text.hostsensor.label", ReadSensors());
         AddSection(sections, "TPM", ReadTpm());
-        AddSection(sections, "ui.text.text4f106a95.label", ReadPrinterInventory());
+        AddSection(sections, "ui.text.printer.label", ReadPrinterInventory());
         AddSection(sections, "ui.text.hosttimezone.label", ReadTimeZone());
         AddSection(sections, "ui.text.hostaccount.label", ReadAccounts());
         AddSection(sections, "ui.text.hosthotfix.label", ReadHotfixes());
@@ -173,7 +173,7 @@ public sealed partial class TaktHostInfoService
     private static List<TaktHostInventoryItem> ReadOperatingSystem()
     {
         var items = new List<TaktHostInventoryItem>();
-        foreach (var row in QueryCim("Win32_OperatingSystem", "Caption", "Version", "BuildNumber", "OSArchitecture", "InstallDate", "LastBootUpTime", "SerialNumber", "RegisteredUser", "Organization", "WindowsDirectory", "SystemDirectory", "FreePhysicalMemory", "TotalVirtualMemorySize", "FreeVirtualMemory", "NumberOfUsers", "MUILanguages"))
+        foreach (var row in QueryCim("Win32_OperatingSystem", "Caption", "Version", "BuildNumber", "OSArchitecture", "InstallDate", "LastBootUpTime", "SerialNumber", "RegisteredUser", "Organization", "WindowsDirectory", "SystemDirectory", "FreePhysicalMemory", "TotalVirtualMemorySize", "FreeVirtualMemory", "NumberOfUsers", "MUICultures"))
         {
             Add(items, "ui.text.name.label", Text(row, "Caption"));
             Add(items, "ui.text.version.message", Text(row, "Version"));
@@ -190,7 +190,7 @@ public sealed partial class TaktHostInfoService
             Add(items, "ui.text.hostvirtualtotal.label", Kilobytes(row, "TotalVirtualMemorySize"));
             Add(items, "ui.text.hostvirtualfree.label", Kilobytes(row, "FreeVirtualMemory"));
             Add(items, "ui.text.hostusercount.label", Text(row, "NumberOfUsers"));
-            Add(items, "ui.text.hostuilanguage.label", Join(row, "MUILanguages"));
+            Add(items, "ui.text.hostuilanguage.label", Join(row, "MUICultures"));
         }
         foreach (var row in QueryCim("Win32_PageFileUsage", "Name", "AllocatedBaseSize", "CurrentUsage", "PeakUsage"))
         {
@@ -215,7 +215,7 @@ public sealed partial class TaktHostInfoService
     private static List<TaktHostInventoryItem> ReadBios()
     {
         var items = new List<TaktHostInventoryItem>();
-        foreach (var row in QueryCim("Win32_BIOS", "Manufacturer", "Name", "Version", "SMBIOSBIOSVersion", "SMBIOSMajorVersion", "SMBIOSMinorVersion", "ReleaseDate", "SerialNumber", "CurrentLanguage", "Status", "BIOSVersion"))
+        foreach (var row in QueryCim("Win32_BIOS", "Manufacturer", "Name", "Version", "SMBIOSBIOSVersion", "SMBIOSMajorVersion", "SMBIOSMinorVersion", "ReleaseDate", "SerialNumber", "CurrentCulture", "Status", "BIOSVersion"))
         {
             Add(items, "ui.text.hostmanufacturer.label", Text(row, "Manufacturer"));
             Add(items, "ui.text.name.label", Text(row, "Name"));
@@ -225,7 +225,7 @@ public sealed partial class TaktHostInfoService
             Add(items, "ui.text.hostsmbiosminor.label", Text(row, "SMBIOSMinorVersion"));
             Add(items, "ui.text.hostreleasedate.label", When(row, "ReleaseDate"));
             Add(items, "ui.text.serialnumber.message", Text(row, "SerialNumber"), true);
-            Add(items, "ui.text.hostcurrentlanguage.label", Text(row, "CurrentLanguage"));
+            Add(items, "ui.text.hostcurrentculture.label", Text(row, "CurrentCulture"));
             Add(items, "ui.text.status.label", Text(row, "Status"));
             Add(items, "ui.text.hostbiosversion.label", Join(row, "BIOSVersion"));
         }
@@ -1476,7 +1476,7 @@ public sealed partial class TaktHostInfoService
             8 => "ui.text.hostportable.label",
             9 => "ui.text.hostlaptop.label",
             10 => "ui.text.hostlaptop.label",
-            1 => "ui.text.text29c075ce.label",
+            1 => "ui.text.other.label",
             2 => "ui.text.unknown.message",
             0 => string.Empty,
             _ => code.ToString(CultureInfo.InvariantCulture)
@@ -1620,6 +1620,6 @@ public sealed partial class TaktHostInfoService
     private static string FormatUptime()
     {
         var uptime = TimeSpan.FromMilliseconds(Environment.TickCount64);
-        return ((int)uptime.TotalDays).ToString(CultureInfo.InvariantCulture) + "ui.text.text3bef42bf.label" + uptime.Hours.ToString(CultureInfo.InvariantCulture) + "ui.text.hours.label" + uptime.Minutes.ToString(CultureInfo.InvariantCulture) + "ui.text.text6bf599d4.label";
+        return ((int)uptime.TotalDays).ToString(CultureInfo.InvariantCulture) + "ui.text.days.label" + uptime.Hours.ToString(CultureInfo.InvariantCulture) + "ui.text.hours.label" + uptime.Minutes.ToString(CultureInfo.InvariantCulture) + "ui.text.min.label";
     }
 }

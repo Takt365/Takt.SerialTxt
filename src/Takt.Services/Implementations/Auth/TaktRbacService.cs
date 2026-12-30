@@ -141,12 +141,12 @@ public sealed class TaktRbacService : ITaktRbacService
     /// <remarks>
     /// 须先调用 LoadRoles。
     /// </remarks>
-    public void LoadPermissions()
+    public void LoadPerms()
     {
         var snapshot = _currentUser.Snapshot;
-        var permissions = _store.ReadPermissions(snapshot.Roles.Select(role => role.RoleCode).ToList());
-        snapshot.Grants = permissions.Grants;
-        snapshot.Permissions = permissions.Permissions;
+        var Perms = _store.ReadPerms(snapshot.Roles.Select(role => role.RoleCode).ToList());
+        snapshot.Grants = Perms.Grants;
+        snapshot.Perms = Perms.Perms;
         _currentUser.SignIn(snapshot);
     }
 

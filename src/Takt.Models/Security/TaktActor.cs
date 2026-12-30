@@ -4,12 +4,14 @@
 // 文件名称：TaktActor.cs
 // 创建时间：2026-12-20
 // 创建人：Takt365(Cursor AI)
-// 功能描述：生成审计字段使用的当前用户与系统用户组合名。
+// 功能描述：生成审计字段使用的当前用户、系统用户组合名与本机 IP。
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
 using Takt.Models.Helpers;
 
 namespace Takt.Models.Security;
@@ -19,6 +21,7 @@ namespace Takt.Models.Security;
 /// </summary>
 /// <remarks>
 /// CreatedBy、UpdatedBy、DeletedBy 写入格式为应用用户:域/系统用户，例如 admin:EDP01/davis.cheng。
+/// CreatedIpAddr、UpdatedIpAddr、DeletedIpAddr 写入本机已启用网卡的 IPv4。
 /// 尚未登录时只写域/系统用户。
 /// </remarks>
 public static class TaktActor
@@ -39,6 +42,36 @@ public static class TaktActor
     /// 已登录时为应用用户:域/系统用户；未登录时为域/系统用户。
     /// </remarks>
     public static string Current => Stamp(AppUser);
+
+    /// <summary>
+    /// 当前本机 IPv4 地址。
+    /// </summary>
+    /// <remarks>
+    /// 已启用且非回环网卡的 IPv4，多个地址用逗号加空格拼接。采集失败时为空字符串。
+    /// </remarks>
+    public static string CurrentIp
+    {
+        get
+        {
+            try
+            {
+                var addresses = NetworkInterface.GetAllNetworkInterfaces()
+                    .Where(n => n.OperationalStatus == OperationalStatus.Up
+                                && n.NetworkInterfaceType != NetworkInterfaceType.Loopback)
+                    .SelectMany(n => n.GetIPProperties().UnicastAddresses)
+                    .Where(a => a.Address.AddressFamily == AddressFamily.InterNetwork)
+                    .Select(a => a.Address.ToString())
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(x => x, StringComparer.Ordinal)
+                    .ToArray();
+                return string.Join(", ", addresses);
+            }
+            catch
+            {
+                return string.Empty;
+            }
+        }
+    }
 
     /// <summary>
     /// 记录当前应用用户。

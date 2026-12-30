@@ -28,24 +28,24 @@ public sealed class TaktSerialTxtTranslationCreateValidator : AbstractValidator<
     public TaktSerialTxtTranslationCreateValidator()
     {
         RuleFor(x => x.ExtField)
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text699d4768.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
-        RuleFor(x => x.LanguageCode)
-            .NotEmpty().WithMessage("ui.text.text47704c35.required")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
+        RuleFor(x => x.CultureCode)
+            .NotEmpty().WithMessage("ui.text.culturecodecannotbeempty2.required")
             .MaximumLength(20).WithMessage("ui.text.n209.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.languagecodecontainsspecialcharacter.invalid")
-            .Matches(TaktRegexHelper.LanguageCodePattern).WithMessage("ui.text.text6c71659c.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.culturecodecontainsspecialcharacter.invalid")
+            .Matches(TaktRegexHelper.CultureCodePattern).WithMessage("ui.text.culturecodeformatisinvalid.invalid");
         RuleFor(x => x.TransKey)
-            .NotEmpty().WithMessage("ui.text.text64ffc1a.required")
+            .NotEmpty().WithMessage("ui.text.translationkeycannotbeempty.required")
             .MaximumLength(500).WithMessage("ui.text.n5003.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.translationkeycontainsspecialcharact.invalid")
-            .Matches(TaktRegexHelper.TransKeyPattern).WithMessage("ui.text.text5ff0c92d.invalid");
+            .Matches(TaktRegexHelper.TransKeyPattern).WithMessage("ui.text.translationkeyformatisinvalid.invalid");
         RuleFor(x => x.TransValue)
             .MaximumLength(2000).WithMessage("ui.text.n2000.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.translationvaluecontainsspecialchara.invalid")
-            .Matches(TaktRegexHelper.TransValuePattern).WithMessage("ui.text.text60e3763b.invalid");
+            .Matches(TaktRegexHelper.TransValuePattern).WithMessage("ui.text.translationvalueformatisinvalid.invalid");
         RuleFor(x => x.Module)
             .MaximumLength(50).WithMessage("ui.text.n506.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.modulecontainsspecialcharacterspleas.invalid");
@@ -71,24 +71,24 @@ public sealed class TaktSerialTxtTranslationUpdateValidator : AbstractValidator<
     public TaktSerialTxtTranslationUpdateValidator()
     {
         RuleFor(x => x.ExtField)
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text699d4768.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
-        RuleFor(x => x.LanguageCode)
-            .NotEmpty().WithMessage("ui.text.text47704c35.required")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
+        RuleFor(x => x.CultureCode)
+            .NotEmpty().WithMessage("ui.text.culturecodecannotbeempty2.required")
             .MaximumLength(20).WithMessage("ui.text.n209.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.languagecodecontainsspecialcharacter.invalid")
-            .Matches(TaktRegexHelper.LanguageCodePattern).WithMessage("ui.text.text6c71659c.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.culturecodecontainsspecialcharacter.invalid")
+            .Matches(TaktRegexHelper.CultureCodePattern).WithMessage("ui.text.culturecodeformatisinvalid.invalid");
         RuleFor(x => x.TransKey)
-            .NotEmpty().WithMessage("ui.text.text64ffc1a.required")
+            .NotEmpty().WithMessage("ui.text.translationkeycannotbeempty.required")
             .MaximumLength(500).WithMessage("ui.text.n5003.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.translationkeycontainsspecialcharact.invalid")
-            .Matches(TaktRegexHelper.TransKeyPattern).WithMessage("ui.text.text5ff0c92d.invalid");
+            .Matches(TaktRegexHelper.TransKeyPattern).WithMessage("ui.text.translationkeyformatisinvalid.invalid");
         RuleFor(x => x.TransValue)
             .MaximumLength(2000).WithMessage("ui.text.n2000.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.translationvaluecontainsspecialchara.invalid")
-            .Matches(TaktRegexHelper.TransValuePattern).WithMessage("ui.text.text60e3763b.invalid");
+            .Matches(TaktRegexHelper.TransValuePattern).WithMessage("ui.text.translationvalueformatisinvalid.invalid");
         RuleFor(x => x.Module)
             .MaximumLength(50).WithMessage("ui.text.n506.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.modulecontainsspecialcharacterspleas.invalid");
@@ -116,24 +116,24 @@ public sealed class TaktSerialTxtTranslationImportValidator : AbstractValidator<
     public TaktSerialTxtTranslationImportValidator()
     {
         RuleFor(x => x.ExtField)
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text699d4768.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
-        RuleFor(x => x.LanguageCode)
-            .NotEmpty().WithMessage("ui.text.text47704c35.required")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
+        RuleFor(x => x.CultureCode)
+            .NotEmpty().WithMessage("ui.text.culturecodecannotbeempty2.required")
             .MaximumLength(20).WithMessage("ui.text.n209.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.languagecodecontainsspecialcharacter.invalid")
-            .Matches(TaktRegexHelper.LanguageCodePattern).WithMessage("ui.text.text6c71659c.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.culturecodecontainsspecialcharacter.invalid")
+            .Matches(TaktRegexHelper.CultureCodePattern).WithMessage("ui.text.culturecodeformatisinvalid.invalid");
         RuleFor(x => x.TransKey)
-            .NotEmpty().WithMessage("ui.text.text64ffc1a.required")
+            .NotEmpty().WithMessage("ui.text.translationkeycannotbeempty.required")
             .MaximumLength(500).WithMessage("ui.text.n5003.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.translationkeycontainsspecialcharact.invalid")
-            .Matches(TaktRegexHelper.TransKeyPattern).WithMessage("ui.text.text5ff0c92d.invalid");
+            .Matches(TaktRegexHelper.TransKeyPattern).WithMessage("ui.text.translationkeyformatisinvalid.invalid");
         RuleFor(x => x.TransValue)
             .MaximumLength(2000).WithMessage("ui.text.n2000.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.translationvaluecontainsspecialchara.invalid")
-            .Matches(TaktRegexHelper.TransValuePattern).WithMessage("ui.text.text60e3763b.invalid");
+            .Matches(TaktRegexHelper.TransValuePattern).WithMessage("ui.text.translationvalueformatisinvalid.invalid");
         RuleFor(x => x.Module)
             .MaximumLength(50).WithMessage("ui.text.n506.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.modulecontainsspecialcharacterspleas.invalid");

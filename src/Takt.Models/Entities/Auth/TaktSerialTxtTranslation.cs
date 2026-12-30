@@ -22,19 +22,19 @@ namespace Takt.Models.Entities.Auth;
 /// </summary>
 /// <remarks>
 /// 表名：Takt_Wpf_SerialTxt_Translation。
-/// 同一 LanguageCode + TransKey 唯一。
+/// 同一 CultureCode + TransKey 唯一。
 /// Module 空值写入时使用 Frontend。
 /// IsDeleted：0=未删除，1=已删除。
 /// </remarks>
 [SugarTable("Takt_Wpf_SerialTxt_Translation", "翻译信息表")]
-[SugarIndex("IX_Takt_Wpf_SerialTxt_Translation_Key", nameof(LanguageCode), OrderByType.Asc, nameof(TransKey), OrderByType.Asc, true)]
+[SugarIndex("IX_Takt_Wpf_SerialTxt_Translation_Key", nameof(CultureCode), OrderByType.Asc, nameof(TransKey), OrderByType.Asc, true)]
 public class TaktSerialTxtTranslation : TaktAuditEntityBase
 {
     /// <summary>
     /// 语言代码。
     /// </summary>
-    [SugarColumn(ColumnName = "LanguageCode", ColumnDescription = "语言代码", Length = 20, ColumnDataType = "varchar", IsNullable = false)]
-    public string LanguageCode { get; set; } = string.Empty;
+    [SugarColumn(ColumnName = "CultureCode", ColumnDescription = "语言代码", Length = 20, ColumnDataType = "varchar", IsNullable = false)]
+    public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 翻译键。

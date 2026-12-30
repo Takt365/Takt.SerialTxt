@@ -4,7 +4,7 @@
 // 文件名称：TaktMailOptions.cs
 // 创建时间：2026-12-15
 // 创建人：Takt365(Cursor AI)
-// 功能描述：SerialTxtMail.xml 邮件端点模型（Upload / ecn）。
+// 功能描述：SerialTxtMail.xml 邮件端点模型（Upload / Ecn）。
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -39,13 +39,13 @@ public sealed class TaktMailOptions
     /// ec.accdb 新增设变时的通知。
     /// </summary>
     /// <remarks>
-    /// 对应 SerialTxtMail.xml /Root/ecn。
+    /// 对应 SerialTxtMail.xml /Root/Ecn。
     /// </remarks>
     public TaktSmtpEndpoint EcnNew { get; set; } = new();
 }
 
 /// <summary>
-/// 一个 SMTP 发信端点。对应 Upload / ecn。
+/// 一个 SMTP 发信端点。对应 Upload / Ecn。
 /// </summary>
 public sealed class TaktSmtpEndpoint
 {

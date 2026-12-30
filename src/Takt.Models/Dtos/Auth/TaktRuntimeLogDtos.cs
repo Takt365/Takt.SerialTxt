@@ -23,6 +23,15 @@ namespace Takt.Models.Dtos.Auth;
 public sealed class TaktRuntimeLogDto
 {
     /// <summary>
+    /// 主键 Id。
+    /// </summary>
+    /// <remarks>
+    /// 列表主键。
+    /// </remarks>
+    public long Id { get; set; } = 0;
+
+
+    /// <summary>
     /// 日志文件名。
     /// </summary>
     public string FileName { get; set; } = string.Empty;

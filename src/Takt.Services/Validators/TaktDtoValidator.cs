@@ -42,7 +42,7 @@ public static class TaktDtoValidator
     public static void EnsureValid<TDto>(TDto? dto)
     {
         if (dto is null)
-            throw new InvalidOperationException("ui.text.text4e7af4.required");
+            throw new InvalidOperationException("ui.text.submitteddatacannotbeempty.required");
         var validator = Validators.GetOrAdd(typeof(TDto), CreateValidator);
         var result = validator.Validate(new ValidationContext<TDto>(dto));
         if (result.IsValid)
@@ -67,7 +67,7 @@ public static class TaktDtoValidator
     {
         ArgumentNullException.ThrowIfNull(dtoType);
         if (dto is null)
-            throw new InvalidOperationException("ui.text.text4e7af4.required");
+            throw new InvalidOperationException("ui.text.submitteddatacannotbeempty.required");
         var validator = Validators.GetOrAdd(dtoType, CreateValidator);
         var context = (IValidationContext)Activator.CreateInstance(typeof(ValidationContext<>).MakeGenericType(dtoType), dto)!;
         var result = validator.Validate(context);
@@ -92,7 +92,7 @@ public static class TaktDtoValidator
     public static void EnsureEntityValid<TDto>(object? entity)
     {
         if (entity is null)
-            throw new InvalidOperationException("ui.text.text4e7af4.required");
+            throw new InvalidOperationException("ui.text.submitteddatacannotbeempty.required");
         EnsureValid(entity.Adapt<TDto>());
     }
 
@@ -108,7 +108,7 @@ public static class TaktDtoValidator
     private static IValidator CreateValidator(Type dtoType)
     {
         if (!ValidatorTypes.Value.TryGetValue(dtoType, out var validatorType))
-            throw new InvalidOperationException("ui.text.text70dbdbca.message" + dtoType.Name);
+            throw new InvalidOperationException("ui.text.validatorisnotconfigured.message" + dtoType.Name);
         return (IValidator)Activator.CreateInstance(validatorType)!;
     }
 

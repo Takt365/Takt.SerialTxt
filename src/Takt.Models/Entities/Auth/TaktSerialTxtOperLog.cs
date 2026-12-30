@@ -90,34 +90,12 @@ public class TaktSerialTxtOperLog : TaktAuditEntityBase
     /// <summary>
     /// 系统 UI 语言（如 zh-CN）。
     /// </summary>
-    [SugarColumn(ColumnName = "OsUiLanguage", ColumnDescription = "语言", Length = 20, ColumnDataType = "nvarchar", IsNullable = false)]
-    public string OsUiLanguage { get; set; } = string.Empty;
+    [SugarColumn(ColumnName = "OsUiCulture", ColumnDescription = "语言", Length = 20, ColumnDataType = "nvarchar", IsNullable = false)]
+    public string OsUiCulture { get; set; } = string.Empty;
 
     /// <summary>
     /// CPU ID（WMI ProcessorId）。
     /// </summary>
     [SugarColumn(ColumnName = "CpuId", ColumnDescription = "CPUID", Length = 200, ColumnDataType = "nvarchar", IsNullable = false)]
     public string CpuId { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 创建 IP 地址。
-    /// </summary>
-    [SugarColumn(ColumnName = "CreatedIpAddr", ColumnDescription = "创建IP", Length = 200, ColumnDataType = "nvarchar", IsNullable = false)]
-    public string CreatedIpAddr { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 更新 IP 地址。
-    /// </summary>
-    [SugarColumn(ColumnName = "UpdatedIpAddr", ColumnDescription = "更新IP", Length = 200, ColumnDataType = "nvarchar", IsNullable = true)]
-    public string? UpdatedIpAddr { get; set; }
-
-    /// <summary>
-    /// 删除 IP 地址。
-    /// </summary>
-    /// <remarks>
-    /// 软删除时写入操作 IP；未删除时为空。
-    /// </remarks>
-    [SugarColumn(ColumnName = "DeletedIpAddr", ColumnDescription = "删除IP", Length = 200, ColumnDataType = "nvarchar", IsNullable = true)]
-    public string? DeletedIpAddr { get; set; }
-
 }

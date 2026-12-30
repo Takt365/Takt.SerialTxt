@@ -45,6 +45,11 @@ public sealed class TaktSerialTxtRoleDto
     public string RoleName { get; set; } = string.Empty;
 
     /// <summary>
+    /// 排序号。
+    /// </summary>
+    public int SortOrder { get; set; } = 0;
+
+    /// <summary>
     /// 是否内置。
     /// </summary>
     /// <remarks>
@@ -59,11 +64,6 @@ public sealed class TaktSerialTxtRoleDto
     /// 1=是否启用，0=停用。
     /// </remarks>
     public int IsEnabled { get; set; } = 1;
-
-    /// <summary>
-    /// 排序号。
-    /// </summary>
-    public int SortOrder { get; set; } = 0;
 
     /// <summary>
     /// 创建人。
@@ -125,6 +125,30 @@ public sealed class TaktSerialTxtRoleDto
     /// 备注说明。最长 500 个字符，可空。
     /// </remarks>
     public string? Remark { get; set; }
+    /// <summary>
+    /// 创建 IP 地址。
+    /// </summary>
+    /// <remarks>
+    /// 紧跟 CreatedBy。nvarchar(200)，不可空。
+    /// </remarks>
+    public string CreatedIpAddr { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 更新 IP 地址。
+    /// </summary>
+    /// <remarks>
+    /// 紧跟 UpdatedBy。nvarchar(200)，可空。
+    /// </remarks>
+    public string? UpdatedIpAddr { get; set; }
+
+    /// <summary>
+    /// 删除 IP 地址。
+    /// </summary>
+    /// <remarks>
+    /// 紧跟 DeletedBy。软删除时写入操作 IP；未删除时为空。
+    /// </remarks>
+    public string? DeletedIpAddr { get; set; }
+
 }
 
 /// <summary>
@@ -151,6 +175,11 @@ public sealed class TaktSerialTxtRoleQueryDto : TaktPagedQuery
     public string RoleName { get; set; } = string.Empty;
 
     /// <summary>
+    /// 排序号。
+    /// </summary>
+    public int? SortOrder { get; set; }
+
+    /// <summary>
     /// 是否内置。
     /// </summary>
     /// <remarks>
@@ -165,11 +194,6 @@ public sealed class TaktSerialTxtRoleQueryDto : TaktPagedQuery
     /// 1=是否启用，0=停用。
     /// </remarks>
     public int? IsEnabled { get; set; }
-
-    /// <summary>
-    /// 排序号。
-    /// </summary>
-    public int? SortOrder { get; set; }
 
     /// <summary>
     /// 创建人。
@@ -284,6 +308,11 @@ public class TaktSerialTxtRoleCreateDto
     public string RoleName { get; set; } = string.Empty;
 
     /// <summary>
+    /// 排序号。
+    /// </summary>
+    public int SortOrder { get; set; } = 0;
+
+    /// <summary>
     /// 是否内置。
     /// </summary>
     /// <remarks>
@@ -298,11 +327,6 @@ public class TaktSerialTxtRoleCreateDto
     /// 1=是否启用，0=停用。
     /// </remarks>
     public int IsEnabled { get; set; } = 1;
-
-    /// <summary>
-    /// 排序号。
-    /// </summary>
-    public int SortOrder { get; set; } = 0;
 
     /// <summary>
     /// 创建人。
@@ -368,6 +392,11 @@ public sealed class TaktSerialTxtRoleImportDto
     public string RoleName { get; set; } = string.Empty;
 
     /// <summary>
+    /// 排序号。
+    /// </summary>
+    public int SortOrder { get; set; } = 0;
+
+    /// <summary>
     /// 是否内置。
     /// </summary>
     /// <remarks>
@@ -382,11 +411,6 @@ public sealed class TaktSerialTxtRoleImportDto
     /// 1=是否启用，0=停用。
     /// </remarks>
     public int IsEnabled { get; set; } = 1;
-
-    /// <summary>
-    /// 排序号。
-    /// </summary>
-    public int SortOrder { get; set; } = 0;
 
     /// <summary>
     /// 创建人。
@@ -443,6 +467,11 @@ public sealed class TaktSerialTxtRoleExportDto
     public string RoleName { get; set; } = string.Empty;
 
     /// <summary>
+    /// 排序号。
+    /// </summary>
+    public int SortOrder { get; set; } = 0;
+
+    /// <summary>
     /// 是否内置。
     /// </summary>
     /// <remarks>
@@ -457,11 +486,6 @@ public sealed class TaktSerialTxtRoleExportDto
     /// 1=是否启用，0=停用。
     /// </remarks>
     public int IsEnabled { get; set; } = 1;
-
-    /// <summary>
-    /// 排序号。
-    /// </summary>
-    public int SortOrder { get; set; } = 0;
 
     /// <summary>
     /// 创建人。

@@ -110,6 +110,70 @@ public sealed class TaktSerialTxtFileLogDto
     /// 备注说明。最长 500 个字符，可空。
     /// </remarks>
     public string? Remark { get; set; }
+    /// <summary>
+    /// 创建 IP 地址。
+    /// </summary>
+    /// <remarks>
+    /// 紧跟 CreatedBy。nvarchar(200)，不可空。
+    /// </remarks>
+    public string CreatedIpAddr { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 更新人。
+    /// </summary>
+    /// <remarks>
+    /// 更新时写入操作用户。nvarchar(200)，可空。
+    /// </remarks>
+    public string? UpdatedBy { get; set; }
+
+    /// <summary>
+    /// 更新 IP 地址。
+    /// </summary>
+    /// <remarks>
+    /// 紧跟 UpdatedBy。nvarchar(200)，可空。
+    /// </remarks>
+    public string? UpdatedIpAddr { get; set; }
+
+    /// <summary>
+    /// 更新时间。
+    /// </summary>
+    /// <remarks>
+    /// datetime，可空。
+    /// </remarks>
+    public DateTime? UpdatedAt { get; set; }
+
+    /// <summary>
+    /// 是否删除。
+    /// </summary>
+    /// <remarks>
+    /// 0=未删除，1=已删除。
+    /// </remarks>
+    public int IsDeleted { get; set; } = 0;
+
+    /// <summary>
+    /// 删除人。
+    /// </summary>
+    /// <remarks>
+    /// 软删除时写入操作用户；未删除时为空。
+    /// </remarks>
+    public string? DeletedBy { get; set; }
+
+    /// <summary>
+    /// 删除 IP 地址。
+    /// </summary>
+    /// <remarks>
+    /// 紧跟 DeletedBy。软删除时写入操作 IP；未删除时为空。
+    /// </remarks>
+    public string? DeletedIpAddr { get; set; }
+
+    /// <summary>
+    /// 删除时间。
+    /// </summary>
+    /// <remarks>
+    /// 软删除时写入删除时刻；未删除时为空。
+    /// </remarks>
+    public DateTime? DeletedAt { get; set; }
+
 }
 
 /// <summary>

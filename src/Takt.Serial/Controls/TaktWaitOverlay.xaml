@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================
+     项目名称：节拍·Takt.SerialTxt
+     命名空间：Takt.Serial.Controls
+     文件名称：TaktWaitOverlay.xaml
+     创建时间：2026-12-23
+     创建人：Takt365(Cursor AI)
+     功能描述：界面加载中遮罩：圆形 ProgressRing。
+
+     版权信息：Copyright (c) 2026 Takt All rights reserved.
+     免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+     ======================================== -->
+<UserControl
+    x:Class="Takt.Serial.Controls.TaktWaitOverlay"
+    x:Name="ucWaitRoot"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Takt.Serial.Localization"
+    HorizontalAlignment="Stretch"
+    VerticalAlignment="Stretch"
+    HorizontalContentAlignment="Stretch"
+    VerticalContentAlignment="Stretch"
+    Visibility="Collapsed"
+    Canvas.ZIndex="20">
+  <Grid x:Name="grdWaitMask" Background="#66000000">
+    <Border
+        x:Name="brdWaitCard"
+        HorizontalAlignment="Center"
+        VerticalAlignment="Center"
+        MinWidth="280"
+        MaxWidth="360"
+        Padding="24,20"
+        CornerRadius="8"
+        Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+        BorderThickness="1">
+      <StackPanel x:Name="pnlWait" Spacing="12">
+        <ProgressRing
+            x:Name="prWait"
+            Width="40"
+            Height="40"
+            IsActive="True"
+            HorizontalAlignment="Center" />
+        <TextBlock
+            x:Name="tbWait"
+            Text="{loc:TaktDynamicResource Key='ui.text.loading.status'}"
+            HorizontalAlignment="Center"
+            TextAlignment="Center"
+            TextWrapping="WrapWholeWords" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

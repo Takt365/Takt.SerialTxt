@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================
+     项目名称：节拍·Takt.SerialTxt
+     命名空间：Takt.Serial.Views
+     文件名称：TaktCultureManageView.xaml
+     创建时间：2026-12-20
+     创建人：Takt365(Cursor AI)
+     功能描述：语言管理：查询、新增、编辑、删除、导入、导出。
+
+     版权信息：Copyright (c) 2026 Takt All rights reserved.
+     免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+     ======================================== -->
+<UserControl
+    x:Class="Takt.Serial.Views.TaktCultureManageView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Takt.Serial.Localization"
+    xmlns:grid="using:CommunityToolkit.WinUI.UI.Controls"
+    xmlns:tables="using:Takt.Serial.Controls">
+  <Grid>
+    <tables:TaktDataTable
+        Padding="8"
+        Keyword="{Binding QueryKeyword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+        PlaceholderText="{loc:TaktDynamicResource Key='ui.text.culturecode.placeholder'}"
+        QueryCommand="{Binding QueryCommand}"
+        ResetCommand="{Binding ResetQueryCommand}"
+        RefreshCommand="{Binding ReloadCommand}"
+        PagedSource="{Binding Rows}"
+        SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
+        SelectedCount="{Binding SelectedCount, Mode=TwoWay}"
+        SelectedItems="{Binding SelectedRows, Mode=TwoWay}"
+        ShowEdit="True"
+        ShowDelete="True"
+        OperationEdit="OnEditClick"
+        OperationDelete="OnDeleteClick">
+      <tables:TaktDataTable.ToolbarContent>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button x:Name="btnNew" Command="{Binding NewCommand}" Style="{StaticResource PrimaryButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.new.hint'}">
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <SymbolIcon Symbol="Add" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.new.label'}" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="btnEditSelected" Command="{Binding EditSelectedCommand}" Style="{StaticResource SuccessButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.edit.hint'}">
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <SymbolIcon Symbol="Edit" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.edit.label'}" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="btnDeleteSelected" Command="{Binding DeleteSelectedCommand}" Style="{StaticResource DangerButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.delete.hint'}">
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <SymbolIcon Symbol="Delete" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.delete.label'}" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="btnImport" Command="{Binding ImportCommand}" Style="{StaticResource WarningButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.import.hint'}">
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <FontIcon Glyph="&#xE8B5;" FontSize="16" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.import.label'}" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="btnExport" Command="{Binding ExportCommand}" Style="{StaticResource ExportButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.export.hint'}">
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <FontIcon Glyph="&#xEDE1;" FontSize="16" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.export.label'}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </tables:TaktDataTable.ToolbarContent>
+      <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.culturecode.label'}" Binding="{Binding CultureCode}" Width="*" MinWidth="100" />
+      <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.culturename.label'}" Binding="{Binding CultureName}" Width="*" MinWidth="120" />
+      <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.localname.label'}" Binding="{Binding NativeName}" Width="*" MinWidth="120" />
+      <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.cultureicon.label'}" Binding="{Binding CultureIcon}" Width="*" MinWidth="80" />
+      <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.dateformat.label'}" Binding="{Binding DateFormat}" Width="*" MinWidth="110" />
+      <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.currencycode.label'}" Binding="{Binding CurrencyCode}" Width="*" MinWidth="80" />
+      <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.calendar.label'}" Binding="{Binding Calendar}" Width="*" MinWidth="140" />
+      <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.sequencenumber.label'}" Binding="{Binding SortOrder}" Width="*" MinWidth="70" />
+      <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.default.label'}" Binding="{Binding IsDefault}" Width="*" MinWidth="80" />
+      <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.builtin.label'}" Binding="{Binding IsBuiltin}" Width="*" MinWidth="80" />
+      <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.enabled.label'}" Binding="{Binding IsEnabled}" Width="*" MinWidth="80" />
+    </tables:TaktDataTable>
+  </Grid>
+</UserControl>

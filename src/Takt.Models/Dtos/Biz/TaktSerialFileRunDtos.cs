@@ -62,7 +62,7 @@ public sealed class TaktSerialFileRunDto
     /// </summary>
     public string Summary
         => TaktUiRuntime.Fill(
-            "ui.text.statusfilenamerowrowcountexpandinsertedba7fc54.message",
+            "ui.text.rowexpand.message",
             ("Status", TaktUiRuntime.T(Status)),
             ("FileName", FileName),
             ("RowCount", RowCount.ToString()),

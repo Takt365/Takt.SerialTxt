@@ -27,12 +27,12 @@ public sealed class TaktSerialTxtFileLogCreateValidator : AbstractValidator<Takt
     public TaktSerialTxtFileLogCreateValidator()
     {
         RuleFor(x => x.ExtField)
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text699d4768.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
         RuleFor(x => x.RemoteFileName)
-            .NotEmpty().WithMessage("ui.text.text6c84c921.required")
+            .NotEmpty().WithMessage("ui.text.remotefilenamecannotbeempty.required")
             .MaximumLength(260).WithMessage("ui.text.n2602.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remotefilenamecontainsspecialcharact.invalid");
         RuleFor(x => x.BackupFileName)
@@ -66,12 +66,12 @@ public sealed class TaktSerialTxtFileLogUpdateValidator : AbstractValidator<Takt
     public TaktSerialTxtFileLogUpdateValidator()
     {
         RuleFor(x => x.ExtField)
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text699d4768.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
         RuleFor(x => x.RemoteFileName)
-            .NotEmpty().WithMessage("ui.text.text6c84c921.required")
+            .NotEmpty().WithMessage("ui.text.remotefilenamecannotbeempty.required")
             .MaximumLength(260).WithMessage("ui.text.n2602.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remotefilenamecontainsspecialcharact.invalid");
         RuleFor(x => x.BackupFileName)
@@ -107,12 +107,12 @@ public sealed class TaktSerialTxtFileLogImportValidator : AbstractValidator<Takt
     public TaktSerialTxtFileLogImportValidator()
     {
         RuleFor(x => x.ExtField)
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text699d4768.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
         RuleFor(x => x.RemoteFileName)
-            .NotEmpty().WithMessage("ui.text.text6c84c921.required")
+            .NotEmpty().WithMessage("ui.text.remotefilenamecannotbeempty.required")
             .MaximumLength(260).WithMessage("ui.text.n2602.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remotefilenamecontainsspecialcharact.invalid");
         RuleFor(x => x.BackupFileName)

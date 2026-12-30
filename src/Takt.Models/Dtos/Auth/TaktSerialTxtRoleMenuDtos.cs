@@ -127,6 +127,30 @@ public sealed class TaktSerialTxtRoleMenuDto
     /// 备注说明。最长 500 个字符，可空。
     /// </remarks>
     public string? Remark { get; set; }
+    /// <summary>
+    /// 创建 IP 地址。
+    /// </summary>
+    /// <remarks>
+    /// 紧跟 CreatedBy。nvarchar(200)，不可空。
+    /// </remarks>
+    public string CreatedIpAddr { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 更新 IP 地址。
+    /// </summary>
+    /// <remarks>
+    /// 紧跟 UpdatedBy。nvarchar(200)，可空。
+    /// </remarks>
+    public string? UpdatedIpAddr { get; set; }
+
+    /// <summary>
+    /// 删除 IP 地址。
+    /// </summary>
+    /// <remarks>
+    /// 紧跟 DeletedBy。软删除时写入操作 IP；未删除时为空。
+    /// </remarks>
+    public string? DeletedIpAddr { get; set; }
+
 }
 
 /// <summary>

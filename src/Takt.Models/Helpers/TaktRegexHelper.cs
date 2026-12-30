@@ -375,7 +375,7 @@ public static class TaktRegexHelper
     /// <remarks>
     /// 语言代码，如 zh-CN、en-US、ja-JP、zh-HK。
     /// </remarks>
-    public const string LanguageCodePattern = @"^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$";
+    public const string CultureCodePattern = @"^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$";
 
     /// <summary>
     /// 判断语言代码是否符合正则。
@@ -384,10 +384,10 @@ public static class TaktRegexHelper
     /// 语言代码。
     /// </param>
     /// <returns>
-    /// 符合 LanguageCodePattern 时为 true。
+    /// 符合 CultureCodePattern 时为 true。
     /// </returns>
-    public static bool IsLanguageCode(string? text)
-        => IsMatch(text, LanguageCodePattern);
+    public static bool IsCultureCode(string? text)
+        => IsMatch(text, CultureCodePattern);
 
     /// <summary>
     /// 语言名称正则。
@@ -395,7 +395,7 @@ public static class TaktRegexHelper
     /// <remarks>
     /// 不含控制字符，两端不为空白，长度 1–50。
     /// </remarks>
-    public const string LanguageNamePattern = @"^[^\s\p{C}](?:[^\p{C}]{0,48}[^\s\p{C}])?$";
+    public const string CultureNamePattern = @"^[^\s\p{C}](?:[^\p{C}]{0,48}[^\s\p{C}])?$";
 
     /// <summary>
     /// 判断语言名称是否符合正则。
@@ -404,10 +404,70 @@ public static class TaktRegexHelper
     /// 语言名称。
     /// </param>
     /// <returns>
-    /// 符合 LanguageNamePattern 时为 true。
+    /// 符合 CultureNamePattern 时为 true。
     /// </returns>
-    public static bool IsLanguageName(string? text)
-        => IsMatch(text, LanguageNamePattern);
+    public static bool IsCultureName(string? text)
+        => IsMatch(text, CultureNamePattern);
+    /// <summary>
+    /// 日期格式正则。
+    /// </summary>
+    /// <remarks>
+    /// 允许日期格式记号、分隔符与引号，长度 1–50。
+    /// </remarks>
+    public const string DateFormatPattern = @"^[yMd/\-\.\s':,]{1,50}$";
+
+    /// <summary>
+    /// 判断日期格式是否符合正则。
+    /// </summary>
+    /// <param name="text">
+    /// 日期格式。
+    /// </param>
+    /// <returns>
+    /// 符合 DateFormatPattern 时为 true。
+    /// </returns>
+    public static bool IsDateFormat(string? text)
+        => IsMatch(text, DateFormatPattern);
+
+    /// <summary>
+    /// 货币代码正则。
+    /// </summary>
+    /// <remarks>
+    /// ISO 4217 三字母大写代码。
+    /// </remarks>
+    public const string CurrencyCodePattern = @"^[A-Z]{3}$";
+
+    /// <summary>
+    /// 判断货币代码是否符合正则。
+    /// </summary>
+    /// <param name="text">
+    /// 货币代码。
+    /// </param>
+    /// <returns>
+    /// 符合 CurrencyCodePattern 时为 true。
+    /// </returns>
+    public static bool IsCurrencyCode(string? text)
+        => IsMatch(text, CurrencyCodePattern);
+
+    /// <summary>
+    /// 历法名称正则。
+    /// </summary>
+    /// <remarks>
+    /// 历法类型名，长度 1–50。
+    /// </remarks>
+    public const string CalendarPattern = @"^[A-Za-z]{1,50}$";
+
+    /// <summary>
+    /// 判断历法名称是否符合正则。
+    /// </summary>
+    /// <param name="text">
+    /// 历法名称。
+    /// </param>
+    /// <returns>
+    /// 符合 CalendarPattern 时为 true。
+    /// </returns>
+    public static bool IsCalendar(string? text)
+        => IsMatch(text, CalendarPattern);
+
 
     /// <summary>
     /// 翻译键正则。

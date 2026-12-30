@@ -27,30 +27,30 @@ public sealed class TaktSerialTxtCreateValidator : AbstractValidator<TaktSerialT
     public TaktSerialTxtCreateValidator()
     {
         RuleFor(x => x.ExtField)
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text699d4768.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
         RuleFor(x => x.OutboundDate)
-            .NotEmpty().WithMessage("ui.text.text4d8f3c53.required")
+            .NotEmpty().WithMessage("ui.text.outbounddatecannotbeempty.required")
             .MaximumLength(8).WithMessage("ui.text.n8.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.shippingdatecontainsspecialcharacter.invalid");
         RuleFor(x => x.DeliveryNo)
-            .NotEmpty().WithMessage("ui.text.text1c50f017.required")
+            .NotEmpty().WithMessage("ui.text.deliverynotenocannotbeempty.required")
             .MaximumLength(9).WithMessage("ui.text.n9.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.shippingordernumbercontainsspecialch.invalid");
         RuleFor(x => x.LineNumber)
             .MaximumLength(3).WithMessage("ui.text.n3.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.linenumbercontainsspecialcharactersp.invalid");
         RuleFor(x => x.MaterialCode)
-            .NotEmpty().WithMessage("ui.text.textac812b1.required")
+            .NotEmpty().WithMessage("ui.text.materialcodecannotbeempty.required")
             .MaximumLength(10).WithMessage("ui.text.n102.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.materialcodecontainsspecialcharacter.invalid");
         RuleFor(x => x.TotalQuantity)
             .MaximumLength(7).WithMessage("ui.text.n7.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.totalquantitycontainsspecialcharacte.invalid");
         RuleFor(x => x.SerialCode)
-            .NotEmpty().WithMessage("ui.text.text5a4e07ed.required")
+            .NotEmpty().WithMessage("ui.text.serialnumbercannotbeempty.required")
             .MaximumLength(7).WithMessage("ui.text.n72.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.serialnumbercontainsspecialcharacter.invalid");
         RuleFor(x => x.PackingQuantity)
@@ -76,30 +76,30 @@ public sealed class TaktSerialTxtUpdateValidator : AbstractValidator<TaktSerialT
     public TaktSerialTxtUpdateValidator()
     {
         RuleFor(x => x.ExtField)
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text699d4768.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
         RuleFor(x => x.OutboundDate)
-            .NotEmpty().WithMessage("ui.text.text4d8f3c53.required")
+            .NotEmpty().WithMessage("ui.text.outbounddatecannotbeempty.required")
             .MaximumLength(8).WithMessage("ui.text.n8.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.shippingdatecontainsspecialcharacter.invalid");
         RuleFor(x => x.DeliveryNo)
-            .NotEmpty().WithMessage("ui.text.text1c50f017.required")
+            .NotEmpty().WithMessage("ui.text.deliverynotenocannotbeempty.required")
             .MaximumLength(9).WithMessage("ui.text.n9.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.shippingordernumbercontainsspecialch.invalid");
         RuleFor(x => x.LineNumber)
             .MaximumLength(3).WithMessage("ui.text.n3.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.linenumbercontainsspecialcharactersp.invalid");
         RuleFor(x => x.MaterialCode)
-            .NotEmpty().WithMessage("ui.text.textac812b1.required")
+            .NotEmpty().WithMessage("ui.text.materialcodecannotbeempty.required")
             .MaximumLength(10).WithMessage("ui.text.n102.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.materialcodecontainsspecialcharacter.invalid");
         RuleFor(x => x.TotalQuantity)
             .MaximumLength(7).WithMessage("ui.text.n7.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.totalquantitycontainsspecialcharacte.invalid");
         RuleFor(x => x.SerialCode)
-            .NotEmpty().WithMessage("ui.text.text5a4e07ed.required")
+            .NotEmpty().WithMessage("ui.text.serialnumbercannotbeempty.required")
             .MaximumLength(7).WithMessage("ui.text.n72.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.serialnumbercontainsspecialcharacter.invalid");
         RuleFor(x => x.PackingQuantity)
@@ -127,30 +127,30 @@ public sealed class TaktSerialTxtImportValidator : AbstractValidator<TaktSerialT
     public TaktSerialTxtImportValidator()
     {
         RuleFor(x => x.ExtField)
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text699d4768.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
         RuleFor(x => x.OutboundDate)
-            .NotEmpty().WithMessage("ui.text.text4d8f3c53.required")
+            .NotEmpty().WithMessage("ui.text.outbounddatecannotbeempty.required")
             .MaximumLength(8).WithMessage("ui.text.n8.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.shippingdatecontainsspecialcharacter.invalid");
         RuleFor(x => x.DeliveryNo)
-            .NotEmpty().WithMessage("ui.text.text1c50f017.required")
+            .NotEmpty().WithMessage("ui.text.deliverynotenocannotbeempty.required")
             .MaximumLength(9).WithMessage("ui.text.n9.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.shippingordernumbercontainsspecialch.invalid");
         RuleFor(x => x.LineNumber)
             .MaximumLength(3).WithMessage("ui.text.n3.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.linenumbercontainsspecialcharactersp.invalid");
         RuleFor(x => x.MaterialCode)
-            .NotEmpty().WithMessage("ui.text.textac812b1.required")
+            .NotEmpty().WithMessage("ui.text.materialcodecannotbeempty.required")
             .MaximumLength(10).WithMessage("ui.text.n102.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.materialcodecontainsspecialcharacter.invalid");
         RuleFor(x => x.TotalQuantity)
             .MaximumLength(7).WithMessage("ui.text.n7.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.totalquantitycontainsspecialcharacte.invalid");
         RuleFor(x => x.SerialCode)
-            .NotEmpty().WithMessage("ui.text.text5a4e07ed.required")
+            .NotEmpty().WithMessage("ui.text.serialnumbercannotbeempty.required")
             .MaximumLength(7).WithMessage("ui.text.n72.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.serialnumbercontainsspecialcharacter.invalid");
         RuleFor(x => x.PackingQuantity)

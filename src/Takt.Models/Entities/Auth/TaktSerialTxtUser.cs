@@ -115,6 +115,12 @@ public class TaktSerialTxtUser : TaktAuditEntityBase
     public string Avatar { get; set; } = string.Empty;
 
     /// <summary>
+    /// 排序号。
+    /// </summary>
+    [SugarColumn(ColumnName = "SortOrder", ColumnDescription = "排序号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int SortOrder { get; set; } = 0;
+
+    /// <summary>
     /// 是否内置。
     /// </summary>
     /// <remarks>
@@ -131,12 +137,6 @@ public class TaktSerialTxtUser : TaktAuditEntityBase
     /// </remarks>
     [SugarColumn(ColumnName = "IsEnabled", ColumnDescription = "是否启用", ColumnDataType = "int", IsNullable = false, DefaultValue = "1")]
     public int IsEnabled { get; set; } = 1;
-
-    /// <summary>
-    /// 排序号。
-    /// </summary>
-    [SugarColumn(ColumnName = "SortOrder", ColumnDescription = "排序号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int SortOrder { get; set; } = 0;
 
 }
 

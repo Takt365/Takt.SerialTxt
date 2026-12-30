@@ -4,7 +4,7 @@ cd /d "%~dp0"
 
 set "CONFIG=Release"
 set "PUBLISH_ROOT=%~dp0artifacts\publish"
-set "PROJECT=%~dp0src\Takt.Wpf\Takt.Wpf.csproj"
+set "PROJECT=%~dp0src\Takt.Serial\Takt.Serial.csproj"
 set "PROPS_OUT=%~dp0artifacts\tools\directory-build.props.env"
 
 echo [Takt] === publish (%CONFIG% / net8+net9+net10 / win-x86+win-x64+win-arm64) ===
@@ -67,8 +67,8 @@ for %%T in (%TFMS:;= %) do (
       echo [Takt] publish failed: %%T %%R
       exit /b 1
     )
-    if not exist "!OUT!\Takt.Wpf.exe" (
-      echo [Takt] missing: !OUT!\Takt.Wpf.exe
+    if not exist "!OUT!\Takt.Serial.exe" (
+      echo [Takt] missing: !OUT!\Takt.Serial.exe
       exit /b 1
     )
     if not exist "!OUT!\Docs" (
@@ -79,8 +79,8 @@ for %%T in (%TFMS:;= %) do (
       echo [Takt] missing Assets: !OUT!
       exit /b 1
     )
-    if not exist "!OUT!\Takt.Wpf.pri" (
-      echo [Takt] missing Takt.Wpf.pri: !OUT!
+    if not exist "!OUT!\Takt.Serial.pri" (
+      echo [Takt] missing Takt.Serial.pri: !OUT!
       exit /b 1
     )
     if not exist "!OUT!\TaktApp.xbf" (

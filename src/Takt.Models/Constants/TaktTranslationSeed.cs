@@ -20,7 +20,7 @@ namespace Takt.Models.Constants;
 /// </summary>
 /// <remarks>
 /// 语言名、用户、角色、权限、字典、实体表字段与界面文案均写入 en-US / ja-JP / zh-CN / zh-HK。
-/// TransKey 全部为英文，至少三段且全小写：ui.text.{名称}.{后缀}、entity.*、dict.*、language.name.*。
+/// TransKey 全部为英文，至少三段且全小写：ui.text.{名称}.{后缀}、entity.*、dict.*、culture.name.*。
 /// </remarks>
 public static class TaktTranslationSeed
 {
@@ -74,7 +74,7 @@ public static class TaktTranslationSeed
         var sort = 1;
         foreach (var item in TaktEntityCatalog.Rows(sort))
         {
-            if (!seen.Add(item.LanguageCode + "\n" + item.TransKey))
+            if (!seen.Add(item.CultureCode + "\n" + item.TransKey))
                 continue;
             item.SortOrder = sort++;
             rows.Add(item);
@@ -82,7 +82,7 @@ public static class TaktTranslationSeed
 
         foreach (var item in TaktUiCatalog.Rows(sort))
         {
-            if (!seen.Add(item.LanguageCode + "\n" + item.TransKey))
+            if (!seen.Add(item.CultureCode + "\n" + item.TransKey))
                 continue;
             item.SortOrder = sort++;
             rows.Add(item);
@@ -113,23 +113,29 @@ public static class TaktTranslationSeed
     /// <summary>
     /// 按语言和翻译键取种子译文。
     /// </summary>
-    /// <param name="languageCode">
+    /// <param name="cultureCode">
     /// 语言代码。
     /// </param>
     /// <param name="key">
     /// 翻译键。
     /// </param>
     /// <returns>
-    /// 指定语言的种子译文；没有则返回键本身。
+    /// 指定语言的种子译文；该语言没有而英文有时退回英文，全部没有则返回键本身。
     /// </returns>
     /// <remarks>
-    /// 只取传入语言，不先取英文再转换。
+    /// 先取传入语言。缺译文时回落 en-US。
     /// </remarks>
-    public static string Text(string languageCode, string key)
+    public static string Text(string cultureCode, string key)
     {
         EnsureLookup();
-        if (_textMap!.TryGetValue(languageCode + "\n" + key, out var value) && !string.IsNullOrWhiteSpace(value))
+        if (!string.IsNullOrWhiteSpace(cultureCode)
+            && _textMap!.TryGetValue(cultureCode + "\n" + key, out var value)
+            && !string.IsNullOrWhiteSpace(value))
             return value;
+        if (!string.Equals(cultureCode, "en-US", StringComparison.OrdinalIgnoreCase)
+            && _textMap!.TryGetValue("en-US\n" + key, out var english)
+            && !string.IsNullOrWhiteSpace(english))
+            return english;
         return key;
     }
 
@@ -171,7 +177,7 @@ public static class TaktTranslationSeed
             if (string.IsNullOrWhiteSpace(row.TransKey) || string.IsNullOrWhiteSpace(row.TransValue))
                 continue;
             keys.Add(row.TransKey);
-            textMap[row.LanguageCode + "\n" + row.TransKey] = row.TransValue;
+            textMap[row.CultureCode + "\n" + row.TransKey] = row.TransValue;
             valueToKey.TryAdd(row.TransValue, row.TransKey);
         }
 
@@ -183,7 +189,7 @@ public static class TaktTranslationSeed
     /// <summary>
     /// 构造一条翻译种子。
     /// </summary>
-    /// <param name="languageCode">
+    /// <param name="cultureCode">
     /// 语言代码。
     /// </param>
     /// <param name="transKey">
@@ -205,7 +211,7 @@ public static class TaktTranslationSeed
     /// 翻译实体行。
     /// </returns>
     private static TaktSerialTxtTranslation Row(
-        string languageCode,
+        string cultureCode,
         string transKey,
         string transValue,
         string module,
@@ -213,7 +219,7 @@ public static class TaktTranslationSeed
         int sortOrder) =>
         new()
         {
-            LanguageCode = languageCode,
+            CultureCode = cultureCode,
             TransKey = transKey,
             TransValue = transValue,
             Module = module,

@@ -12,7 +12,7 @@
     <Project Path="src/Takt.Services/Takt.Services.csproj">
       <Platform Solution="*|Any CPU" Project="AnyCPU" />
     </Project>
-    <Project Path="src/Takt.Wpf/Takt.Wpf.csproj">
+    <Project Path="src/Takt.Serial/Takt.Serial.csproj">
       <Platform Solution="*|Any CPU" Project="AnyCPU" />
     </Project>
   </Folder>

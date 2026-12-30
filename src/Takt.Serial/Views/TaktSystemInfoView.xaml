@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================
+     项目名称：节拍·Takt.SerialTxt
+     命名空间：Takt.Serial.Views
+     文件名称：TaktSystemInfoView.xaml
+     创建时间：2026-12-18
+     创建人：Takt365(Cursor AI)
+     功能描述：系统信息：使用率卡片，以及程序、主机、硬盘、显卡、打印机表格。
+
+     版权信息：Copyright (c) 2026 Takt All rights reserved.
+     免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+     ======================================== -->
+<UserControl
+    x:Class="Takt.Serial.Views.TaktSystemInfoView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Takt.Serial.Controls"
+    xmlns:grid="using:CommunityToolkit.WinUI.UI.Controls"
+    xmlns:loc="using:Takt.Serial.Localization"
+    xmlns:vm="using:Takt.Serial.ViewModels">
+  <UserControl.Resources>
+    <Style x:Key="SystemInfoCardStyle" TargetType="Border">
+      <Setter Property="Padding" Value="16" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+      <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style x:Key="SystemInfoHeaderStyle" TargetType="TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <DataTemplate x:Key="HostInventoryPairTemplate" x:DataType="vm:TaktInfoPair">
+      <Grid ColumnSpacing="12" Padding="0,4">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="220" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="{x:Bind Name}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Name}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{x:Bind Value}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True" ToolTipService.ToolTip="{x:Bind Value}" VerticalAlignment="Center" />
+      </Grid>
+    </DataTemplate>
+    <DataTemplate x:Key="InfoPairTemplate" x:DataType="vm:TaktInfoPair">
+      <Grid ColumnSpacing="12" Padding="0,4">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="108" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="{x:Bind Name}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Name}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{x:Bind Value}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True" ToolTipService.ToolTip="{x:Bind Value}" VerticalAlignment="Center" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Grid>
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Spacing="12" Padding="4,0,4,8">
+      <Grid>
+        <TextBlock Text="{x:Bind ViewModel.CapturedAtText, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button x:Name="btnCopy" MinWidth="96" MinHeight="36" Click="OnCopyClick" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.copy.hint'}">
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <FontIcon Glyph="&#xE8C8;" FontSize="16" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.copy.label'}" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="btnRefresh" MinWidth="96" MinHeight="36" Command="{x:Bind ViewModel.RefreshCommand}" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.refresh.hint'}">
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <FontIcon Glyph="&#xE72C;" FontSize="16" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.refresh.label'}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <Grid ColumnSpacing="12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Border Style="{StaticResource SystemInfoCardStyle}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.cpuusage.label'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock Text="{x:Bind ViewModel.CpuUsageText, Mode=OneWay}" FontSize="28" FontWeight="SemiBold" />
+            <ProgressBar Minimum="0" Maximum="100" Value="{x:Bind ViewModel.CpuUsagePercent, Mode=OneWay}" />
+            <TextBlock Text="{x:Bind ViewModel.CpuDetailText, Mode=OneWay}" TextWrapping="WrapWholeWords" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Style="{StaticResource SystemInfoCardStyle}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.memoryusage.label'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock Text="{x:Bind ViewModel.MemoryUsageText, Mode=OneWay}" FontSize="28" FontWeight="SemiBold" />
+            <ProgressBar Minimum="0" Maximum="100" Value="{x:Bind ViewModel.MemoryUsagePercent, Mode=OneWay}" />
+            <TextBlock Text="{x:Bind ViewModel.MemoryDetailText, Mode=OneWay}" TextWrapping="WrapWholeWords" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Style="{StaticResource SystemInfoCardStyle}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.diskusage.label'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock Text="{x:Bind ViewModel.DiskUsageText, Mode=OneWay}" FontSize="28" FontWeight="SemiBold" />
+            <ProgressBar Minimum="0" Maximum="100" Value="{x:Bind ViewModel.DiskUsagePercent, Mode=OneWay}" />
+            <TextBlock Text="{x:Bind ViewModel.DiskDetailText, Mode=OneWay}" TextWrapping="WrapWholeWords" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Grid ColumnSpacing="12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Border Style="{StaticResource SystemInfoCardStyle}">
+          <StackPanel>
+            <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.applicationinfo.label'}" Style="{StaticResource SystemInfoHeaderStyle}" />
+            <ItemsControl ItemsSource="{x:Bind ViewModel.AppRows, Mode=OneWay}" ItemTemplate="{StaticResource InfoPairTemplate}" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Style="{StaticResource SystemInfoCardStyle}">
+          <StackPanel>
+            <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.hostinfo.label'}" Style="{StaticResource SystemInfoHeaderStyle}" />
+            <ItemsControl ItemsSource="{x:Bind ViewModel.HostRows, Mode=OneWay}" ItemTemplate="{StaticResource InfoPairTemplate}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Border Style="{StaticResource SystemInfoCardStyle}">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.diskinfo.label'}" Style="{StaticResource SystemInfoHeaderStyle}" />
+          <grid:DataGrid
+              x:Name="dgDisks"
+              Style="{StaticResource TaktDataGridStyle}"
+              AutoGenerateColumns="False"
+              CanUserResizeColumns="True"
+              CanUserSortColumns="False"
+              CanUserReorderColumns="False"
+              HorizontalScrollBarVisibility="Auto"
+              VerticalScrollBarVisibility="Disabled"
+              ItemsSource="{x:Bind ViewModel.DiskRows, Mode=OneWay}"
+              LoadingRow="OnDeviceGridLoadingRow"
+              LayoutUpdated="OnDeviceGridLayoutUpdated"
+              SizeChanged="OnDeviceGridSizeChanged">
+            <grid:DataGrid.Columns>
+              <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.driveletter.label'}" Binding="{Binding Name}" MinWidth="64" Width="*" />
+              <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.volumelabel.label'}" Binding="{Binding VolumeLabel}" MinWidth="80" Width="*" />
+              <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.filesystem.label'}" Binding="{Binding FileSystem}" MinWidth="80" Width="*" />
+              <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.totalcapacity.label'}" Binding="{Binding TotalText}" MinWidth="72" Width="*" />
+              <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.freecapacity.label'}" Binding="{Binding FreeText}" MinWidth="72" Width="*" />
+              <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.diskusage.label'}" Binding="{Binding UsedText}" MinWidth="72" Width="*" />
+            </grid:DataGrid.Columns>
+          </grid:DataGrid>
+          <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.nodiskdetected.label'}" Visibility="{x:Bind ViewModel.DiskEmptyVisibility, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource SystemInfoCardStyle}">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.gpuinfo.label'}" Style="{StaticResource SystemInfoHeaderStyle}" />
+          <grid:DataGrid
+              x:Name="dgGpus"
+              Style="{StaticResource TaktDataGridStyle}"
+              AutoGenerateColumns="False"
+              CanUserResizeColumns="True"
+              CanUserSortColumns="False"
+              CanUserReorderColumns="False"
+              HorizontalScrollBarVisibility="Auto"
+              VerticalScrollBarVisibility="Disabled"
+              ItemsSource="{x:Bind ViewModel.GpuRows, Mode=OneWay}"
+              LoadingRow="OnDeviceGridLoadingRow"
+              LayoutUpdated="OnDeviceGridLayoutUpdated"
+              SizeChanged="OnDeviceGridSizeChanged">
+            <grid:DataGrid.Columns>
+              <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.name.label'}" Binding="{Binding Name}" MinWidth="96" Width="*" />
+              <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.driverversion.label'}" Binding="{Binding DriverVersion}" MinWidth="88" Width="*" />
+              <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.videoprocessor.label'}" Binding="{Binding VideoProcessor}" MinWidth="96" Width="*" />
+              <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.videomemory.label'}" Binding="{Binding MemoryText}" MinWidth="72" Width="*" />
+              <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.resolution.label'}" Binding="{Binding Resolution}" MinWidth="80" Width="*" />
+            </grid:DataGrid.Columns>
+          </grid:DataGrid>
+          <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.nogpudetected.label'}" Visibility="{x:Bind ViewModel.GpuEmptyVisibility, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource SystemInfoCardStyle}">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.printerinfo.label'}" Style="{StaticResource SystemInfoHeaderStyle}" />
+          <grid:DataGrid
+              x:Name="dgPrinters"
+              Style="{StaticResource TaktDataGridStyle}"
+              AutoGenerateColumns="False"
+              CanUserResizeColumns="True"
+              CanUserSortColumns="False"
+              CanUserReorderColumns="False"
+              HorizontalScrollBarVisibility="Auto"
+              VerticalScrollBarVisibility="Disabled"
+              ItemsSource="{x:Bind ViewModel.PrinterRows, Mode=OneWay}"
+              LoadingRow="OnDeviceGridLoadingRow"
+              LayoutUpdated="OnDeviceGridLayoutUpdated"
+              SizeChanged="OnDeviceGridSizeChanged">
+            <grid:DataGrid.Columns>
+              <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.name.label'}" Binding="{Binding Name}" MinWidth="96" Width="*" />
+              <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.drivername.label'}" Binding="{Binding DriverName}" MinWidth="88" Width="*" />
+              <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.port.label'}" Binding="{Binding PortName}" MinWidth="72" Width="*" />
+              <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.defaultprinter.label'}" Binding="{Binding DefaultText}" MinWidth="72" Width="*" />
+              <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.status.label'}" Binding="{Binding Status}" MinWidth="72" Width="*" />
+            </grid:DataGrid.Columns>
+          </grid:DataGrid>
+          <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.noprinterdetected.label'}" Visibility="{x:Bind ViewModel.PrinterEmptyVisibility, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </StackPanel>
+      </Border>
+
+      <ItemsControl ItemsSource="{x:Bind ViewModel.InventorySections, Mode=OneWay}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:TaktHostInventorySectionRow">
+            <Border Style="{StaticResource SystemInfoCardStyle}" Margin="0,0,0,12">
+              <StackPanel>
+                <TextBlock Text="{x:Bind Title}" Style="{StaticResource SystemInfoHeaderStyle}" />
+                <ListView ItemsSource="{x:Bind Rows}" ItemTemplate="{StaticResource HostInventoryPairTemplate}" MaxHeight="240" SelectionMode="None" IsItemClickEnabled="False" HorizontalContentAlignment="Stretch" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+  <controls:TaktWaitOverlay x:Name="ucWait" ObserveBusy="False" />
+  </Grid>
+</UserControl>

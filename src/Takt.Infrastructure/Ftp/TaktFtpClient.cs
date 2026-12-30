@@ -48,7 +48,7 @@ public sealed class TaktFtpClient : ITaktFtpClient
                 .ToArray();
             client.Disconnect();
             var msg = TaktUiRuntime.Fill(
-                "ui.text.ftpconnectionsuccessfuloptionshostoptione5750a.success",
+                "ui.text.ftpconnectionsuccessfulusermatchedtotalf.success",
                 ("options.Host", options.Host),
                 ("options.Port", options.Port.ToString()),
                 ("rel", rel),
@@ -217,7 +217,7 @@ public sealed class TaktFtpClient : ITaktFtpClient
         client.CreateDirectory(rel, force: true);
         if (!TrySetWorkingDirectory(client, rel))
             throw new InvalidOperationException(TaktUiRuntime.Fill(
-                "ui.text.ftpremotedirectorystillunavailableaftercd23fa2.message",
+                "ui.text.ftpremotedirectorystillunavailableafterc.message",
                 ("rel", rel)));
     }
 

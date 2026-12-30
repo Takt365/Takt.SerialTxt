@@ -44,6 +44,22 @@ public sealed class TaktSerialTxtMenuDto
     public string MenuName { get; set; } = string.Empty;
 
     /// <summary>
+    /// 多语言键。
+    /// </summary>
+    /// <remarks>
+    /// 对应菜单种子 I18nKey。界面按此键从翻译表取当前语言名称。
+    /// </remarks>
+    public string? I18nKey { get; set; }
+
+    /// <summary>
+    /// 当前语言菜单名称。
+    /// </summary>
+    /// <remarks>
+    /// 不落库。由 I18nKey 从翻译表取值。
+    /// </remarks>
+    public string DisplayName { get; set; } = string.Empty;
+
+    /// <summary>
     /// 菜单类型。
     /// </summary>
     /// <remarks>
@@ -148,6 +164,30 @@ public sealed class TaktSerialTxtMenuDto
     /// 备注说明。最长 500 个字符，可空。
     /// </remarks>
     public string? Remark { get; set; }
+    /// <summary>
+    /// 创建 IP 地址。
+    /// </summary>
+    /// <remarks>
+    /// 紧跟 CreatedBy。nvarchar(200)，不可空。
+    /// </remarks>
+    public string CreatedIpAddr { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 更新 IP 地址。
+    /// </summary>
+    /// <remarks>
+    /// 紧跟 UpdatedBy。nvarchar(200)，可空。
+    /// </remarks>
+    public string? UpdatedIpAddr { get; set; }
+
+    /// <summary>
+    /// 删除 IP 地址。
+    /// </summary>
+    /// <remarks>
+    /// 紧跟 DeletedBy。软删除时写入操作 IP；未删除时为空。
+    /// </remarks>
+    public string? DeletedIpAddr { get; set; }
+
 }
 
 /// <summary>
@@ -172,6 +212,7 @@ public sealed class TaktSerialTxtMenuQueryDto : TaktPagedQuery
     /// 菜单名称。
     /// </summary>
     public string MenuName { get; set; } = string.Empty;
+
 
     /// <summary>
     /// 菜单类型。
@@ -330,6 +371,7 @@ public class TaktSerialTxtMenuCreateDto
     /// </summary>
     public string MenuName { get; set; } = string.Empty;
 
+
     /// <summary>
     /// 菜单类型。
     /// </summary>
@@ -429,6 +471,7 @@ public sealed class TaktSerialTxtMenuImportDto
     /// </summary>
     public string MenuName { get; set; } = string.Empty;
 
+
     /// <summary>
     /// 菜单类型。
     /// </summary>
@@ -518,6 +561,7 @@ public sealed class TaktSerialTxtMenuExportDto
     /// 菜单名称。
     /// </summary>
     public string MenuName { get; set; } = string.Empty;
+
 
     /// <summary>
     /// 菜单类型。

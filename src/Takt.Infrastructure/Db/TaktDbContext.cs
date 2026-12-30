@@ -26,7 +26,7 @@ namespace Takt.Infrastructure.Db;
 /// MSSQL 上下文。
 /// </summary>
 /// <remarks>
-/// CodeFirst 只建 Takt_Wpf_SerialTxt、Takt_Wpf_SerialTxt_OperLog、Takt_Wpf_SerialTxt_FileLog、Takt_Wpf_SerialTxt_Menu、Takt_Wpf_SerialTxt_User、Takt_Wpf_SerialTxt_Role、Takt_Wpf_SerialTxt_UserRole、Takt_Wpf_SerialTxt_RoleMenu、Takt_Wpf_SerialTxt_Language、Takt_Wpf_SerialTxt_Translation。
+/// CodeFirst 只建 Takt_Wpf_SerialTxt、Takt_Wpf_SerialTxt_OperLog、Takt_Wpf_SerialTxt_FileLog、Takt_Wpf_SerialTxt_Menu、Takt_Wpf_SerialTxt_User、Takt_Wpf_SerialTxt_Role、Takt_Wpf_SerialTxt_UserRole、Takt_Wpf_SerialTxt_RoleMenu、Takt_Wpf_SerialTxt_Culture、Takt_Wpf_SerialTxt_Translation。
 /// DTASSET_SCANNER_ALL、DTASSET_SCANNER_UP、DTASSET_INVMB 只读写，禁止 InitTables。
 /// </remarks>
 public sealed class TaktDbContext : ITaktDbContext, IDisposable
@@ -198,7 +198,7 @@ public sealed class TaktDbContext : ITaktDbContext, IDisposable
     }
 
     /// <summary>
-    /// 按 SeedData 开关写入缺失的角色、用户、角色用户、权限、角色菜单、语言与翻译。
+    /// 按 SeedData 开关写入或更新角色、用户、角色用户、权限、角色菜单、语言与翻译。
     /// </summary>
     /// <param name="enabled">
     /// 是否写入种子；对应 Database:SeedData。

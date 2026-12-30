@@ -81,7 +81,7 @@ public interface ITaktRbacService
     /// <remarks>
     /// 须先调用 LoadRoles。
     /// </remarks>
-    void LoadPermissions();
+    void LoadPerms();
 
     /// <summary>
     /// 重新加载当前用户的角色菜单。

@@ -114,7 +114,7 @@ public sealed class TaktDbOptions
     /// </summary>
     /// <remarks>
     /// 对应配置键：Database:SeedData。与 Database:InitDb 平级。默认 true。
-    /// true=登录时写入缺失的用户、权限、语言、翻译种子行；false=不写入。
+    /// true=登录时按业务键写入或更新用户、权限、语言、翻译种子行；false=不写入。
     /// </remarks>
     public bool SeedData { get; set; } = true;
 }

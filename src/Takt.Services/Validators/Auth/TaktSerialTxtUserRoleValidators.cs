@@ -28,20 +28,20 @@ public sealed class TaktSerialTxtUserRoleCreateValidator : AbstractValidator<Tak
     public TaktSerialTxtUserRoleCreateValidator()
     {
         RuleFor(x => x.ExtField)
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text699d4768.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
         RuleFor(x => x.UserCode)
-            .NotEmpty().WithMessage("ui.text.text434ba880.required")
+            .NotEmpty().WithMessage("ui.text.usernamecannotbeempty2.required")
             .MaximumLength(20).WithMessage("ui.text.n2011.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usernamecontainsspecialcharactersple.invalid")
-            .Matches(TaktRegexHelper.UserNamePattern).WithMessage("ui.text.text78a5206d.invalid");
+            .Matches(TaktRegexHelper.UserNamePattern).WithMessage("ui.text.usernameformatisinvalid.invalid");
         RuleFor(x => x.RoleCode)
-            .NotEmpty().WithMessage("ui.text.text29a2bd0f.required")
+            .NotEmpty().WithMessage("ui.text.rolecodecannotbeempty2.required")
             .MaximumLength(20).WithMessage("ui.text.n206.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.rolecodecontainsspecialcharactersple.invalid")
-            .Matches(TaktRegexHelper.RoleCodePattern).WithMessage("ui.text.text18e207be.invalid");
+            .Matches(TaktRegexHelper.RoleCodePattern).WithMessage("ui.text.rolecodeformatisinvalid.invalid");
         RuleFor(x => x.CreatedBy)
             .MaximumLength(200).WithMessage("ui.text.n2002.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.creatorcontainsspecialcharactersplea.invalid");
@@ -59,20 +59,20 @@ public sealed class TaktSerialTxtUserRoleUpdateValidator : AbstractValidator<Tak
     public TaktSerialTxtUserRoleUpdateValidator()
     {
         RuleFor(x => x.ExtField)
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text699d4768.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
         RuleFor(x => x.UserCode)
-            .NotEmpty().WithMessage("ui.text.text434ba880.required")
+            .NotEmpty().WithMessage("ui.text.usernamecannotbeempty2.required")
             .MaximumLength(20).WithMessage("ui.text.n2011.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usernamecontainsspecialcharactersple.invalid")
-            .Matches(TaktRegexHelper.UserNamePattern).WithMessage("ui.text.text78a5206d.invalid");
+            .Matches(TaktRegexHelper.UserNamePattern).WithMessage("ui.text.usernameformatisinvalid.invalid");
         RuleFor(x => x.RoleCode)
-            .NotEmpty().WithMessage("ui.text.text29a2bd0f.required")
+            .NotEmpty().WithMessage("ui.text.rolecodecannotbeempty2.required")
             .MaximumLength(20).WithMessage("ui.text.n206.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.rolecodecontainsspecialcharactersple.invalid")
-            .Matches(TaktRegexHelper.RoleCodePattern).WithMessage("ui.text.text18e207be.invalid");
+            .Matches(TaktRegexHelper.RoleCodePattern).WithMessage("ui.text.rolecodeformatisinvalid.invalid");
         RuleFor(x => x.CreatedBy)
             .MaximumLength(200).WithMessage("ui.text.n2002.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.creatorcontainsspecialcharactersplea.invalid");
@@ -92,20 +92,20 @@ public sealed class TaktSerialTxtUserRoleImportValidator : AbstractValidator<Tak
     public TaktSerialTxtUserRoleImportValidator()
     {
         RuleFor(x => x.ExtField)
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text699d4768.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
         RuleFor(x => x.UserCode)
-            .NotEmpty().WithMessage("ui.text.text434ba880.required")
+            .NotEmpty().WithMessage("ui.text.usernamecannotbeempty2.required")
             .MaximumLength(20).WithMessage("ui.text.n2011.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usernamecontainsspecialcharactersple.invalid")
-            .Matches(TaktRegexHelper.UserNamePattern).WithMessage("ui.text.text78a5206d.invalid");
+            .Matches(TaktRegexHelper.UserNamePattern).WithMessage("ui.text.usernameformatisinvalid.invalid");
         RuleFor(x => x.RoleCode)
-            .NotEmpty().WithMessage("ui.text.text29a2bd0f.required")
+            .NotEmpty().WithMessage("ui.text.rolecodecannotbeempty2.required")
             .MaximumLength(20).WithMessage("ui.text.n206.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.rolecodecontainsspecialcharactersple.invalid")
-            .Matches(TaktRegexHelper.RoleCodePattern).WithMessage("ui.text.text18e207be.invalid");
+            .Matches(TaktRegexHelper.RoleCodePattern).WithMessage("ui.text.rolecodeformatisinvalid.invalid");
         RuleFor(x => x.CreatedBy)
             .MaximumLength(200).WithMessage("ui.text.n2002.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.creatorcontainsspecialcharactersplea.invalid");

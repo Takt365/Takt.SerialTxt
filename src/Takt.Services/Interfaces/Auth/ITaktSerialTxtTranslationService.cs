@@ -40,6 +40,14 @@ public interface ITaktSerialTxtTranslationService
     void EnsureAndLoad(string userName);
 
     /// <summary>
+    /// 翻译表是否已在登录后装入。
+    /// </summary>
+    /// <remarks>
+    /// EnsureAndLoad 成功进入后为 true。登录前为 false，界面读取登录前资源文件。
+    /// </remarks>
+    bool IsDatabaseLoaded { get; }
+
+    /// <summary>
     /// 按已选定语言直接取译文。该语言没有而英文有时退回英文，全部没有则退回翻译键。
     /// </summary>
     /// <param name="transKey">
@@ -56,7 +64,7 @@ public interface ITaktSerialTxtTranslationService
     /// <summary>
     /// 按指定语言取文案。
     /// </summary>
-    /// <param name="languageCode">
+    /// <param name="cultureCode">
     /// 语言代码。
     /// </param>
     /// <param name="transKey">
@@ -68,7 +76,7 @@ public interface ITaktSerialTxtTranslationService
     /// <returns>
     /// 翻译值或 fallback。
     /// </returns>
-    string GetText(string languageCode, string transKey, string fallback);
+    string GetText(string cultureCode, string transKey, string fallback);
 
     /// <summary>
     /// 分页查询。

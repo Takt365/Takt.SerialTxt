@@ -22,6 +22,7 @@ namespace Takt.Models.Entities;
 /// Id：主键，bigint，自增。
 /// ExtField：扩展字段，nvarchar(max)。Remark：备注，nvarchar(500)。
 /// 权限与应用表使用 <see cref="TaktAuditEntityBase"/>。
+/// 审计字段顺序：CreatedBy、CreatedIpAddr、CreatedAt，UpdatedBy、UpdatedIpAddr、UpdatedAt，DeletedBy、DeletedIpAddr、DeletedAt。
 /// </remarks>
 public abstract class TaktEntityBase
 {
@@ -78,32 +79,63 @@ public abstract class TaktEntityBase
 /// 带审计留痕的实体基类。
 /// </summary>
 /// <remarks>
-/// CreatedBy、UpdatedBy、DeletedBy 由仓储自动写入。
+/// CreatedBy、CreatedIpAddr、UpdatedBy、UpdatedIpAddr、DeletedBy、DeletedIpAddr 由仓储自动写入。
 /// IsDeleted：0=未删除，1=已删除。
+/// 字段顺序：CreatedBy 后接 CreatedIpAddr，UpdatedBy 后接 UpdatedIpAddr，DeletedBy 后接 DeletedIpAddr。
 /// </remarks>
 public abstract class TaktAuditEntityBase : TaktEntityBase
 {
     /// <summary>
     /// 创建人。
     /// </summary>
+    /// <remarks>
+    /// 写入操作用户。nvarchar(200)，不可空。
+    /// </remarks>
     [SugarColumn(ColumnName = "CreatedBy", ColumnDescription = "创建人", Length = 200, ColumnDataType = "nvarchar", IsNullable = false)]
     public string CreatedBy { get; set; } = string.Empty;
 
     /// <summary>
+    /// 创建 IP 地址。
+    /// </summary>
+    /// <remarks>
+    /// 紧跟 CreatedBy。nvarchar(200)，不可空。
+    /// </remarks>
+    [SugarColumn(ColumnName = "CreatedIpAddr", ColumnDescription = "创建IP", Length = 200, ColumnDataType = "nvarchar", IsNullable = false)]
+    public string CreatedIpAddr { get; set; } = string.Empty;
+
+    /// <summary>
     /// 创建时间。
     /// </summary>
+    /// <remarks>
+    /// datetime，不可空。
+    /// </remarks>
     [SugarColumn(ColumnName = "CreatedAt", ColumnDescription = "创建时间", ColumnDataType = "datetime", IsNullable = false)]
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 
     /// <summary>
     /// 更新人。
     /// </summary>
+    /// <remarks>
+    /// 更新时写入操作用户。nvarchar(200)，可空。
+    /// </remarks>
     [SugarColumn(ColumnName = "UpdatedBy", ColumnDescription = "更新人", Length = 200, ColumnDataType = "nvarchar", IsNullable = true)]
     public string? UpdatedBy { get; set; }
 
     /// <summary>
+    /// 更新 IP 地址。
+    /// </summary>
+    /// <remarks>
+    /// 紧跟 UpdatedBy。nvarchar(200)，可空。
+    /// </remarks>
+    [SugarColumn(ColumnName = "UpdatedIpAddr", ColumnDescription = "更新IP", Length = 200, ColumnDataType = "nvarchar", IsNullable = true)]
+    public string? UpdatedIpAddr { get; set; }
+
+    /// <summary>
     /// 更新时间。
     /// </summary>
+    /// <remarks>
+    /// datetime，可空。
+    /// </remarks>
     [SugarColumn(ColumnName = "UpdatedAt", ColumnDescription = "更新时间", ColumnDataType = "datetime", IsNullable = true)]
     public DateTime? UpdatedAt { get; set; }
 
@@ -124,6 +156,15 @@ public abstract class TaktAuditEntityBase : TaktEntityBase
     /// </remarks>
     [SugarColumn(ColumnName = "DeletedBy", ColumnDescription = "删除人", Length = 200, ColumnDataType = "nvarchar", IsNullable = true)]
     public string? DeletedBy { get; set; }
+
+    /// <summary>
+    /// 删除 IP 地址。
+    /// </summary>
+    /// <remarks>
+    /// 紧跟 DeletedBy。软删除时写入操作 IP；未删除时为空。
+    /// </remarks>
+    [SugarColumn(ColumnName = "DeletedIpAddr", ColumnDescription = "删除IP", Length = 200, ColumnDataType = "nvarchar", IsNullable = true)]
+    public string? DeletedIpAddr { get; set; }
 
     /// <summary>
     /// 删除时间。

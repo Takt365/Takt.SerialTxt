@@ -122,7 +122,7 @@ public sealed class TaktSerialTxtOperLogService : ITaktSerialTxtOperLogService
             ElapsedMs = elapsedMs,
             MachineName = host.MachineName,
             SystemInfo = host.SystemInfo,
-            OsUiLanguage = host.OsUiLanguage,
+            OsUiCulture = host.OsUiCulture,
             CpuId = host.CpuId,
             CreatedBy = TaktActor.Current,
             CreatedIpAddr = host.LocalIpv4Addresses,
@@ -238,7 +238,7 @@ public sealed class TaktSerialTxtOperLogService : ITaktSerialTxtOperLogService
     {
         TaktDtoValidator.EnsureValid(dto);
         var entity = await _serialTxtOperLogRepository.GetByIdAsync(dto.Id).ConfigureAwait(false)
-            ?? throw new InvalidOperationException("ui.text.text3cc4645e.message");
+            ?? throw new InvalidOperationException("ui.text.recorddoesnotexist.message");
         var keptExtField = entity.ExtField;
         var keptRemark = entity.Remark;
         dto.Adapt(entity);
@@ -338,7 +338,7 @@ public sealed class TaktSerialTxtOperLogService : ITaktSerialTxtOperLogService
                 (x.ErrorMsg != null && x.ErrorMsg.Contains(keyword)) ||
                 (x.MachineName != null && x.MachineName.Contains(keyword)) ||
                 (x.SystemInfo != null && x.SystemInfo.Contains(keyword)) ||
-                (x.OsUiLanguage != null && x.OsUiLanguage.Contains(keyword)) ||
+                (x.OsUiCulture != null && x.OsUiCulture.Contains(keyword)) ||
                 (x.CpuId != null && x.CpuId.Contains(keyword)) ||
                 (x.CreatedBy != null && x.CreatedBy.Contains(keyword)) ||
                 (x.CreatedIpAddr != null && x.CreatedIpAddr.Contains(keyword)) ||
@@ -375,8 +375,8 @@ public sealed class TaktSerialTxtOperLogService : ITaktSerialTxtOperLogService
         if (!string.IsNullOrWhiteSpace(queryDto.SystemInfo))
             exp = exp.And(x => x.SystemInfo != null && x.SystemInfo.Contains(queryDto.SystemInfo.Trim()));
 
-        if (!string.IsNullOrWhiteSpace(queryDto.OsUiLanguage))
-            exp = exp.And(x => x.OsUiLanguage != null && x.OsUiLanguage.Contains(queryDto.OsUiLanguage.Trim()));
+        if (!string.IsNullOrWhiteSpace(queryDto.OsUiCulture))
+            exp = exp.And(x => x.OsUiCulture != null && x.OsUiCulture.Contains(queryDto.OsUiCulture.Trim()));
 
         if (!string.IsNullOrWhiteSpace(queryDto.CpuId))
             exp = exp.And(x => x.CpuId != null && x.CpuId.Contains(queryDto.CpuId.Trim()));

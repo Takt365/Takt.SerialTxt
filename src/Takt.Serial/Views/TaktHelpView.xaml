@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================
+     项目名称：节拍·Takt.SerialTxt
+     命名空间：Takt.Serial.Views
+     文件名称：TaktHelpView.xaml
+     创建时间：2026-12-24
+     创建人：Takt365(Cursor AI)
+     功能描述：帮助页：选择器栏切换文档、查看许可、关于与系统信息。
+
+     版权信息：Copyright (c) 2026 Takt All rights reserved.
+     免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+     ======================================== -->
+<UserControl
+    x:Class="Takt.Serial.Views.TaktHelpView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:tabs="using:Takt.Serial.Controls"
+    xmlns:views="using:Takt.Serial.Views"
+    xmlns:loc="using:Takt.Serial.Localization">
+  <tabs:TaktSelectorTabs x:Name="tabHelp" SelectionChanged="OnHelpSelectionChanged">
+    <tabs:TaktSelectorTab x:Name="tbiView" Header="{loc:TaktDynamicResource Key='ui.text.viewdocumentation.menu'}" Hint="{loc:TaktDynamicResource Key='ui.text.viewhelpdocumentation.hint'}">
+      <Grid>
+        <WebView2 x:Name="webHelp" />
+        <TextBlock
+            x:Name="tbError"
+            Margin="24"
+            TextWrapping="WrapWholeWords"
+            Visibility="Collapsed"
+            VerticalAlignment="Center"
+            HorizontalAlignment="Center"
+            Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+      </Grid>
+    </tabs:TaktSelectorTab>
+    <tabs:TaktSelectorTab x:Name="tbiLicense" Header="{loc:TaktDynamicResource Key='ui.text.viewlicense.menu'}" Hint="{loc:TaktDynamicResource Key='ui.text.viewlicense.hint'}">
+      <ScrollViewer>
+        <TextBlock
+            x:Name="tbLicense"
+            TextWrapping="WrapWholeWords"
+            Margin="0,8,0,0" />
+      </ScrollViewer>
+    </tabs:TaktSelectorTab>
+    <tabs:TaktSelectorTab x:Name="tbiAbout" Header="{loc:TaktDynamicResource Key='ui.text.about.message'}" Hint="{loc:TaktDynamicResource Key='ui.text.about.hint'}">
+      <ScrollViewer>
+        <StackPanel x:Name="pnlAbout" Spacing="8" Margin="0,8,0,0">
+          <TextBlock
+              x:Name="tbAboutProduct"
+              Style="{ThemeResource SubtitleTextBlockStyle}" />
+          <TextBlock x:Name="tbAboutProject" />
+          <TextBlock x:Name="tbAboutVersion" />
+          <TextBlock x:Name="tbAboutDeveloper" />
+          <TextBlock x:Name="tbAboutTagline" TextWrapping="WrapWholeWords" />
+          <TextBlock x:Name="tbAboutSlogan" TextWrapping="WrapWholeWords" />
+          <TextBlock
+              x:Name="tbAboutCopyright"
+              TextWrapping="WrapWholeWords"
+              Margin="0,8,0,0" />
+          <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,12,0,0">
+            <Button
+                x:Name="btnTerms"
+                MinWidth="96"
+                Style="{StaticResource TermsButtonStyle}"
+                Click="OnTermsClick"
+                ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.termsofservice.hint'}" />
+            <Button
+                x:Name="btnLicenseStatus"
+                MinWidth="96"
+                Style="{StaticResource LicenseStatusButtonStyle}"
+                Click="OnLicenseStatusClick"
+                ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.licensestatus.hint'}" />
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </tabs:TaktSelectorTab>
+    <tabs:TaktSelectorTab x:Name="tbiSystem" Header="{loc:TaktDynamicResource Key='ui.text.systeminformation.menu'}" Hint="{loc:TaktDynamicResource Key='ui.text.systeminformation.hint'}">
+      <views:TaktSystemInfoView x:Name="ucSystem" />
+    </tabs:TaktSelectorTab>
+  </tabs:TaktSelectorTabs>
+</UserControl>

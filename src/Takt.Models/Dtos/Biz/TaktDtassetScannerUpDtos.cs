@@ -24,6 +24,15 @@ namespace Takt.Models.Dtos.Biz;
 public sealed class TaktDtassetScannerUpDto
 {
     /// <summary>
+    /// 主键。
+    /// </summary>
+    /// <remarks>
+    /// 外部表自增主键。
+    /// </remarks>
+    public int Id { get; set; }
+
+
+    /// <summary>
     /// 出库日期。
     /// </summary>
     public string? Outs001 { get; set; }

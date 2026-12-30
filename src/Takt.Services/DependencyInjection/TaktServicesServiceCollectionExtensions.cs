@@ -55,7 +55,7 @@ public static class TaktServicesServiceCollectionExtensions
         services.AddSingleton<ITaktRbacService, TaktRbacService>();
         services.AddSingleton<TaktSerialTxtMenuService>();
         services.AddSingleton<ITaktSerialTxtMenuService>(sp => sp.GetRequiredService<TaktSerialTxtMenuService>());
-        services.AddSingleton<ITaktSerialTxtLanguageService, TaktSerialTxtLanguageService>();
+        services.AddSingleton<ITaktSerialTxtCultureService, TaktSerialTxtCultureService>();
         services.AddSingleton<ITaktSerialTxtTranslationService, TaktSerialTxtTranslationService>();
         services.AddSingleton<ITaktSerialService, TaktSerialRunService>();
         services.AddSingleton<ITaktSerialReportService, TaktSerialReportService>();

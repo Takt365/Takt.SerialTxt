@@ -22,10 +22,13 @@ namespace Takt.Services.Interfaces.Auth;
 public interface ITaktSeedService
 {
     /// <summary>
-    /// 按 Database:SeedData 写入缺失种子。
+    /// 按 Database:SeedData 写入或更新种子。
     /// </summary>
     /// <param name="userName">
     /// 应用用户名。为空时 CreatedBy 只写系统用户。
     /// </param>
+    /// <remarks>
+    /// 按业务键判断：不存在则插入，已存在则按当前种子更新。
+    /// </remarks>
     void Apply(string userName);
 }

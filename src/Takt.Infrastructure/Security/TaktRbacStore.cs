@@ -98,9 +98,9 @@ public sealed class TaktRbacStore : ITaktRbacStore
     {
         var snapshot = ReadUser(userName);
         snapshot.Roles = ReadRoles(userName);
-        var permissions = ReadPermissions(snapshot.Roles.Select(role => role.RoleCode).ToList());
-        snapshot.Grants = permissions.Grants;
-        snapshot.Permissions = permissions.Permissions;
+        var Perms = ReadPerms(snapshot.Roles.Select(role => role.RoleCode).ToList());
+        snapshot.Grants = Perms.Grants;
+        snapshot.Perms = Perms.Perms;
         return snapshot;
     }
 
@@ -189,7 +189,7 @@ public sealed class TaktRbacStore : ITaktRbacStore
     /// <returns>
     /// 包含授权与权限目录的快照。
     /// </returns>
-    public TaktRbacSnapshot ReadPermissions(IReadOnlyList<string> roleCodes)
+    public TaktRbacSnapshot ReadPerms(IReadOnlyList<string> roleCodes)
     {
         ArgumentNullException.ThrowIfNull(roleCodes);
         var roles = _roleRepository.GetListAsync(x => x.IsDeleted == 0, true)
@@ -243,7 +243,7 @@ public sealed class TaktRbacStore : ITaktRbacStore
         return new TaktRbacSnapshot
         {
             Grants = snapshotGrants,
-            Permissions = menus.Select(row => new TaktRbacPermission
+            Perms = menus.Select(row => new TaktRbacPermission
             {
                 PermCode = row.Permission,
                 PermName = row.MenuName ?? string.Empty,

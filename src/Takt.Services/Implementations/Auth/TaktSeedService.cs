@@ -70,7 +70,7 @@ public sealed class TaktSeedService : ITaktSeedService
     }
 
     /// <summary>
-    /// 按 Database:SeedData 写入缺失种子。
+    /// 按 Database:SeedData 写入或更新种子。
     /// </summary>
     /// <param name="userName">
     /// 应用用户名。为空时 CreatedBy 只写系统用户。
@@ -78,6 +78,7 @@ public sealed class TaktSeedService : ITaktSeedService
     /// <remarks>
     /// 尚未登录时传入空字符串。登录成功后的业务写入使用登录用户:系统用户。
     /// 启动后台写入尚未结束时，登录调用会等待同一写入。
+    /// 按业务键判断：不存在则插入，已存在则按当前种子更新。
     /// </remarks>
     public void Apply(string userName)
     {
@@ -93,7 +94,7 @@ public sealed class TaktSeedService : ITaktSeedService
             else if (string.Equals(_appliedKey, key, StringComparison.Ordinal))
             {
                 if (_lastError is not null)
-                    throw new InvalidOperationException("ui.text.text9e62d7e.error", _lastError);
+                    throw new InvalidOperationException("ui.text.failedtowriteseeddataatstartup.error", _lastError);
                 return;
             }
             else

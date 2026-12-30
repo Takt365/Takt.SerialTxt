@@ -1,11 +1,11 @@
 ---
-description: Takt.Wpf（WinUI 3 / Windows App SDK）Fluent；对照 WinUI Gallery；全局强制
+description: Takt.Serial（WinUI 3 / Windows App SDK）Fluent；对照 WinUI Gallery；全局强制
 alwaysApply: true
 ---
 
 # WinUI 3 Fluent Design
 
-启动项目：`src/Takt.Wpf`（程序集 / 命名空间 `Takt.Wpf`）。  
+启动项目：`src/Takt.Serial`（程序集 `Takt.Serial` / 命名空间 `Takt.Serial`）。  
 UI：WinUI 3 + Windows App SDK（`UseWinUI`），对照 [WinUI Gallery](https://github.com/microsoft/WinUI-Gallery)。  
 目标框架：`net8.0` / `net9.0` / `net10.0`（WinUI：`*-windows10.0.26100.0`），Unpackaged（`WindowsPackageType=None`）。  
 禁止：`UseWPF` / PresentationFramework。
@@ -13,12 +13,12 @@ UI：WinUI 3 + Windows App SDK（`UseWinUI`），对照 [WinUI Gallery](https://
 ## 技术栈
 
 - CommunityToolkit.Mvvm；Hangfire.InMemory（进程内定时，不在 LeanSerial 建 Hangfire 表）
-- DI：`AddTaktInfrastructure` / `AddTaktServices` / `AddTaktWpf`
+- DI：`AddTaktInfrastructure` / `AddTaktServices` / `AddTaktSerial`
 
 ## 结构
 
 ```
-src/Takt.Wpf/
+src/Takt.Serial/
   Views/ ViewModels/ Services/ Scheduling/ Composition/ Helpers/ Assets/
 src/Takt.Models/
 src/Takt.Services/

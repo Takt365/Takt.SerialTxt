@@ -69,12 +69,12 @@ call "%~dp0publish.bat"
 if errorlevel 1 exit /b 1
 
 for %%R in (win-x86 win-x64 win-arm64) do (
-  if not exist "%PUBLISH_ROOT%\%PACKAGE_TFM%\%%R\Takt.Wpf.exe" (
+  if not exist "%PUBLISH_ROOT%\%PACKAGE_TFM%\%%R\Takt.Serial.exe" (
     echo [Takt] publish output incomplete: %PACKAGE_TFM% %%R, abort package
     exit /b 1
   )
-  if not exist "%PUBLISH_ROOT%\%PACKAGE_TFM%\%%R\Takt.Wpf.pri" (
-    echo [Takt] publish output missing Takt.Wpf.pri: %PACKAGE_TFM% %%R, abort package
+  if not exist "%PUBLISH_ROOT%\%PACKAGE_TFM%\%%R\Takt.Serial.pri" (
+    echo [Takt] publish output missing Takt.Serial.pri: %PACKAGE_TFM% %%R, abort package
     exit /b 1
   )
   if not exist "%PUBLISH_ROOT%\%PACKAGE_TFM%\%%R\Views\TaktLoginWindow.xbf" (

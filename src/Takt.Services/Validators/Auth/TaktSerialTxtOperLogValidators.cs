@@ -27,12 +27,12 @@ public sealed class TaktSerialTxtOperLogCreateValidator : AbstractValidator<Takt
     public TaktSerialTxtOperLogCreateValidator()
     {
         RuleFor(x => x.ExtField)
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text699d4768.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
         RuleFor(x => x.OperType)
-            .NotEmpty().WithMessage("ui.text.text6ef93bd3.required")
+            .NotEmpty().WithMessage("ui.text.operationtypecannotbeempty.required")
             .MaximumLength(40).WithMessage("ui.text.n40.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.operationtypecontainsspecialcharacte.invalid");
         RuleFor(x => x.OperMethod)
@@ -46,7 +46,7 @@ public sealed class TaktSerialTxtOperLogCreateValidator : AbstractValidator<Takt
         RuleFor(x => x.SystemInfo)
             .MaximumLength(200).WithMessage("ui.text.n2004.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.systeminfocontainsspecialcharactersp.invalid");
-        RuleFor(x => x.OsUiLanguage)
+        RuleFor(x => x.OsUiCulture)
             .MaximumLength(20).WithMessage("ui.text.ui20.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.systemuilanguagecontainsspecialchara.invalid");
         RuleFor(x => x.CpuId)
@@ -72,12 +72,12 @@ public sealed class TaktSerialTxtOperLogUpdateValidator : AbstractValidator<Takt
     public TaktSerialTxtOperLogUpdateValidator()
     {
         RuleFor(x => x.ExtField)
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text699d4768.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
         RuleFor(x => x.OperType)
-            .NotEmpty().WithMessage("ui.text.text6ef93bd3.required")
+            .NotEmpty().WithMessage("ui.text.operationtypecannotbeempty.required")
             .MaximumLength(40).WithMessage("ui.text.n40.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.operationtypecontainsspecialcharacte.invalid");
         RuleFor(x => x.OperMethod)
@@ -91,7 +91,7 @@ public sealed class TaktSerialTxtOperLogUpdateValidator : AbstractValidator<Takt
         RuleFor(x => x.SystemInfo)
             .MaximumLength(200).WithMessage("ui.text.n2004.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.systeminfocontainsspecialcharactersp.invalid");
-        RuleFor(x => x.OsUiLanguage)
+        RuleFor(x => x.OsUiCulture)
             .MaximumLength(20).WithMessage("ui.text.ui20.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.systemuilanguagecontainsspecialchara.invalid");
         RuleFor(x => x.CpuId)
@@ -119,12 +119,12 @@ public sealed class TaktSerialTxtOperLogImportValidator : AbstractValidator<Takt
     public TaktSerialTxtOperLogImportValidator()
     {
         RuleFor(x => x.ExtField)
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text699d4768.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
         RuleFor(x => x.OperType)
-            .NotEmpty().WithMessage("ui.text.text6ef93bd3.required")
+            .NotEmpty().WithMessage("ui.text.operationtypecannotbeempty.required")
             .MaximumLength(40).WithMessage("ui.text.n40.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.operationtypecontainsspecialcharacte.invalid");
         RuleFor(x => x.OperMethod)

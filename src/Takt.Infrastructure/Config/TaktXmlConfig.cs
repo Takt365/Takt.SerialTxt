@@ -24,7 +24,7 @@ namespace Takt.Infrastructure.Config;
 /// </summary>
 /// <remarks>
 /// <c>SerialTxtFtpSetting.xml</c>：/Root/Ftp（Server / Credentials / Paths / Retry）。<br/>
-/// <c>SerialTxtMail.xml</c>：共用 /Root/Smtp；上传完成 /Root/Upload；设变提醒 /Root/ecn。<br/>
+/// <c>SerialTxtMail.xml</c>：共用 /Root/Smtp；上传完成 /Root/Upload；设变提醒 /Root/Ecn。<br/>
 /// <c>SerialTxtTask.xml</c>：/Root/Task（Mode / Date / Time / WeekDays / MonthDay）。
 /// </remarks>
 public static class TaktXmlConfig
@@ -275,13 +275,13 @@ public static class TaktXmlConfig
         => LoadMailEndpoint("/Root/Upload", "完成通知邮件");
 
     /// <summary>
-    /// 读取设变提醒（SerialTxtMail.xml /Root/ecn）。文件不存在时返回空配置。
+    /// 读取设变提醒（SerialTxtMail.xml /Root/Ecn）。文件不存在时返回空配置。
     /// </summary>
     public static TaktSmtpEndpoint LoadEcnNew()
-        => LoadMailEndpoint("/Root/ecn", "设变新增通知邮件");
+        => LoadMailEndpoint("/Root/Ecn", "设变新增通知邮件");
 
     /// <summary>
-    /// 按新 schema 读取 Upload / ecn。
+    /// 按新 schema 读取 Upload / Ecn。
     /// </summary>
     private static TaktSmtpEndpoint LoadMailEndpoint(string rootNode, string logLabel)
     {
@@ -401,7 +401,7 @@ public static class TaktXmlConfig
         var slots = new List<TaktXmlPasswordSlot>();
         AddSlot(slots, FtpSettingPath, "/Root/Ftp/Credentials", "FTP");
         AddSlot(slots, MailPath, "/Root/Upload/Sender", "邮件");
-        AddSlot(slots, MailPath, "/Root/ecn/Sender", "邮件");
+        AddSlot(slots, MailPath, "/Root/Ecn/Sender", "邮件");
         return slots;
     }
 

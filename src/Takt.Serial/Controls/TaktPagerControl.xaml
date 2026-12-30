@@ -1,0 +1,78 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================
+     项目名称：节拍·Takt.SerialTxt
+     命名空间：Takt.Serial.Controls
+     文件名称：TaktPagerControl.xaml
+     创建时间：2026-12-24
+     创建人：Takt365(Cursor AI)
+     功能描述：分页控件，按 WinUI PagerControl 的属性与外观实现：首页、上一页、页码、下一页、末页。
+
+     版权信息：Copyright (c) 2026 Takt All rights reserved.
+     免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+     ======================================== -->
+<UserControl
+    x:Class="Takt.Serial.Controls.TaktPagerControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Takt.Serial.Localization">
+  <UserControl.Resources>
+    <SolidColorBrush x:Key="ButtonBackground" Color="Transparent" />
+    <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="Transparent" />
+    <SolidColorBrush x:Key="ButtonBorderBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="Transparent" />
+    <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="Transparent" />
+    <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="Transparent" />
+    <Style x:Key="PagerNavigationButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+      <Setter Property="Width" Value="32" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="MinWidth" Value="32" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="PagerTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="4,0" />
+    </Style>
+  </UserControl.Resources>
+  <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+    <Button x:Name="btnFirstPage"
+        Style="{StaticResource PagerNavigationButtonStyle}"
+        Click="OnFirstPageClick"
+        ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.firstpage.hint'}">
+      <FontIcon Glyph="&#xE892;" FontSize="12" />
+    </Button>
+    <Button x:Name="btnPrevPage"
+        Style="{StaticResource PagerNavigationButtonStyle}"
+        Click="OnPrevPageClick"
+        ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.previouspage.hint'}">
+      <FontIcon Glyph="&#xE76B;" FontSize="12" />
+    </Button>
+    <TextBlock x:Name="tbPrefix" Style="{StaticResource PagerTextStyle}" />
+    <ComboBox x:Name="cmbPage"
+        MinWidth="72"
+        VerticalAlignment="Center"
+        SelectionChanged="OnPageComboSelectionChanged"
+        ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.pagenumber.hint'}" />
+    <NumberBox x:Name="numPage"
+        MinWidth="72"
+        Minimum="1"
+        SpinButtonPlacementMode="Hidden"
+        VerticalAlignment="Center"
+        Visibility="Collapsed"
+        ValueChanged="OnPageNumberValueChanged"
+        ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.pagenumber.hint'}" />
+    <TextBlock x:Name="tbSuffix" Style="{StaticResource PagerTextStyle}" />
+    <Button x:Name="btnNextPage"
+        Style="{StaticResource PagerNavigationButtonStyle}"
+        Click="OnNextPageClick"
+        ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.nextpage.hint'}">
+      <FontIcon Glyph="&#xE76C;" FontSize="12" />
+    </Button>
+    <Button x:Name="btnLastPage"
+        Style="{StaticResource PagerNavigationButtonStyle}"
+        Click="OnLastPageClick"
+        ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.lastpage.hint'}">
+      <FontIcon Glyph="&#xE893;" FontSize="12" />
+    </Button>
+  </StackPanel>
+</UserControl>
