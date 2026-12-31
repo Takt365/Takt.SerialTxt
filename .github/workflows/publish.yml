@@ -9,7 +9,7 @@ on:
       - master
   workflow_dispatch:
 
-Perms:
+permissions:
   contents: read
 
 concurrency:

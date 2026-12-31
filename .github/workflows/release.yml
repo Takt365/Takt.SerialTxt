@@ -7,7 +7,7 @@ on:
     tags:
       - "v*"
 
-Perms:
+permissions:
   contents: write
 
 jobs:

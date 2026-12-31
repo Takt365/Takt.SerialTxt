@@ -12,7 +12,7 @@ on:
       - "v*"
   workflow_dispatch:
 
-Perms:
+permissions:
   actions: write
   contents: write
 
