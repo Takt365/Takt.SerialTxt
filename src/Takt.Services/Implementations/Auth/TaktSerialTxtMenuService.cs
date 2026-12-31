@@ -21,7 +21,6 @@ using Takt.Models.Dtos.Biz;
 using Takt.Models.Entities;
 using Takt.Models.Entities.Auth;
 using Takt.Models.Common;
-using Takt.Models.Options;
 using Takt.Models.Repositories;
 using Takt.Models.Security;
 using Takt.Models;
@@ -37,13 +36,11 @@ namespace Takt.Services.Implementations.Auth;
 /// <remarks>
 /// 登录用户必须是用户表中已是否启用的应用用户。
 /// 角色用户来自角色用户表，权限来自该用户全部角色的角色菜单表。
-/// 匹配顺序：拒绝优先，再允许；支持 *、前缀、精确。
+/// 匹配顺序：拒绝优先，再允许；按完整权限编码匹配。
 /// 帮助菜单始终允许。
 /// </remarks>
 public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
 {
-    private readonly TaktDbOptions _dbOptions;
-    private readonly ITaktDbContext _dbContext;
     private readonly ITaktRbacService _rbac;
     private readonly Dictionary<Type, object> _repositories = new();
 
@@ -65,12 +62,6 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// <param name="rolePermRepository">
     /// 角色菜单仓储。
     /// </param>
-    /// <param name="dbOptions">
-    /// 数据库配置，含 Database:DbType。
-    /// </param>
-    /// <param name="dbContext">
-    /// 全局唯一数据上下文。
-    /// </param>
     /// <param name="rbac">
     /// 通用 RBAC 鉴权服务。
     /// </param>
@@ -80,13 +71,9 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         ITaktRepository<TaktSerialTxtRole> roleRepository,
         ITaktRepository<TaktSerialTxtUserRole> userRoleRepository,
         ITaktRepository<TaktSerialTxtRoleMenu> rolePermRepository,
-        TaktDbOptions dbOptions,
-        ITaktDbContext dbContext,
         ITaktRbacService rbac)
     {
         _serialTxtPermRepository = repository ?? throw new ArgumentNullException(nameof(repository));
-        _dbOptions = dbOptions ?? throw new ArgumentNullException(nameof(dbOptions));
-        _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
         _rbac = rbac ?? throw new ArgumentNullException(nameof(rbac));
         _repositories[typeof(TaktSerialTxtMenu)] = _serialTxtPermRepository;
         _repositories[typeof(TaktSerialTxtUser)] = userRepository ?? throw new ArgumentNullException(nameof(userRepository));
@@ -111,7 +98,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// </returns>
     internal List<TaktSerialTxtUserRole> FillRoleNames(List<TaktSerialTxtUserRole> rows)
     {
-        FillUserRoleNames(_dbContext, rows);
+        FillUserRoleNames(rows);
         return rows;
     }
 
@@ -126,7 +113,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// </returns>
     internal List<TaktSerialTxtRoleMenu> FillRoleNames(List<TaktSerialTxtRoleMenu> rows)
     {
-        FillGrantRoleNames(_dbContext, rows);
+        FillGrantRoleNames(rows);
         return rows;
     }
     /// <summary>
@@ -159,9 +146,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         if (!TaktRegexHelper.IsMenuCode(menuCode))
             throw new InvalidOperationException("ui.text.menucode.invalid");
 
-        var db = _dbContext;
-        db.EnsureLogTables();
-        RequireEnabledRole(db, roleCode);
+        RequireEnabledRole(roleCode);
         var existing = LoadRows<TaktSerialTxtRoleMenu>(x => x.RoleCode == roleCode && x.MenuCode == menuCode)
             .OrderBy(x => x.IsDeleted)
             .FirstOrDefault();
@@ -180,6 +165,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
             existing.IsGranted = granted ? 1 : 0;
             existing.IsDeleted = 0;
             existing.DeletedBy = null;
+            existing.DeletedIpAddr = null;
             existing.DeletedAt = null;
             existing.UpdatedBy = TaktActor.Stamp(CurrentUser);
             existing.UpdatedAt = DateTime.Now;
@@ -211,20 +197,18 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         userName = userName.Trim();
         roleCode = roleCode.Trim();
         if (userName.Length == 0 || roleCode.Length == 0)
-            throw new InvalidOperationException("ui.text.usernameandrolecodecannotbeempty.required");
+            throw new InvalidOperationException("ui.text.usercodeandrolecodeempty.required");
         if (!TaktRegexHelper.IsUserName(userName))
-            throw new InvalidOperationException("ui.text.username.invalid");
+            throw new InvalidOperationException("ui.text.usercode.invalid");
         if (!TaktRegexHelper.IsRoleCode(roleCode))
             throw new InvalidOperationException("ui.text.rolecode.invalid");
         if (string.Equals(userName, TaktPermCodes.UserAdmin, StringComparison.OrdinalIgnoreCase)
             && !string.Equals(roleCode, TaktUserRoles.Super, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("ui.text.adminmustmaintainthesuperuserrole.message");
 
-        var db = _dbContext;
-        db.EnsureLogTables();
-        RequireEnabledUser(db, userName);
-        RequireEnabledRole(db, roleCode);
-        ReplaceUserRole(db, userName, roleCode, CurrentUser);
+        RequireEnabledUser(userName);
+        RequireEnabledRole(roleCode);
+        ReplaceUserRole(userName, roleCode, CurrentUser);
 
         if (string.Equals(userName, CurrentUser, StringComparison.OrdinalIgnoreCase))
             _rbac.Reload();
@@ -251,21 +235,19 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         userName = (userName ?? string.Empty).Trim();
         var codes = NormalizeKeys(roleCodes);
         if (userName.Length == 0)
-            throw new InvalidOperationException("ui.text.usernamecannotbeempty.required");
+            throw new InvalidOperationException("ui.text.usercodeempty.required");
         if (!TaktRegexHelper.IsUserName(userName))
-            throw new InvalidOperationException("ui.text.username.invalid");
+            throw new InvalidOperationException("ui.text.usercode.invalid");
         if (codes.Count == 0)
             throw new InvalidOperationException("ui.text.selectatleastonerole.message");
         if (string.Equals(userName, TaktPermCodes.UserAdmin, StringComparison.OrdinalIgnoreCase)
             && !codes.Any(x => string.Equals(x, TaktUserRoles.Super, StringComparison.OrdinalIgnoreCase)))
             throw new InvalidOperationException("ui.text.adminmustmaintainthesuperuserrole.message");
 
-        var db = _dbContext;
-        db.EnsureLogTables();
-        RequireEnabledUser(db, userName);
+        RequireEnabledUser(userName);
         foreach (var code in codes)
-            RequireEnabledRole(db, code);
-        ReplaceUserRoles(db, userName, codes, CurrentUser);
+            RequireEnabledRole(code);
+        ReplaceUserRoles(userName, codes, CurrentUser);
 
         if (string.Equals(userName, CurrentUser, StringComparison.OrdinalIgnoreCase))
             _rbac.Reload();
@@ -282,7 +264,6 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// </param>
     /// <remarks>
     /// 只改该角色的用户关联。admin 不能移出 super。
-    /// 用户被移出后若已无角色，补终端角色用户。
     /// </remarks>
     internal void SaveRoleUsers(string roleCode, IReadOnlyList<string> userNames)
     {
@@ -299,18 +280,15 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
             && !names.Any(x => string.Equals(x, TaktPermCodes.UserAdmin, StringComparison.OrdinalIgnoreCase)))
             throw new InvalidOperationException("ui.text.adminmustmaintainthesuperuserrole.message");
 
-        var db = _dbContext;
-        db.EnsureLogTables();
-        RequireEnabledRole(db, roleCode);
+        RequireEnabledRole(roleCode);
         foreach (var name in names)
-            RequireEnabledUser(db, name);
+            RequireEnabledUser(name);
 
         var current = LoadRows<TaktSerialTxtUserRole>(x => x.IsDeleted == 0 && x.RoleCode == roleCode);
         var selected = names.ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var name in names)
-            EnsureUserRole(db, name, roleCode, CurrentUser);
+            EnsureUserRole(name, roleCode, CurrentUser);
 
-        var removed = new List<string>();
         foreach (var row in current)
         {
             if (selected.Contains(row.UserCode))
@@ -325,14 +303,6 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
             row.UpdatedBy = TaktActor.Stamp(CurrentUser);
             row.UpdatedAt = DateTime.Now;
             UpdateRow(row);
-            removed.Add(row.UserCode);
-        }
-
-        foreach (var name in removed.Distinct(StringComparer.OrdinalIgnoreCase))
-        {
-            var left = LoadRows<TaktSerialTxtUserRole>(x => x.IsDeleted == 0 && x.UserCode == name);
-            if (left.Count == 0)
-                EnsureUserRole(db, name, TaktUserRoles.EndUser, CurrentUser);
         }
 
         if (current.Any(x => string.Equals(x.UserCode, CurrentUser, StringComparison.OrdinalIgnoreCase))
@@ -359,7 +329,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
             throw new InvalidOperationException(deny);
 
         roleCode = (roleCode ?? string.Empty).Trim();
-        var codes = NormalizeKeys(menuCodes).Select(x => (x ?? string.Empty).Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var codes = NormalizeKeys(menuCodes);
         if (roleCode.Length == 0)
             throw new InvalidOperationException("ui.text.rolecodecannotbeempty.required");
         if (!TaktRegexHelper.IsRoleCode(roleCode))
@@ -370,9 +340,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
                 throw new InvalidOperationException("ui.text.menucode.invalid");
         }
 
-        var db = _dbContext;
-        db.EnsureLogTables();
-        RequireEnabledRole(db, roleCode);
+        RequireEnabledRole(roleCode);
         var selected = codes.ToHashSet(StringComparer.OrdinalIgnoreCase);
         var existing = LoadRows<TaktSerialTxtRoleMenu>(x => x.RoleCode == roleCode);
         foreach (var menuCode in codes)
@@ -396,6 +364,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
             row.IsGranted = 1;
             row.IsDeleted = 0;
             row.DeletedBy = null;
+            row.DeletedIpAddr = null;
             row.DeletedAt = null;
             row.UpdatedBy = TaktActor.Stamp(CurrentUser);
             row.UpdatedAt = DateTime.Now;
@@ -448,9 +417,9 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         userType = NormalizeUserType(userType);
         avatar = (avatar ?? string.Empty).Trim();
         if (userCode.Length == 0)
-            throw new InvalidOperationException("ui.text.usernamecannotbeempty.required");
+            throw new InvalidOperationException("ui.text.usercodeempty.required");
         if (!TaktRegexHelper.IsUserName(userCode))
-            throw new InvalidOperationException("ui.text.username.invalid");
+            throw new InvalidOperationException("ui.text.usercode.invalid");
         if (userName.Length == 0)
             throw new InvalidOperationException("ui.text.displaynamecannotbeempty.required");
         if (!TaktRegexHelper.IsDisplayName(userName))
@@ -466,11 +435,9 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         isEnabled = isEnabled == 0 ? 0 : 1;
         if (string.Equals(userCode, TaktPermCodes.UserAdmin, StringComparison.OrdinalIgnoreCase) && isEnabled == 0)
             throw new InvalidOperationException("ui.text.admincannotbedisabled.message");
-        avatar = TaktAvatar.NormalizeAndStore(userName, avatar);
+        avatar = TaktAvatar.NormalizeAndStore(userCode, avatar);
 
-        var db = _dbContext;
-        db.EnsureLogTables();
-        var existing = LoadRows<TaktSerialTxtUser>(x => x.UserCode == userName)
+        var existing = LoadRows<TaktSerialTxtUser>(x => x.UserCode == userCode)
             .FirstOrDefault();
         if (existing is not null && existing.IsDeleted == 0)
             throw new InvalidOperationException("ui.text.useralreadyexists.message" + userCode);
@@ -485,6 +452,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
             existing.SortOrder = NextSort<TaktSerialTxtUser>();
             existing.IsDeleted = 0;
             existing.DeletedBy = null;
+            existing.DeletedIpAddr = null;
             existing.DeletedAt = null;
             existing.UpdatedBy = TaktActor.Stamp(CurrentUser);
             existing.UpdatedAt = DateTime.Now;
@@ -551,8 +519,6 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
             throw new InvalidOperationException("ui.text.email.invalid");
         isEnabled = isEnabled == 0 ? 0 : 1;
 
-        var db = _dbContext;
-        db.EnsureLogTables();
         var user = LoadRows<TaktSerialTxtUser>(x => x.IsDeleted == 0 && x.Id == id)
             .FirstOrDefault()
             ?? throw new InvalidOperationException("ui.text.userdoesnotexist.message");
@@ -587,8 +553,6 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     internal void DeleteUser(long id)
     {
         Demand(TaktPermCodes.ActionUserDelete);
-        var db = _dbContext;
-        db.EnsureLogTables();
         var user = LoadRows<TaktSerialTxtUser>(x => x.IsDeleted == 0 && x.Id == id)
             .FirstOrDefault()
             ?? throw new InvalidOperationException("ui.text.userdoesnotexist.message");
@@ -603,7 +567,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         user.UpdatedBy = TaktActor.Stamp(CurrentUser);
         user.UpdatedAt = DateTime.Now;
         UpdateRow(user);
-        SoftDeleteUserRoles(db, user.UserCode);
+        SoftDeleteUserRoles(user.UserCode);
         TaktAvatar.DeleteFiles(user.UserCode);
     }
 
@@ -642,11 +606,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         isEnabled = isEnabled == 0 ? 0 : 1;
         if (TaktUserRoles.IsKnown(roleCode))
             throw new InvalidOperationException("ui.text.builtinrolescannotbeadded.message" + roleCode);
-        if (string.Equals(roleCode, TaktUserRoles.Super, StringComparison.OrdinalIgnoreCase) && isEnabled == 0)
-            throw new InvalidOperationException("ui.text.thesuperuserrolecannotbedeactivated.message");
 
-        var db = _dbContext;
-        db.EnsureLogTables();
         var existing = LoadRows<TaktSerialTxtRole>(x => x.RoleCode == roleCode)
             .FirstOrDefault();
         if (existing is not null && existing.IsDeleted == 0)
@@ -658,6 +618,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
             existing.SortOrder = NextSort<TaktSerialTxtRole>();
             existing.IsDeleted = 0;
             existing.DeletedBy = null;
+            existing.DeletedIpAddr = null;
             existing.DeletedAt = null;
             existing.UpdatedBy = TaktActor.Stamp(CurrentUser);
             existing.UpdatedAt = DateTime.Now;
@@ -698,8 +659,6 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
             throw new InvalidOperationException("ui.text.rolename.invalid");
         isEnabled = isEnabled == 0 ? 0 : 1;
 
-        var db = _dbContext;
-        db.EnsureLogTables();
         var role = LoadRows<TaktSerialTxtRole>(x => x.IsDeleted == 0 && x.Id == id)
             .FirstOrDefault()
             ?? throw new InvalidOperationException("ui.text.thecharacterdoesntexist.message");
@@ -728,8 +687,6 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     internal void DeleteRole(long id)
     {
         Demand(TaktPermCodes.ActionRoleDelete);
-        var db = _dbContext;
-        db.EnsureLogTables();
         var role = LoadRows<TaktSerialTxtRole>(x => x.IsDeleted == 0 && x.Id == id)
             .FirstOrDefault()
             ?? throw new InvalidOperationException("ui.text.thecharacterdoesntexist.message");
@@ -742,7 +699,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         role.UpdatedBy = TaktActor.Stamp(CurrentUser);
         role.UpdatedAt = DateTime.Now;
         UpdateRow(role);
-        SoftDeleteRoleLinks(db, role.RoleCode);
+        SoftDeleteRoleLinks(role.RoleCode);
         ReloadIfCurrentRole(role.RoleCode);
     }
 
@@ -788,8 +745,6 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
             throw new InvalidOperationException("ui.text.thepermissioncodemustbealllowercaseandha.message");
         isEnabled = isEnabled == 0 ? 0 : 1;
 
-        var db = _dbContext;
-        db.EnsureLogTables();
         var (resolvedParentId, menuLevel) = ResolveParent(parentId, 0);
         var existing = LoadRows<TaktSerialTxtMenu>(x => x.MenuCode == menuCode)
             .FirstOrDefault();
@@ -802,11 +757,13 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
             existing.Permission = permission;
             existing.ParentId = resolvedParentId;
             existing.MenuLevel = menuLevel;
+            existing.MenuPath = BuildMenuPath(resolvedParentId, existing.MenuCode);
             existing.IsLeaf = string.Equals(menuType, TaktMenuTypes.Button, StringComparison.OrdinalIgnoreCase) ? 1 : 0;
             existing.IsEnabled = isEnabled;
             existing.SortOrder = NextSort<TaktSerialTxtMenu>();
             existing.IsDeleted = 0;
             existing.DeletedBy = null;
+            existing.DeletedIpAddr = null;
             existing.DeletedAt = null;
             existing.UpdatedBy = TaktActor.Stamp(CurrentUser);
             existing.UpdatedAt = DateTime.Now;
@@ -822,6 +779,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
             Permission = permission,
             ParentId = resolvedParentId,
             MenuLevel = menuLevel,
+            MenuPath = BuildMenuPath(resolvedParentId, menuCode),
             IsLeaf = string.Equals(menuType, TaktMenuTypes.Button, StringComparison.OrdinalIgnoreCase) ? 1 : 0,
             IsVisible = 1,
             IsBuiltin = 0,
@@ -866,8 +824,6 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
             throw new InvalidOperationException("ui.text.thepermissioncodemustbealllowercaseandha.message");
         isEnabled = isEnabled == 0 ? 0 : 1;
 
-        var db = _dbContext;
-        db.EnsureLogTables();
         var perm = LoadRows<TaktSerialTxtMenu>(x => x.IsDeleted == 0 && x.Id == id)
             .FirstOrDefault()
             ?? throw new InvalidOperationException("ui.text.permissiondoesnotexist.message");
@@ -875,6 +831,8 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         perm.MenuName = menuName;
         perm.MenuType = menuType;
         perm.Permission = permission;
+        if (perm.ParentId != resolvedParentId)
+            perm.MenuPath = BuildMenuPath(resolvedParentId, perm.MenuCode);
         perm.ParentId = resolvedParentId;
         perm.MenuLevel = menuLevel;
         perm.IsLeaf = string.Equals(menuType, TaktMenuTypes.Button, StringComparison.OrdinalIgnoreCase) ? 1 : 0;
@@ -883,6 +841,27 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         perm.UpdatedBy = TaktActor.Stamp(CurrentUser);
         perm.UpdatedAt = DateTime.Now;
         UpdateRow(perm);
+    }
+
+    /// <summary>
+    /// 按父菜单拼出菜单路径。
+    /// </summary>
+    /// <param name="parentId">
+    /// 父菜单 Id。
+    /// </param>
+    /// <param name="menuCode">
+    /// 本菜单编码。
+    /// </param>
+    /// <returns>
+    /// 顶级菜单为本菜单编码，其余为“父菜单编码/本菜单编码”。
+    /// </returns>
+    private string BuildMenuPath(long parentId, string menuCode)
+    {
+        if (parentId == TaktPermCodes.RootParentId)
+            return menuCode;
+        var parent = LoadRows<TaktSerialTxtMenu>(x => x.Id == parentId).FirstOrDefault()
+            ?? throw new InvalidOperationException("ui.text.parentid.invalid");
+        return parent.MenuCode + "/" + menuCode;
     }
 
     /// <summary>
@@ -927,8 +906,6 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     internal void DeleteCatalog(long id)
     {
         Demand(TaktPermCodes.ActionMenuDelete);
-        var db = _dbContext;
-        db.EnsureLogTables();
         var perm = LoadRows<TaktSerialTxtMenu>(x => x.IsDeleted == 0 && x.Id == id)
             .FirstOrDefault()
             ?? throw new InvalidOperationException("ui.text.permissiondoesnotexist.message");
@@ -938,7 +915,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         perm.UpdatedBy = TaktActor.Stamp(CurrentUser);
         perm.UpdatedAt = DateTime.Now;
         UpdateRow(perm);
-        SoftDeleteGrantsByPerm(db, perm.MenuCode);
+        SoftDeleteGrantsByPerm(perm.MenuCode);
         _rbac.Reload();
     }
 
@@ -954,11 +931,9 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     internal void DeleteGrant(long id)
     {
         Demand(TaktPermCodes.ActionRoleMenuDelete);
-        var db = _dbContext;
-        db.EnsureLogTables();
         var grant = LoadRows<TaktSerialTxtRoleMenu>(x => x.IsDeleted == 0 && x.Id == id)
             .FirstOrDefault()
-            ?? throw new InvalidOperationException("ui.text.rolePermsdonotexist.message");
+            ?? throw new InvalidOperationException("ui.text.rolepermsdonotexist.message");
         grant.IsDeleted = 1;
         grant.DeletedBy = TaktActor.Stamp(CurrentUser);
         grant.DeletedAt = DateTime.Now;
@@ -983,8 +958,6 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         if (!_rbac.TryDemand(TaktPermCodes.ActionUserRoleDelete, out var deny))
             throw new InvalidOperationException(deny);
 
-        var db = _dbContext;
-        db.EnsureLogTables();
         var row = LoadRows<TaktSerialTxtUserRole>(x => x.IsDeleted == 0 && x.Id == id)
             .FirstOrDefault()
             ?? throw new InvalidOperationException("ui.text.userroledoesnotexist.message");
@@ -1033,8 +1006,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
             || string.Equals(value, TaktUserRoles.EndUserName, StringComparison.OrdinalIgnoreCase))
             return TaktUserRoles.EndUser;
         if (string.Equals(value, TaktUserRoles.Guest, StringComparison.OrdinalIgnoreCase)
-            || string.Equals(value, TaktUserRoles.GuestName, StringComparison.OrdinalIgnoreCase)
-           )
+            || string.Equals(value, TaktUserRoles.GuestName, StringComparison.OrdinalIgnoreCase))
             return TaktUserRoles.Guest;
         throw new InvalidOperationException("ui.text.theusertypemustbesuperuserguestuserorenduser.message");
     }
@@ -1054,13 +1026,10 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// <summary>
     /// 软删除指定用户的角色用户关联。
     /// </summary>
-    /// <param name="db">
-    /// 数据库上下文。
-    /// </param>
     /// <param name="userName">
     /// 应用用户名。
     /// </param>
-    private void SoftDeleteUserRoles(ITaktDbContext db, string userName)
+    private void SoftDeleteUserRoles(string userName)
     {
         var rows = LoadRows<TaktSerialTxtUserRole>(x => x.IsDeleted == 0 && x.UserCode == userName);
         foreach (var row in rows)
@@ -1077,13 +1046,10 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// <summary>
     /// 软删除指定角色的角色用户与角色菜单。
     /// </summary>
-    /// <param name="db">
-    /// 数据库上下文。
-    /// </param>
     /// <param name="roleCode">
     /// 角色编码。
     /// </param>
-    private void SoftDeleteRoleLinks(ITaktDbContext db, string roleCode)
+    private void SoftDeleteRoleLinks(string roleCode)
     {
         var userRoles = LoadRows<TaktSerialTxtUserRole>(x => x.IsDeleted == 0 && x.RoleCode == roleCode);
         foreach (var row in userRoles)
@@ -1111,13 +1077,10 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// <summary>
     /// 软删除指定菜单编码的角色菜单。
     /// </summary>
-    /// <param name="db">
-    /// 数据库上下文。
-    /// </param>
     /// <param name="menuCode">
     /// 菜单编码。
     /// </param>
-    private void SoftDeleteGrantsByPerm(ITaktDbContext db, string menuCode)
+    private void SoftDeleteGrantsByPerm(string menuCode)
     {
         var grants = LoadRows<TaktSerialTxtRoleMenu>(x => x.IsDeleted == 0 && x.MenuCode == menuCode);
         foreach (var row in grants)
@@ -1134,16 +1097,13 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// <summary>
     /// 校验用户存在且是否启用。
     /// </summary>
-    /// <param name="db">
-    /// 数据库上下文。
-    /// </param>
     /// <param name="userName">
     /// 应用用户名。
     /// </param>
     /// <returns>
     /// 已是否启用的用户。
     /// </returns>
-    private TaktSerialTxtUser RequireEnabledUser(ITaktDbContext db, string userName)
+    private TaktSerialTxtUser RequireEnabledUser(string userName)
     {
         var user = LoadRows<TaktSerialTxtUser>(x => x.IsDeleted == 0 && x.UserCode == userName)
             .FirstOrDefault();
@@ -1157,16 +1117,13 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// <summary>
     /// 校验角色存在且是否启用。
     /// </summary>
-    /// <param name="db">
-    /// 数据库上下文。
-    /// </param>
     /// <param name="roleCode">
     /// 角色编码。
     /// </param>
     /// <returns>
     /// 已是否启用的角色。
     /// </returns>
-    private TaktSerialTxtRole RequireEnabledRole(ITaktDbContext db, string roleCode)
+    private TaktSerialTxtRole RequireEnabledRole(string roleCode)
     {
         var role = LoadRows<TaktSerialTxtRole>(x => x.IsDeleted == 0 && x.RoleCode == roleCode)
             .FirstOrDefault();
@@ -1180,37 +1137,31 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// <summary>
     /// 用角色表填充角色名称。
     /// </summary>
-    /// <param name="db">
-    /// 数据库上下文。
-    /// </param>
     /// <param name="rows">
     /// 角色菜单行。
     /// </param>
-    private void FillGrantRoleNames(ITaktDbContext db, List<TaktSerialTxtRoleMenu> rows)
+    private void FillGrantRoleNames(List<TaktSerialTxtRoleMenu> rows)
     {
-        var names = LoadRoleNames(db);
-        var Perms = LoadRows<TaktSerialTxtMenu>(x => x.IsDeleted == 0)
+        var names = LoadRoleNames();
+        var perms = LoadRows<TaktSerialTxtMenu>(x => x.IsDeleted == 0)
             .GroupBy(x => x.MenuCode, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(x => x.Key, x => x.First().Permission, StringComparer.OrdinalIgnoreCase);
         foreach (var row in rows)
         {
             row.RoleName = names.TryGetValue(row.RoleCode, out var name) ? name : row.RoleCode;
-            row.Permission = Perms.TryGetValue(row.MenuCode, out var permission) ? permission : string.Empty;
+            row.Permission = perms.TryGetValue(row.MenuCode, out var permission) ? permission : string.Empty;
         }
     }
 
     /// <summary>
     /// 用角色表填充角色用户名称。
     /// </summary>
-    /// <param name="db">
-    /// 数据库上下文。
-    /// </param>
     /// <param name="rows">
     /// 角色用户行。
     /// </param>
-    private void FillUserRoleNames(ITaktDbContext db, List<TaktSerialTxtUserRole> rows)
+    private void FillUserRoleNames(List<TaktSerialTxtUserRole> rows)
     {
-        var names = LoadRoleNames(db);
+        var names = LoadRoleNames();
         foreach (var row in rows)
             row.RoleName = names.TryGetValue(row.RoleCode, out var name) ? name : row.RoleCode;
     }
@@ -1218,13 +1169,10 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// <summary>
     /// 读取角色编码到名称。
     /// </summary>
-    /// <param name="db">
-    /// 数据库上下文。
-    /// </param>
     /// <returns>
     /// 角色名称字典。
     /// </returns>
-    private Dictionary<string, string> LoadRoleNames(ITaktDbContext db)
+    private Dictionary<string, string> LoadRoleNames()
         => LoadRows<TaktSerialTxtRole>(x => x.IsDeleted == 0)
             .GroupBy(x => x.RoleCode, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(x => x.Key, x => x.First().RoleName, StringComparer.OrdinalIgnoreCase);
@@ -1232,9 +1180,6 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// <summary>
     /// 写入缺失的角色用户关联，已删除则恢复。
     /// </summary>
-    /// <param name="db">
-    /// 数据库上下文。
-    /// </param>
     /// <param name="userName">
     /// 应用用户名。
     /// </param>
@@ -1244,7 +1189,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// <param name="createdBy">
     /// 创建人。
     /// </param>
-    private void EnsureUserRole(ITaktDbContext db, string userName, string roleCode, string createdBy)
+    private void EnsureUserRole(string userName, string roleCode, string createdBy)
     {
         var existing = LoadRows<TaktSerialTxtUserRole>(x => x.UserCode == userName && x.RoleCode == roleCode)
             .FirstOrDefault();
@@ -1263,6 +1208,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
             return;
         existing.IsDeleted = 0;
         existing.DeletedBy = null;
+        existing.DeletedIpAddr = null;
         existing.DeletedAt = null;
         existing.UpdatedBy = TaktActor.Stamp(createdBy);
         existing.UpdatedAt = DateTime.Now;
@@ -1272,9 +1218,6 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// <summary>
     /// 替换用户的角色关联，保留目标角色。
     /// </summary>
-    /// <param name="db">
-    /// 数据库上下文。
-    /// </param>
     /// <param name="userName">
     /// 应用用户名。
     /// </param>
@@ -1284,7 +1227,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// <param name="updatedBy">
     /// 更新人。
     /// </param>
-    private void ReplaceUserRole(ITaktDbContext db, string userName, string roleCode, string updatedBy)
+    private void ReplaceUserRole(string userName, string roleCode, string updatedBy)
     {
         var rows = LoadRows<TaktSerialTxtUserRole>(x => x.UserCode == userName);
         foreach (var row in rows)
@@ -1295,6 +1238,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
                     continue;
                 row.IsDeleted = 0;
                 row.DeletedBy = null;
+                row.DeletedIpAddr = null;
                 row.DeletedAt = null;
                 row.UpdatedBy = TaktActor.Stamp(updatedBy);
                 row.UpdatedAt = DateTime.Now;
@@ -1326,9 +1270,6 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// <summary>
     /// 替换用户的角色关联，保留已选中角色。
     /// </summary>
-    /// <param name="db">
-    /// 数据库上下文。
-    /// </param>
     /// <param name="userName">
     /// 应用用户名。
     /// </param>
@@ -1339,7 +1280,6 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     /// 更新人。
     /// </param>
     private void ReplaceUserRoles(
-        ITaktDbContext db,
         string userName,
         IReadOnlyList<string> roleCodes,
         string updatedBy)
@@ -1354,6 +1294,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
                     continue;
                 row.IsDeleted = 0;
                 row.DeletedBy = null;
+                row.DeletedIpAddr = null;
                 row.DeletedAt = null;
                 row.UpdatedBy = TaktActor.Stamp(updatedBy);
                 row.UpdatedAt = DateTime.Now;
@@ -1425,19 +1366,6 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
     private void InsertRow<TEntity>(TEntity entity)
         where TEntity : class, new()
         => RepositoryOf<TEntity>().CreateAsync(entity).ConfigureAwait(false).GetAwaiter().GetResult();
-
-    /// <summary>
-    /// 通过通用仓储批量新增实体。
-    /// </summary>
-    /// <typeparam name="TEntity">
-    /// 实体类型。
-    /// </typeparam>
-    /// <param name="entities">
-    /// 实体列表。
-    /// </param>
-    private void InsertRow<TEntity>(List<TEntity> entities)
-        where TEntity : class, new()
-        => RepositoryOf<TEntity>().CreateRangeAsync(entities).ConfigureAwait(false).GetAwaiter().GetResult();
 
     /// <summary>
     /// 通过通用仓储更新实体。
@@ -1561,7 +1489,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         {
             TaktDtoValidator.EnsureValid(dto);
             CreateCatalog(dto.MenuCode, dto.MenuName, dto.MenuType, dto.Permission, dto.ParentId, dto.IsEnabled);
-            StoreBaseFields(x => string.Equals(x.MenuCode, (dto.MenuCode ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase), dto.ExtField, dto.Remark);
+            StoreFormFields(x => string.Equals(x.MenuCode, (dto.MenuCode ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase), dto);
             var code = (dto.MenuCode ?? string.Empty).Trim();
             var entity = _serialTxtPermRepository.GetAllAsync().ConfigureAwait(false).GetAwaiter().GetResult().FirstOrDefault(x => string.Equals(x.MenuCode, code, StringComparison.OrdinalIgnoreCase))
                 ?? throw new InvalidOperationException("ui.text.systemmenudoesnotexist.message" + code);
@@ -1582,7 +1510,7 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         {
             TaktDtoValidator.EnsureValid(dto);
             SaveCatalog(dto.Id, dto.MenuName, dto.MenuType, dto.Permission, dto.ParentId, dto.IsEnabled);
-            StoreBaseFields(x => x.Id == dto.Id, dto.ExtField, dto.Remark);
+            StoreFormFields(x => x.Id == dto.Id, dto);
             return (_serialTxtPermRepository.GetByIdAsync(dto.Id).GetAwaiter().GetResult())?.Adapt<TaktSerialTxtMenuDto>() ?? throw new InvalidOperationException("ui.text.permissiondoesnotexist.message");
         });
 
@@ -1655,6 +1583,39 @@ public sealed class TaktSerialTxtMenuService : ITaktSerialTxtMenuService
         var list = await _serialTxtPermRepository.GetListForExportAsync(predicate).ConfigureAwait(false);
         return TaktExcelHelper.BuildExport(list.Adapt<List<TaktSerialTxtMenuExportDto>>(), sheetName, fileName);
     }
+    /// <summary>
+    /// 写入新增、编辑窗体补充的字段。
+    /// </summary>
+    /// <param name="match">
+    /// 定位已保存行的条件。
+    /// </param>
+    /// <param name="dto">
+    /// 窗体提交的内容。
+    /// </param>
+    /// <remarks>
+    /// 排序号大于 0 时采用录入值，否则保留自动编号。
+    /// 多语言键、图标、路由路径、是否可见为 null 时保留原值。
+    /// </remarks>
+    private void StoreFormFields(Func<TaktSerialTxtMenu, bool> match, TaktSerialTxtMenuCreateDto dto)
+    {
+        var entity = _serialTxtPermRepository.GetListAsync(x => true, true).GetAwaiter().GetResult().FirstOrDefault(match);
+        if (entity is null)
+            return;
+
+        if (dto.SortOrder > 0)
+            entity.SortOrder = dto.SortOrder;
+        if (dto.I18nKey is not null)
+            entity.I18nKey = dto.I18nKey.Trim();
+        if (dto.Icon is not null)
+            entity.Icon = dto.Icon.Trim();
+        if (dto.RoutePath is not null)
+            entity.RoutePath = dto.RoutePath.Trim();
+        if (dto.IsVisible is not null)
+            entity.IsVisible = dto.IsVisible.Value;
+        entity.ApplyBaseFields(dto.ExtField, dto.Remark);
+        _serialTxtPermRepository.UpdateAsync(entity).GetAwaiter().GetResult();
+    }
+
     /// <summary>
     /// 保存扩展字段和备注。
     /// </summary>

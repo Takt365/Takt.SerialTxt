@@ -122,59 +122,82 @@
               <FontIcon Glyph="&#xE946;" FontSize="16" />
             </Button>
           </controls:TaktButtonGroup>
-          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Stretch" Width="320" Spacing="8" Margin="0,40,0,0">
-            <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.welcome.label'}" Style="{StaticResource TitleTextBlockStyle}" HorizontalAlignment="Center" Margin="0,0,0,16" />
-            <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.usercode.label'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-            <Grid>
-              <TextBox
-                  x:Name="txtUserName"
-                  Text="{x:Bind ViewModel.UserName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                  TextAlignment="Left"
-                  HorizontalContentAlignment="Left"
-                  Padding="32,8,12,8"
-                  PlaceholderText="{loc:TaktDynamicResource Key='ui.text.usercode.placeholder'}"
-                  ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.usercode.hint'}"
-                  PreviewKeyDown="OnLoginEnterKeyDown" />
-              <Viewbox
-                  Width="16"
-                  Height="16"
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Stretch" Width="320" Spacing="16" Margin="0,40,0,0">
+            <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.welcome.label'}" Style="{StaticResource TitleTextBlockStyle}" HorizontalAlignment="Center" Margin="0,0,0,8" />
+            <StackPanel>
+              <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.usercode.label'}" Margin="0,0,0,8" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+              <Grid>
+                <TextBox
+                    x:Name="txtUserName"
+                    Text="{x:Bind ViewModel.UserName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    TextAlignment="Left"
+                    HorizontalContentAlignment="Left"
+                    Padding="32,8,12,8"
+                    PlaceholderText="{loc:TaktDynamicResource Key='ui.text.usercode.placeholder'}"
+                    ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.usercode.hint'}"
+                    PreviewKeyDown="OnLoginEnterKeyDown" />
+                <Viewbox
+                    Width="16"
+                    Height="16"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    Margin="10,0,0,0"
+                    IsHitTestVisible="False"
+                    Stretch="Uniform">
+                  <SymbolIcon Symbol="Contact" />
+                </Viewbox>
+              </Grid>
+              <TextBlock x:Name="tbUserNameError" Text="{x:Bind ViewModel.UserNameError, Mode=OneWay}" Visibility="{x:Bind ViewModel.HasUserNameError, Mode=OneWay}" FontSize="12" Margin="0,4,0,0" TextWrapping="WrapWholeWords" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+            </StackPanel>
+            <StackPanel>
+              <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.systemuser.label'}" Margin="0,0,0,8" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+              <Grid>
+                <TextBox x:Name="txtSystemUserName"
+                    Text="{x:Bind ViewModel.SystemUserName, Mode=OneWay}"
+                    IsReadOnly="True"
+                    IsEnabled="False"
+                    TextAlignment="Left"
+                    HorizontalContentAlignment="Left"
+                    Padding="32,8,12,8"
+                    PreviewKeyDown="OnLoginEnterKeyDown" />
+                <Viewbox
+                    Width="16"
+                    Height="16"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    Margin="10,0,0,0"
+                    IsHitTestVisible="False"
+                    Stretch="Uniform">
+                  <FontIcon Glyph="&#xEC4E;" FontSize="16" />
+                </Viewbox>
+              </Grid>
+              <TextBlock x:Name="tbSystemUserError" Text="{x:Bind ViewModel.SystemUserError, Mode=OneWay}" Visibility="{x:Bind ViewModel.HasSystemUserError, Mode=OneWay}" FontSize="12" Margin="0,4,0,0" TextWrapping="WrapWholeWords" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+            </StackPanel>
+            <StackPanel>
+              <CheckBox x:Name="chkRememberLoginUser"
+                  Content="{loc:TaktDynamicResource Key='ui.text.rememberloginuser.label'}"
+                  IsChecked="{x:Bind ViewModel.RememberLoginUser, Mode=TwoWay}"
                   HorizontalAlignment="Left"
-                  VerticalAlignment="Center"
-                  Margin="10,0,0,0"
-                  IsHitTestVisible="False"
-                  Stretch="Uniform">
-                <SymbolIcon Symbol="Contact" />
-              </Viewbox>
-            </Grid>
-            <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.systemuser.label'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-            <Grid>
-              <TextBox x:Name="txtSystemUserName"
-                  Text="{x:Bind ViewModel.SystemUserName, Mode=OneWay}"
-                  IsReadOnly="True"
-                  IsEnabled="False"
-                  TextAlignment="Left"
-                  HorizontalContentAlignment="Left"
-                  Padding="32,8,12,8"
-                  PreviewKeyDown="OnLoginEnterKeyDown" />
-              <Viewbox
-                  Width="16"
-                  Height="16"
-                  HorizontalAlignment="Left"
-                  VerticalAlignment="Center"
-                  Margin="10,0,0,0"
-                  IsHitTestVisible="False"
-                  Stretch="Uniform">
-                <FontIcon Glyph="&#xEC4E;" FontSize="16" />
-              </Viewbox>
-            </Grid>
-            <CheckBox x:Name="chkRememberLoginUser"
-                Content="{loc:TaktDynamicResource Key='ui.text.rememberloginuser.label'}"
-                IsChecked="{x:Bind ViewModel.RememberLoginUser, Mode=TwoWay}"
-                HorizontalAlignment="Left"
-                Margin="0,8,0,0"
-                MinHeight="32"
-                ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.rememberloginuser.hint'}" />
-            <TextBlock Text="{x:Bind ViewModel.StatusText, Mode=OneWay}" TextWrapping="WrapWholeWords" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                  MinHeight="32"
+                  ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.rememberloginuser.hint'}" />
+              <Grid x:Name="grdRememberReminder" ColumnSpacing="6" Margin="0,4,0,0" Visibility="{x:Bind ViewModel.RememberLoginUser, Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE946;" FontSize="14" VerticalAlignment="Top" Margin="0,1,0,0" Foreground="{ThemeResource TaktReminderTextBrush}" />
+                <TextBlock x:Name="tbRememberReminder" Grid.Column="1" Text="{loc:TaktDynamicResource Key='ui.text.rememberloginuserchecked.message'}" FontSize="12" TextWrapping="WrapWholeWords" Foreground="{ThemeResource TaktReminderTextBrush}" />
+              </Grid>
+              <Grid x:Name="grdRememberWarning" ColumnSpacing="6" Margin="0,4,0,0" Visibility="{x:Bind ViewModel.HasCancelledRememberLoginUser, Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE7BA;" FontSize="14" VerticalAlignment="Top" Margin="0,1,0,0" Foreground="{ThemeResource TaktWarningTextBrush}" />
+                <TextBlock x:Name="tbRememberWarning" Grid.Column="1" Text="{loc:TaktDynamicResource Key='ui.text.rememberloginusercancelled.message'}" FontSize="12" FontWeight="SemiBold" TextWrapping="WrapWholeWords" Foreground="{ThemeResource TaktWarningTextBrush}" />
+              </Grid>
+            </StackPanel>
+            <TextBlock x:Name="tbStatus" Text="{x:Bind ViewModel.StatusText, Mode=OneWay}" Visibility="{x:Bind ViewModel.HasStatusText, Mode=OneWay}" TextWrapping="WrapWholeWords" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8" Margin="0,8,0,0">
               <Button x:Name="btnCancel" Command="{x:Bind ViewModel.CancelCommand}" Style="{StaticResource CancelButtonStyle}" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.cancellogin.hint'}" MinWidth="96">
         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">

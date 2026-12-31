@@ -253,9 +253,9 @@ public static class TaktRegexHelper
     /// 权限编码正则。
     /// </summary>
     /// <remarks>
-    /// 单独的 *，或以 dir:、menu:、btn: 开头的小写冒号分段；末段可为 *。
+    /// 以 dir:、menu:、btn: 开头的小写冒号分段。
     /// </remarks>
-    public const string PermCodePattern = @"^(?:\*|(?:dir|menu|btn):[a-z0-9_-]+(?::[a-z0-9_-]+)+(?::\*)?)$";
+    public const string PermCodePattern = @"^(?:dir|menu|btn):[a-z0-9_-]+(?::[a-z0-9_-]+)+$";
 
     /// <summary>
     /// 判断权限编码是否符合正则。
@@ -473,9 +473,9 @@ public static class TaktRegexHelper
     /// 翻译键正则。
     /// </summary>
     /// <remarks>
-    /// 全小写 ui.text.{名称}.{后缀}，至少四段。
+    /// 全小写。界面键为 ui.text.{名称}.{后缀}，至少四段；实体、字典、语言键以 entity.、dict.、culture. 开头，至少三段。
     /// </remarks>
-    public const string TransKeyPattern = @"^ui\.text\.[a-z0-9]+(?:\.[a-z0-9_-]+){1,}$";
+    public const string TransKeyPattern = @"^(?:ui\.text\.[a-z0-9]+(?:\.[a-z0-9_]+)+|(?:entity|dict|culture)(?:\.[a-z0-9_]+){2,})$";
 
     /// <summary>
     /// 判断翻译键是否符合正则。

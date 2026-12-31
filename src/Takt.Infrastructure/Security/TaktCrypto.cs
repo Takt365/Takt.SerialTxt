@@ -85,13 +85,13 @@ public static class TaktCrypto
     /// 密文原文。
     /// </param>
     /// <returns>
-    /// 解密结果。日志只使用 Status / CipherLength / PlainLength。
+    /// 解密结果。日志只使用 Status，不记录密文与明文长度。
     /// </returns>
     public static TaktCryptoUnprotectResult UnprotectDetailed(string? cipherText)
     {
         if (TaktStringHelper.IsNullOrWhiteSpace(cipherText))
         {
-            Log.Error("BouncyCastle 解密：密文为空");
+            Log.Error("配置密码解密：密文为空");
             return TaktCryptoUnprotectResult.Missing();
         }
 
@@ -99,7 +99,7 @@ public static class TaktCrypto
         if (text.StartsWith(Prefix, StringComparison.Ordinal))
             return UnprotectBc(text);
 
-        Log.Error("BouncyCastle 解密：密文不是 BC1 格式 密文长度={Len}", text.Length);
+        Log.Error("配置密码解密：密文格式无效");
         return TaktCryptoUnprotectResult.InvalidCipher(text.Length);
     }
 
@@ -161,13 +161,13 @@ public static class TaktCrypto
         }
         catch (FormatException ex)
         {
-            Log.Error(ex, "BouncyCastle 解密：BC1 密文不是合法 Base64 密文长度={Len}", text.Length);
+            Log.Error(ex, "配置密码解密：密文格式无效");
             return TaktCryptoUnprotectResult.InvalidCipher(text.Length);
         }
 
         if (packed.Length <= NonceSize)
         {
-            Log.Error("BouncyCastle 解密：BC1 密文长度不足 密文长度={Len}", text.Length);
+            Log.Error("配置密码解密：密文格式无效");
             return TaktCryptoUnprotectResult.InvalidCipher(text.Length);
         }
 
@@ -183,16 +183,16 @@ public static class TaktCrypto
             var value = Encoding.UTF8.GetString(output, 0, len);
             if (value.Length == 0)
             {
-                Log.Error("BouncyCastle 解密成功但明文为空 密文长度={Len}", text.Length);
+                Log.Error("配置密码解密：明文为空");
                 return TaktCryptoUnprotectResult.EmptyPlain(text.Length);
             }
 
-            Log.Information("BouncyCastle 解密成功 密文长度={CipherLen} 明文长度={PlainLen}", text.Length, value.Length);
+            Log.Information("配置密码解密成功");
             return TaktCryptoUnprotectResult.Ok(value, text.Length);
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "BouncyCastle 解密失败 密文长度={Len}", text.Length);
+            Log.Error(ex, "配置密码解密失败");
             return TaktCryptoUnprotectResult.DecryptFailed(text.Length);
         }
     }
@@ -236,7 +236,7 @@ public static class TaktCrypto
 }
 
 /// <summary>
-/// BouncyCastle 解密结果。日志只使用 Status / CipherLength / PlainLength。
+/// BouncyCastle 解密结果。日志只使用 Status，不记录密文与明文长度。
 /// </summary>
 public sealed class TaktCryptoUnprotectResult
 {

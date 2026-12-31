@@ -452,7 +452,7 @@ try {
 
         $env:TAKT_DOCS_SCREENSHOT = "1"
         $p = Start-Process -FilePath $exe -WorkingDirectory $exeDir -PassThru -ArgumentList "--docs-screenshot"
-        [void](Wait-Id $p.Id "txtUserName" 30)
+        [void](Wait-Id $p.Id "txtUserName" 240)
         Start-Sleep -Seconds 1
         Invoke-Capture -ProcessId $p.Id -CaptureScript $capture -OutputPath (Join-Path $langDir "login.png") -Title ""
         Write-Output "CAPTURED $lang login -> $(Join-Path $langDir 'login.png')"

@@ -95,7 +95,7 @@ public static class TaktThemeHelper
     /// 待显示对话框。
     /// </param>
     /// <remarks>
-    /// 同时挂钩按钮图标和右上角标题栏关闭。显示前套用命令按钮样式，模板就绪后按文案补图标。
+    /// 同时挂钩按钮图标；统一消息框以外的对话框另挂右上角标题栏关闭。显示前套用命令按钮样式，模板就绪后按文案补图标。
     /// </remarks>
     public static void ApplyToContentDialog(ContentDialog dialog)
     {

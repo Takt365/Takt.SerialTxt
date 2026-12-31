@@ -22,6 +22,7 @@ namespace Takt.Models.Constants;
 /// 固定字典：IsBuiltin、IsDefault、IsEnabled、IsGranted 用 <see cref="TaktFlagDict"/>，高级查询单选，新增编辑开关；
 /// OperStatusText、ResultText 用 <see cref="TaktResultDict"/>，单选；
 /// UserTypeName 用 <see cref="TaktUserRoles.UserTypeNames"/>，MenuTypeName 用 <see cref="TaktMenuTypes.Names"/>，下拉按钮。
+/// DateFormat、CurrencyCode、Calendar、Module 分别用日期格式、货币、历法、翻译模块字典，下拉按钮。
 /// 只登记取值固定且数量少的代码字典。用户、角色、仕向、运输方式等数据表字段不用选择器，按文本模糊查询。
 /// </remarks>
 public static class TaktQueryDicts
@@ -44,11 +45,47 @@ public static class TaktQueryDicts
         true);
 
     /// <summary>
+    /// 日期格式字典。
+    /// </summary>
+    /// <remarks>
+    /// 新增、编辑与高级查询均用下拉按钮。
+    /// </remarks>
+    public static readonly TaktQueryDict DateFormatDict = new(TaktDateFormatDict.Options, false);
+
+    /// <summary>
+    /// 货币字典。
+    /// </summary>
+    /// <remarks>
+    /// 新增、编辑与高级查询均用下拉按钮。
+    /// </remarks>
+    public static readonly TaktQueryDict CurrencyDict = new(TaktCurrencyDict.Options, false);
+
+    /// <summary>
+    /// 历法字典。
+    /// </summary>
+    /// <remarks>
+    /// 新增、编辑与高级查询均用下拉按钮。
+    /// </remarks>
+    public static readonly TaktQueryDict CalendarDict = new(TaktCalendarDict.Options, false);
+
+    /// <summary>
+    /// 翻译模块字典。
+    /// </summary>
+    /// <remarks>
+    /// 新增、编辑与高级查询均用下拉按钮。
+    /// </remarks>
+    public static readonly TaktQueryDict TransModuleDict = new(TaktTransModuleDict.Options, false);
+
+    /// <summary>
     /// 固定字典。
     /// </summary>
     private static readonly Dictionary<string, TaktQueryDict> Fixed = new(StringComparer.Ordinal)
     {
         ["IsBuiltin"] = FlagDict,
+        ["DateFormat"] = DateFormatDict,
+        ["CurrencyCode"] = CurrencyDict,
+        ["Calendar"] = CalendarDict,
+        ["Module"] = TransModuleDict,
         ["IsDefault"] = FlagDict,
         ["IsEnabled"] = FlagDict,
         ["IsGranted"] = FlagDict,

@@ -11,6 +11,7 @@
 // ========================================
 
 using FluentValidation;
+using Takt.Models.Constants;
 using Takt.Models.Dtos.Auth;
 using Takt.Models.Helpers;
 using Takt.Models.Security;
@@ -52,17 +53,17 @@ public sealed class TaktSerialTxtCultureCreateValidator : AbstractValidator<Takt
             .NotEmpty().WithMessage("ui.text.dateformat.required")
             .MaximumLength(50).WithMessage("ui.text.dateformat.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.dateformatcontainsspecialcharacter.invalid")
-            .Matches(TaktRegexHelper.DateFormatPattern).WithMessage("ui.text.dateformat.invalid");
+            .Must(value => string.IsNullOrEmpty(value) || TaktDateFormatDict.Contains(value)).WithMessage("ui.text.dateformat.invalid");
         RuleFor(x => x.CurrencyCode)
             .NotEmpty().WithMessage("ui.text.currencycode.required")
             .MaximumLength(10).WithMessage("ui.text.currencycode.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.currencycodecontainsspecialcharacter.invalid")
-            .Matches(TaktRegexHelper.CurrencyCodePattern).WithMessage("ui.text.currencycode.invalid");
+            .Must(value => string.IsNullOrEmpty(value) || TaktCurrencyDict.Contains(value)).WithMessage("ui.text.currencycode.invalid");
         RuleFor(x => x.Calendar)
             .NotEmpty().WithMessage("ui.text.calendar.required")
             .MaximumLength(50).WithMessage("ui.text.calendar.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.calendarcontainsspecialcharacter.invalid")
-            .Matches(TaktRegexHelper.CalendarPattern).WithMessage("ui.text.calendar.invalid");
+            .Must(value => string.IsNullOrEmpty(value) || TaktCalendarDict.Contains(value)).WithMessage("ui.text.calendar.invalid");
         RuleFor(x => x.IsDefault)
             .InclusiveBetween(0, 1).WithMessage("ui.text.n012.invalid");
         RuleFor(x => x.IsBuiltin)
@@ -112,17 +113,17 @@ public sealed class TaktSerialTxtCultureUpdateValidator : AbstractValidator<Takt
             .NotEmpty().WithMessage("ui.text.dateformat.required")
             .MaximumLength(50).WithMessage("ui.text.dateformat.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.dateformatcontainsspecialcharacter.invalid")
-            .Matches(TaktRegexHelper.DateFormatPattern).WithMessage("ui.text.dateformat.invalid");
+            .Must(value => string.IsNullOrEmpty(value) || TaktDateFormatDict.Contains(value)).WithMessage("ui.text.dateformat.invalid");
         RuleFor(x => x.CurrencyCode)
             .NotEmpty().WithMessage("ui.text.currencycode.required")
             .MaximumLength(10).WithMessage("ui.text.currencycode.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.currencycodecontainsspecialcharacter.invalid")
-            .Matches(TaktRegexHelper.CurrencyCodePattern).WithMessage("ui.text.currencycode.invalid");
+            .Must(value => string.IsNullOrEmpty(value) || TaktCurrencyDict.Contains(value)).WithMessage("ui.text.currencycode.invalid");
         RuleFor(x => x.Calendar)
             .NotEmpty().WithMessage("ui.text.calendar.required")
             .MaximumLength(50).WithMessage("ui.text.calendar.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.calendarcontainsspecialcharacter.invalid")
-            .Matches(TaktRegexHelper.CalendarPattern).WithMessage("ui.text.calendar.invalid");
+            .Must(value => string.IsNullOrEmpty(value) || TaktCalendarDict.Contains(value)).WithMessage("ui.text.calendar.invalid");
         RuleFor(x => x.IsDefault)
             .InclusiveBetween(0, 1).WithMessage("ui.text.n012.invalid");
         RuleFor(x => x.IsBuiltin)
@@ -174,17 +175,17 @@ public sealed class TaktSerialTxtCultureImportValidator : AbstractValidator<Takt
             .NotEmpty().WithMessage("ui.text.dateformat.required")
             .MaximumLength(50).WithMessage("ui.text.dateformat.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.dateformatcontainsspecialcharacter.invalid")
-            .Matches(TaktRegexHelper.DateFormatPattern).WithMessage("ui.text.dateformat.invalid");
+            .Must(value => string.IsNullOrEmpty(value) || TaktDateFormatDict.Contains(value)).WithMessage("ui.text.dateformat.invalid");
         RuleFor(x => x.CurrencyCode)
             .NotEmpty().WithMessage("ui.text.currencycode.required")
             .MaximumLength(10).WithMessage("ui.text.currencycode.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.currencycodecontainsspecialcharacter.invalid")
-            .Matches(TaktRegexHelper.CurrencyCodePattern).WithMessage("ui.text.currencycode.invalid");
+            .Must(value => string.IsNullOrEmpty(value) || TaktCurrencyDict.Contains(value)).WithMessage("ui.text.currencycode.invalid");
         RuleFor(x => x.Calendar)
             .NotEmpty().WithMessage("ui.text.calendar.required")
             .MaximumLength(50).WithMessage("ui.text.calendar.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.calendarcontainsspecialcharacter.invalid")
-            .Matches(TaktRegexHelper.CalendarPattern).WithMessage("ui.text.calendar.invalid");
+            .Must(value => string.IsNullOrEmpty(value) || TaktCalendarDict.Contains(value)).WithMessage("ui.text.calendar.invalid");
         RuleFor(x => x.IsDefault)
             .InclusiveBetween(0, 1).WithMessage("ui.text.n012.invalid");
         RuleFor(x => x.IsBuiltin)

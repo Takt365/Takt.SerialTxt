@@ -27,23 +27,23 @@ public interface ITaktSerialTxtTranslationService
     /// </summary>
     /// <remarks>
     /// 数据库尚未加载时使用 TaktTranslationSeed。
-    /// 登录后 EnsureAndLoad 使用数据库行；非简体且仍为原文的库值保留种子译文。
+    /// 登录后 Load 使用数据库行。
     /// </remarks>
     void PrepareLocalCatalog();
 
     /// <summary>
-    /// 建表并加载翻译缓存。
+    /// 从数据库加载翻译缓存。
     /// </summary>
     /// <param name="userName">
     /// 应用用户名。
     /// </param>
-    void EnsureAndLoad(string userName);
+    void Load(string userName);
 
     /// <summary>
     /// 翻译表是否已在登录后装入。
     /// </summary>
     /// <remarks>
-    /// EnsureAndLoad 成功进入后为 true。登录前为 false，界面读取登录前资源文件。
+    /// Load 成功后为 true。登录前为 false，界面读取登录前资源文件。
     /// </remarks>
     bool IsDatabaseLoaded { get; }
 
@@ -53,13 +53,10 @@ public interface ITaktSerialTxtTranslationService
     /// <param name="transKey">
     /// 翻译键。
     /// </param>
-    /// <param name="fallback">
-    /// 缺省原文。
-    /// </param>
     /// <returns>
-    /// 翻译值或 fallback。
+    /// 翻译值；全部没有时为翻译键。
     /// </returns>
-    string GetText(string transKey, string fallback);
+    string GetText(string transKey);
 
     /// <summary>
     /// 按指定语言取文案。
@@ -70,13 +67,10 @@ public interface ITaktSerialTxtTranslationService
     /// <param name="transKey">
     /// 翻译键。
     /// </param>
-    /// <param name="fallback">
-    /// 缺省原文。
-    /// </param>
     /// <returns>
-    /// 翻译值或 fallback。
+    /// 翻译值；全部没有时为翻译键。
     /// </returns>
-    string GetText(string cultureCode, string transKey, string fallback);
+    string GetText(string cultureCode, string transKey);
 
     /// <summary>
     /// 分页查询。

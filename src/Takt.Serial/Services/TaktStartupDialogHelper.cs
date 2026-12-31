@@ -17,6 +17,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Takt.Models.Common;
+using Takt.Models.Enums;
 using Takt.Models.Helpers;
 using Takt.Serial.Controls;
 using Takt.Serial.Localization;
@@ -28,8 +29,7 @@ namespace Takt.Serial.Services;
 /// 启动阶段消息框：登录窗尚未打开时，用独立宿主窗显示说明。
 /// </summary>
 /// <remarks>
-/// 关闭按钮文案为关闭，样式为 CloseButtonStyle。
-/// 密码重绑成功后在本窗提示重新打开程序，标题栏不显示最小化、最大化和关闭，点确定关闭本窗。
+/// 启动错误与密码重绑成功提示使用统一消息框，不显示最小化、最大化和关闭，点确定关闭本窗。
 /// 需重新加密的密码在同一个对话框中一次输入。
 /// 本窗先读取操作系统界面语言，译文始终与操作系统语言一致。
 /// 译文取自四语言资源文件，不读翻译表。
@@ -88,52 +88,13 @@ internal static class TaktStartupDialogHelper
     /// <returns>
     /// 对话框关闭后完成的任务。
     /// </returns>
-    public static async Task ShowErrorAsync(string title, string message)
+    public static Task ShowErrorAsync(string title, string message)
     {
         ApplyOsUiCulture();
-        var host = new Window();
-        var root = new Grid
-        {
-            Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent)
-        };
-        host.Content = root;
-        host.Title = StartupText(title);
-        TaktWindowPlacementHelper.CenterOnWorkArea(host.AppWindow, 560, 320);
-        host.Activate();
-        await WaitLoadedAsync(root);
-        if (root.XamlRoot is null)
-            return;
-
-        var dialog = new ContentDialog
-        {
-            XamlRoot = root.XamlRoot,
-            Title = StartupText(TaktStringHelper.IsNullOrWhiteSpace(title) ? "ui.text.error.error" : title.Trim()),
-            Content = new ScrollViewer
-            {
-                Content = new TextBlock
-                {
-                    Text = TaktStringHelper.IsNullOrWhiteSpace(message) ? string.Empty : StartupText(message.Trim()),
-                    TextWrapping = TextWrapping.WrapWholeWords,
-                    IsTextSelectionEnabled = true
-                },
-                MaxHeight = 360
-            },
-            CloseButtonText = StartupText("ui.text.close.message"),
-            DefaultButton = ContentDialogButton.Close
-        };
-        if (Application.Current?.Resources.TryGetValue("CloseButtonStyle", out var styleObj) == true
-            && styleObj is Style style)
-            dialog.CloseButtonStyle = style;
-        TaktThemeHelper.ApplyToContentDialog(dialog);
-        TaktButtonIcons.Attach(dialog);
-        try
-        {
-            await TaktContentDialogHelper.ShowAsync(dialog);
-        }
-        finally
-        {
-            TaktWindowCloseHelper.TryClose(host);
-        }
+        var body = TaktDialogLayout.CreateFailureBody(
+            TaktDialogLayout.BuildErrorLines(StartupText(title), StartupText(message)),
+            320);
+        return ShowHostAsync(SeedText(TaktDialogLayout.WarningTitle), TaktDialogIcon.Error, body);
     }
 
     /// <summary>
@@ -143,77 +104,80 @@ internal static class TaktStartupDialogHelper
     /// 窗口标题。
     /// </param>
     /// <param name="message">
-    /// 成功说明，例如请重新打开程序。
+    /// 成功说明。
+    /// </param>
+    /// <param name="note">
+    /// 注意事项，例如请重新打开程序，以红色显示在正文下方；可空。
+    /// </param>
+    /// <returns>
+    /// 窗口关闭后完成的任务。
+    /// </returns>
+    public static Task ShowInfoAsync(string title, string message, string? note = null)
+    {
+        ApplyOsUiCulture();
+        var titleText = StartupText(TaktStringHelper.IsNullOrWhiteSpace(title) ? TaktDialogLayout.InfoTitle : title.Trim());
+        var body = TaktDialogLayout.CreateBody(TaktDialogLayout.SplitLines(StartupText(message)), StartupText(note), 320);
+        return ShowHostAsync(titleText, TaktDialogIcon.Info, body);
+    }
+
+    /// <summary>
+    /// 用独立窗口显示统一消息框，等待用户点确定。
+    /// </summary>
+    /// <param name="title">
+    /// 已翻译的标题。
+    /// </param>
+    /// <param name="icon">
+    /// 左侧图标类别。
+    /// </param>
+    /// <param name="body">
+    /// 消息正文。
     /// </param>
     /// <returns>
     /// 窗口关闭后完成的任务。
     /// </returns>
     /// <remarks>
-    /// 正文和确定按钮直接放在本窗，不依赖 ContentDialog。
-    /// 标题栏不显示最小化、最大化和关闭，点确定关闭本窗。
+    /// 内容与应用内消息框相同。窗口不显示系统标题栏按钮，高度随内容，只能点确定关闭。
     /// </remarks>
-    public static async Task ShowInfoAsync(string title, string message)
+    private static async Task ShowHostAsync(string title, TaktDialogIcon icon, UIElement body)
     {
-        ApplyOsUiCulture();
+        const int width = 520;
         var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var confirmed = false;
-        var host = new Window();
-        var titleText = StartupText(TaktStringHelper.IsNullOrWhiteSpace(title) ? "ui.text.success.success" : title.Trim());
-        var bodyText = TaktStringHelper.IsNullOrWhiteSpace(message) ? string.Empty : StartupText(message.Trim());
-        var okText = StartupText("ui.text.ok.message");
-        var okHint = StartupText("ui.text.ok.hint");
-
-        var tbMessage = new TextBlock
+        var host = new Window { Title = title };
+        var commands = TaktDialogCommandBar.Create(
+            SeedText("ui.text.ok.message"),
+            SeedText("ui.text.ok.hint"),
+            cancelText: null);
+        var frame = TaktMessageBox.CreateFrame(title, icon, body, commands);
+        var isDark = TaktThemeHelper.Current == ElementTheme.Dark;
+        frame.Background = new SolidColorBrush(isDark ? Windows.UI.Color.FromArgb(255, 44, 44, 44) : Microsoft.UI.Colors.White);
+        var root = new ContentControl
         {
-            Name = "tbMessage",
-            Text = bodyText,
-            TextWrapping = TextWrapping.WrapWholeWords,
-            IsTextSelectionEnabled = true,
-            VerticalAlignment = VerticalAlignment.Center
+            Content = frame,
+            IsTabStop = false,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            VerticalContentAlignment = VerticalAlignment.Stretch,
+            Foreground = new SolidColorBrush(isDark ? Microsoft.UI.Colors.White : Windows.UI.Color.FromArgb(255, 31, 31, 31))
         };
-        var btnOk = new Button
-        {
-            Name = "btnOk",
-            Content = okText,
-            MinWidth = 96,
-            MinHeight = 36,
-            HorizontalAlignment = HorizontalAlignment.Right
-        };
-        ToolTipService.SetToolTip(btnOk, okHint);
-        if (Application.Current?.Resources.TryGetValue("PrimaryButtonStyle", out var styleObj) == true
-            && styleObj is Style style)
-            btnOk.Style = style;
-        TaktButtonIcons.Apply(btnOk, okText);
-
-        var grdRoot = new Grid
-        {
-            Name = "grdRoot",
-            Padding = new Thickness(24),
-            RowSpacing = 24
-        };
-        grdRoot.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        grdRoot.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        Grid.SetRow(tbMessage, 0);
-        Grid.SetRow(btnOk, 1);
-        grdRoot.Children.Add(tbMessage);
-        grdRoot.Children.Add(btnOk);
-
-        host.Content = grdRoot;
-        host.Title = titleText;
+        host.Content = root;
         TaktThemeHelper.Register(host);
-        ApplyStartupBackground(grdRoot);
         if (host.AppWindow.Presenter is OverlappedPresenter presenter)
         {
             presenter.IsMaximizable = false;
             presenter.IsMinimizable = false;
             presenter.IsResizable = false;
+            presenter.SetBorderAndTitleBar(true, false);
         }
 
-        TaktWindowPlacementHelper.CenterOnWorkArea(host.AppWindow, 560, 240);
+        var scale = GetDpiForWindow(WindowNative.GetWindowHandle(host)) / 96.0;
+        if (scale <= 0)
+            scale = 1;
+        TaktWindowPlacementHelper.CenterOnWorkArea(host.AppWindow, (int)(width * scale), (int)(200 * scale));
         HideCaptionButtons(host);
+        commands.Bind(root, CloseHost);
         host.AppWindow.Closing += OnHostClosing;
         host.Closed += OnHostClosed;
-        btnOk.Click += OnOkClick;
+        root.Loaded += OnRootLoaded;
         host.Activate();
         HideCaptionButtons(host);
         try
@@ -225,20 +189,37 @@ internal static class TaktStartupDialogHelper
             confirmed = true;
             host.AppWindow.Closing -= OnHostClosing;
             host.Closed -= OnHostClosed;
-            btnOk.Click -= OnOkClick;
+            root.Loaded -= OnRootLoaded;
             TaktWindowCloseHelper.TryClose(host);
+        }
+
+        /// <summary>
+        /// 内容加载后按实际高度调整窗口并聚焦确定按钮。
+        /// </summary>
+        /// <param name="sender">
+        /// 窗口根元素。
+        /// </param>
+        /// <param name="e">
+        /// 加载参数。
+        /// </param>
+        void OnRootLoaded(object sender, RoutedEventArgs e)
+        {
+            frame.Measure(new Windows.Foundation.Size(width, double.PositiveInfinity));
+            var ratio = root.XamlRoot?.RasterizationScale ?? scale;
+            var borderWidth = host.AppWindow.Size.Width - host.AppWindow.ClientSize.Width;
+            var borderHeight = host.AppWindow.Size.Height - host.AppWindow.ClientSize.Height;
+            TaktWindowPlacementHelper.CenterOnWorkArea(
+                host.AppWindow,
+                (int)Math.Ceiling(width * ratio) + borderWidth,
+                (int)Math.Ceiling(frame.DesiredSize.Height * ratio) + borderHeight);
+            frame.InvalidateMeasure();
+            commands.PrimaryButton.Focus(FocusState.Programmatic);
         }
 
         /// <summary>
         /// 点确定后关闭本窗。
         /// </summary>
-        /// <param name="sender">
-        /// 确定按钮。
-        /// </param>
-        /// <param name="e">
-        /// 点击参数。
-        /// </param>
-        void OnOkClick(object sender, RoutedEventArgs e)
+        void CloseHost()
         {
             confirmed = true;
             closed.TrySetResult();
@@ -301,9 +282,9 @@ internal static class TaktStartupDialogHelper
             Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent)
         };
         host.Content = root;
-        host.Title = SeedText("ui.text.bindlocalpasswords.title");
+        host.Title = SeedText("ui.text.dialogbindpassword.title");
         TaktThemeHelper.Register(host);
-        var height = Math.Min(640, 280 + (fields.Count * 88));
+        var height = Math.Min(720, 360 + (fields.Count * 88));
         TaktWindowPlacementHelper.CenterOnWorkArea(host.AppWindow, 560, height);
         host.Activate();
         await WaitLoadedAsync(root);
@@ -314,12 +295,13 @@ internal static class TaktStartupDialogHelper
         var error = new TextBlock
         {
             TextWrapping = TextWrapping.WrapWholeWords,
-            Visibility = Visibility.Collapsed
+            Visibility = Visibility.Collapsed,
+            Foreground = TaktDialogLayout.ResolveNoteBrush()
         };
         var panel = new StackPanel { Spacing = 12 };
         panel.Children.Add(new TextBlock
         {
-            Text = SeedText("ui.text.bindlocalpasswords.message"),
+            Text = SeedText("ui.text.dialogbindpassword.message"),
             TextWrapping = TextWrapping.WrapWholeWords
         });
         foreach (var field in fields)
@@ -340,10 +322,11 @@ internal static class TaktStartupDialogHelper
         }
 
         panel.Children.Add(error);
+        panel.Children.Add(TaktDialogLayout.CreateNote(SeedText("ui.text.dialogbindpassworddone.message")));
         var dialog = new ContentDialog
         {
             XamlRoot = root.XamlRoot,
-            Title = SeedText("ui.text.bindlocalpasswords.title"),
+            Title = SeedText("ui.text.dialogbindpassword.title"),
             Content = new ScrollViewer
             {
                 Content = panel,
@@ -587,22 +570,16 @@ internal static class TaktStartupDialogHelper
     private static extern bool SetWindowPos(nint hWnd, nint hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
 
     /// <summary>
-    /// 给启动提示窗套上当前主题背景。
+    /// 读取窗口所在显示器的 DPI。
     /// </summary>
-    /// <param name="root">
-    /// 窗口根元素。
+    /// <param name="hwnd">
+    /// 窗口句柄。
     /// </param>
-    private static void ApplyStartupBackground(Panel root)
-    {
-        if (Application.Current?.Resources.TryGetValue("ApplicationPageBackgroundThemeBrush", out var brushObj) == true
-            && brushObj is Brush brush)
-        {
-            root.Background = brush;
-            return;
-        }
-
-        root.Background = new SolidColorBrush(Microsoft.UI.Colors.White);
-    }
+    /// <returns>
+    /// DPI，96 表示 100% 缩放。
+    /// </returns>
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(nint hwnd);
 
     /// <summary>
     /// 等待宿主根元素完成加载，以便取得 XamlRoot。

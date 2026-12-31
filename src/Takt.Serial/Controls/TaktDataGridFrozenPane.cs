@@ -579,13 +579,8 @@ internal static class TaktDataGridFrozenPane
     /// <param name="summaryBar">
     /// 合计行宿主。
     /// </param>
-    /// <param name="panelShift">
-    /// 旧的整行平移，冻结后保持为 0。
-    /// </param>
-    public static void ApplySummary(DataGrid? grid, Panel? summary, FrameworkElement? summaryBar, TranslateTransform? panelShift)
+    public static void ApplySummary(DataGrid? grid, Panel? summary, FrameworkElement? summaryBar)
     {
-        if (panelShift is not null)
-            panelShift.X = 0;
         if (grid is null || summary is null || summaryBar is null || summaryBar.ActualWidth <= 0)
             return;
 

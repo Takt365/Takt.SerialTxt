@@ -89,7 +89,7 @@ public sealed class TaktSerialJob
 
         try
         {
-            var result = _serialService.Run(_page.AppendExecutionLog);
+            var result = _serialService.Run(_page.AppendRunLog);
             if (result.Skipped)
             {
                 DeferBusy(result.Message.TrimEnd('。') + "ui.text.postpone.fragment"
@@ -103,8 +103,8 @@ public sealed class TaktSerialJob
             _operLogService.Write("serial", nameof(TaktSerialJob), JsonConvert.SerializeObject(TaskLog(), JsonOptions), JsonConvert.SerializeObject(summaries, JsonOptions), failed ? string.Join(Environment.NewLine, summaries.Where((_, i) => result.Files[i].Status == "ui.text.failed.error")) : string.Empty, !failed, (int)watch.ElapsedMilliseconds, true, _runtime.InitDb);
 
             result.Message += failed
-                ? "ui.text.operlogandfileloghavebeenwrittenseethelo.error"
-                : "ui.text.operlogandfileloghavebeenwritten.message";
+                ? "ui.text.operlogfilelogwritten.error"
+                : "ui.text.operlogfilelogwritten.message";
             _ui.Post(() => _page.ShowScheduled(result));
         }
         catch (Exception ex)

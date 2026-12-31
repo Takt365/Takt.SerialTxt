@@ -31,6 +31,15 @@ public sealed class TaktSerialTxtOperLogCreateValidator : AbstractValidator<Takt
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
+        RuleFor(x => x.OperModule)
+            .MaximumLength(100).WithMessage("ui.text.logfieldlength.invalid")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.logfield.invalid");
+        RuleFor(x => x.OperUser)
+            .MaximumLength(200).WithMessage("ui.text.logfieldlength.invalid")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.logfield.invalid");
+        RuleFor(x => x.OperIp)
+            .MaximumLength(200).WithMessage("ui.text.logfieldlength.invalid")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.logfield.invalid");
         RuleFor(x => x.OperType)
             .NotEmpty().WithMessage("ui.text.operationtypecannotbeempty.required")
             .MaximumLength(40).WithMessage("ui.text.n40.invalid")
@@ -76,6 +85,15 @@ public sealed class TaktSerialTxtOperLogUpdateValidator : AbstractValidator<Takt
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
+        RuleFor(x => x.OperModule)
+            .MaximumLength(100).WithMessage("ui.text.logfieldlength.invalid")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.logfield.invalid");
+        RuleFor(x => x.OperUser)
+            .MaximumLength(200).WithMessage("ui.text.logfieldlength.invalid")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.logfield.invalid");
+        RuleFor(x => x.OperIp)
+            .MaximumLength(200).WithMessage("ui.text.logfieldlength.invalid")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.logfield.invalid");
         RuleFor(x => x.OperType)
             .NotEmpty().WithMessage("ui.text.operationtypecannotbeempty.required")
             .MaximumLength(40).WithMessage("ui.text.n40.invalid")
@@ -123,6 +141,15 @@ public sealed class TaktSerialTxtOperLogImportValidator : AbstractValidator<Takt
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkcontainsspecialcharacterspleaserev.invalid");
+        RuleFor(x => x.OperModule)
+            .MaximumLength(100).WithMessage("ui.text.logfieldlength.invalid")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.logfield.invalid");
+        RuleFor(x => x.OperUser)
+            .MaximumLength(200).WithMessage("ui.text.logfieldlength.invalid")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.logfield.invalid");
+        RuleFor(x => x.OperIp)
+            .MaximumLength(200).WithMessage("ui.text.logfieldlength.invalid")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.logfield.invalid");
         RuleFor(x => x.OperType)
             .NotEmpty().WithMessage("ui.text.operationtypecannotbeempty.required")
             .MaximumLength(40).WithMessage("ui.text.n40.invalid")

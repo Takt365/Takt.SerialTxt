@@ -9,7 +9,7 @@
   <data name="ui.text.bindlocalpasswords.message" xml:space="preserve"><value>Passwords in the installer were encrypted under another computer&apos;s Windows user, so the current user cannot decrypt them. Enter all required passwords in this dialog. The program will re-encrypt them with the current Windows user and write them back to the configuration. After success, reopen the program.</value></data>
   <data name="ui.text.bindlocalpasswords.title" xml:space="preserve"><value>Bind local passwords</value></data>
   <data name="ui.text.bindlocalpasswordscancelled.error" xml:space="preserve"><value>Password re-encryption was cancelled. The current Windows user cannot decrypt the packaged secrets.</value></data>
-  <data name="ui.text.brandslogan.label" xml:space="preserve"><value>Calculate takt · Balance the line · Stabilize production</value></data>
+  <data name="ui.text.brandslogan.label" xml:space="preserve"><value>Takt · Balance · Stability</value></data>
   <data name="ui.text.cancel.hint" xml:space="preserve"><value>Discard the current action and close</value></data>
   <data name="ui.text.cancel.label" xml:space="preserve"><value>Cancel</value></data>
   <data name="ui.text.close.message" xml:space="preserve"><value>Close</value></data>
@@ -25,10 +25,10 @@
   <data name="ui.text.databasepassword.placeholder" xml:space="preserve"><value>Enter the database password</value></data>
   <data name="ui.text.databasepassword.required" xml:space="preserve"><value>Enter the database password.</value></data>
   <data name="ui.text.osandprocessarchitecture.message" xml:space="preserve"><value>{Os} / process {Process}</value></data>
-  <data name="ui.text.Ecnmailpassword.hint" xml:space="preserve"><value>Enter the engineering-change mail password to re-encrypt with the current Windows user</value></data>
-  <data name="ui.text.Ecnmailpassword.label" xml:space="preserve"><value>Engineering-change mail password</value></data>
-  <data name="ui.text.Ecnmailpassword.placeholder" xml:space="preserve"><value>Enter the engineering-change mail password</value></data>
-  <data name="ui.text.Ecnmailpassword.required" xml:space="preserve"><value>Enter the engineering-change mail password.</value></data>
+  <data name="ui.text.ecnmailpassword.hint" xml:space="preserve"><value>Enter the engineering-change mail password to re-encrypt with the current Windows user</value></data>
+  <data name="ui.text.ecnmailpassword.label" xml:space="preserve"><value>Engineering-change mail password</value></data>
+  <data name="ui.text.ecnmailpassword.placeholder" xml:space="preserve"><value>Enter the engineering-change mail password</value></data>
+  <data name="ui.text.ecnmailpassword.required" xml:space="preserve"><value>Enter the engineering-change mail password.</value></data>
   <data name="ui.text.error.error" xml:space="preserve"><value>Error</value></data>
   <data name="ui.text.ftppassword.hint" xml:space="preserve"><value>Enter the FTP password to re-encrypt with the current Windows user</value></data>
   <data name="ui.text.ftppassword.label" xml:space="preserve"><value>FTP password</value></data>
@@ -51,10 +51,12 @@
   <data name="ui.text.ok.hint" xml:space="preserve"><value>Confirm and close this dialog</value></data>
   <data name="ui.text.ok.message" xml:space="preserve"><value>OK</value></data>
   <data name="ui.text.passwordinput.title" xml:space="preserve"><value>Password input</value></data>
-  <data name="ui.text.Permsloaded.success" xml:space="preserve"><value>System menus loaded</value></data>
-  <data name="ui.text.pleaseenterausername.required" xml:space="preserve"><value>Please enter a username.</value></data>
+  <data name="ui.text.permsloaded.success" xml:space="preserve"><value>System menus loaded</value></data>
+  <data name="ui.text.enterusercode.required" xml:space="preserve"><value>Please enter a valid user code.</value></data>
   <data name="ui.text.rememberloginuser.hint" xml:space="preserve"><value>Fill in this user code automatically next time</value></data>
   <data name="ui.text.rememberloginuser.label" xml:space="preserve"><value>Remember Me</value></data>
+  <data name="ui.text.rememberloginuserchecked.message" xml:space="preserve"><value>User code will auto-fill on next startup</value></data>
+  <data name="ui.text.rememberloginusercancelled.message" xml:space="preserve"><value>Must re-enter user code on next startup</value></data>
   <data name="ui.text.reopenafterlocalpasswords.message" xml:space="preserve"><value>All passwords passed verification. Click OK, then reopen the program</value></data>
   <data name="ui.text.rolesloaded.success" xml:space="preserve"><value>Roles loaded</value></data>
   <data name="ui.text.runtime.label" xml:space="preserve"><value>Runtime</value></data>
@@ -79,7 +81,7 @@
   <data name="ui.text.usercode.label" xml:space="preserve"><value>User Code</value></data>
   <data name="ui.text.usercode.placeholder" xml:space="preserve"><value>Please enter a user code</value></data>
   <data name="ui.text.userinformation.title" xml:space="preserve"><value>User information</value></data>
-  <data name="ui.text.username.invalid" xml:space="preserve"><value>Username format is invalid.</value></data>
+  <data name="ui.text.usercode.invalid" xml:space="preserve"><value>User code format is invalid.</value></data>
   <data name="ui.text.userverified.success" xml:space="preserve"><value>User verified</value></data>
   <data name="ui.text.userverifiedsigninuser.message" xml:space="preserve"><value>User verified Sign inUser</value></data>
   <data name="ui.text.versionversion.message" xml:space="preserve"><value>Version {Version}</value></data>
@@ -89,4 +91,11 @@
   <data name="ui.text.changes.fragment" xml:space="preserve"><value>the changes</value></data>
   <data name="ui.text.discardandclose.hint" xml:space="preserve"><value>Discard {Action} and close</value></data>
   <data name="ui.text.cancelandclose.hint" xml:space="preserve"><value>Cancel {Action} and close</value></data>
+  <data name="ui.text.dialoginfo.title" xml:space="preserve"><value>Information</value></data>
+  <data name="ui.text.dialogwarning.title" xml:space="preserve"><value>Warning</value></data>
+  <data name="ui.text.dialogpasswordsverified.success" xml:space="preserve"><value>All passwords verified</value></data>
+  <data name="ui.text.dialogreopenprogram.message" xml:space="preserve"><value>Click OK, then reopen the program.</value></data>
+  <data name="ui.text.dialogbindpassword.title" xml:space="preserve"><value>Bind</value></data>
+  <data name="ui.text.dialogbindpassword.message" xml:space="preserve"><value>Passwords in the installer were encrypted under another computer&apos;s Windows user, so the current user cannot decrypt them. Enter all required passwords here. They will be re-encrypted with the current Windows user and saved to the configuration.</value></data>
+  <data name="ui.text.dialogbindpassworddone.message" xml:space="preserve"><value>Reopen the program after binding succeeds.</value></data>
 </root>

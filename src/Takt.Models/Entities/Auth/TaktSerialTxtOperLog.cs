@@ -28,6 +28,30 @@ namespace Takt.Models.Entities.Auth;
 public class TaktSerialTxtOperLog : TaktAuditEntityBase
 {
     /// <summary>
+    /// 操作模块。
+    /// </summary>
+    [SugarColumn(ColumnName = "OperModule", ColumnDescription = "操作模块", Length = 100, ColumnDataType = "nvarchar", IsNullable = true)]
+    public string? OperModule { get; set; }
+
+    /// <summary>
+    /// 操作用户。
+    /// </summary>
+    [SugarColumn(ColumnName = "OperUser", ColumnDescription = "操作用户", Length = 200, ColumnDataType = "nvarchar", IsNullable = true)]
+    public string? OperUser { get; set; }
+
+    /// <summary>
+    /// 操作 IP。
+    /// </summary>
+    [SugarColumn(ColumnName = "OperIp", ColumnDescription = "操作 IP", Length = 200, ColumnDataType = "nvarchar", IsNullable = true)]
+    public string? OperIp { get; set; }
+
+    /// <summary>
+    /// 操作时间。
+    /// </summary>
+    [SugarColumn(ColumnName = "OperTime", ColumnDescription = "操作时间", ColumnDataType = "datetime", IsNullable = true)]
+    public DateTime? OperTime { get; set; }
+
+    /// <summary>
     /// 操作类型。
     /// </summary>
     /// <remarks>

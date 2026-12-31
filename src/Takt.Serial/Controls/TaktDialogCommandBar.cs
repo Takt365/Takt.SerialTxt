@@ -33,6 +33,9 @@ internal sealed class TaktDialogCommandBar
     /// </summary>
     private const double CommandMinHeight = 36;
 
+    private Action? _close;
+    private Func<bool>? _canAcceptPrimary;
+
     /// <summary>
     /// 初始化底栏。
     /// </summary>
@@ -204,65 +207,132 @@ internal sealed class TaktDialogCommandBar
     public void Bind(ContentDialog dialog, Func<bool>? canAcceptPrimary = null)
     {
         ArgumentNullException.ThrowIfNull(dialog);
-        PrimaryButton.Click += (_, _) => TryAcceptPrimary(dialog, canAcceptPrimary);
+        Bind(dialog, dialog.Hide, canAcceptPrimary);
+    }
+
+    /// <summary>
+    /// 把点击与回车绑定到对话框或独立窗口。主按钮校验失败时保持打开。
+    /// </summary>
+    /// <param name="host">
+    /// 接收回车键的宿主元素。
+    /// </param>
+    /// <param name="close">
+    /// 关闭宿主的方法。
+    /// </param>
+    /// <param name="canAcceptPrimary">
+    /// 主按钮提交前校验；返回 false 则不关闭。
+    /// </param>
+    public void Bind(UIElement host, Action close, Func<bool>? canAcceptPrimary = null)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(close);
+        _close = close;
+        _canAcceptPrimary = canAcceptPrimary;
+        PrimaryButton.Click += OnPrimaryClick;
         if (CancelButton is not null)
-        {
-            CancelButton.Click += (_, _) =>
-            {
-                Result = ContentDialogResult.None;
-                dialog.Hide();
-            };
-        }
-
+            CancelButton.Click += OnCancelClick;
         if (SecondaryButton is not null)
+            SecondaryButton.Click += OnSecondaryClick;
+        host.KeyDown += OnHostKeyDown;
+    }
+
+    /// <summary>
+    /// 把按钮改为靠右紧排，供统一消息框使用。
+    /// </summary>
+    /// <returns>
+    /// 取消、次按钮、主按钮依次靠右排列的按钮行。
+    /// </returns>
+    public StackPanel ArrangeRight()
+    {
+        Footer.Children.Clear();
+        var row = new StackPanel
         {
-            SecondaryButton.Click += (_, _) =>
-            {
-                Result = ContentDialogResult.Secondary;
-                dialog.Hide();
-            };
+            Name = "pnlMessageBoxCommands",
+            Orientation = Orientation.Horizontal,
+            Spacing = 12,
+            HorizontalAlignment = HorizontalAlignment.Right
+        };
+        foreach (var button in new[] { CancelButton, SecondaryButton, PrimaryButton })
+        {
+            if (button is null)
+                continue;
+            button.HorizontalAlignment = HorizontalAlignment.Center;
+            row.Children.Add(button);
         }
 
-        dialog.KeyDown += (_, args) => OnDialogKeyDown(dialog, canAcceptPrimary, args);
+        return row;
+    }
+
+    /// <summary>
+    /// 点主按钮后校验并关闭。
+    /// </summary>
+    /// <param name="sender">
+    /// 主按钮。
+    /// </param>
+    /// <param name="e">
+    /// 点击参数。
+    /// </param>
+    private void OnPrimaryClick(object sender, RoutedEventArgs e)
+        => TryAcceptPrimary();
+
+    /// <summary>
+    /// 点取消后关闭。
+    /// </summary>
+    /// <param name="sender">
+    /// 取消按钮。
+    /// </param>
+    /// <param name="e">
+    /// 点击参数。
+    /// </param>
+    private void OnCancelClick(object sender, RoutedEventArgs e)
+    {
+        Result = ContentDialogResult.None;
+        _close?.Invoke();
+    }
+
+    /// <summary>
+    /// 点次按钮后关闭。
+    /// </summary>
+    /// <param name="sender">
+    /// 次按钮。
+    /// </param>
+    /// <param name="e">
+    /// 点击参数。
+    /// </param>
+    private void OnSecondaryClick(object sender, RoutedEventArgs e)
+    {
+        Result = ContentDialogResult.Secondary;
+        _close?.Invoke();
     }
 
     /// <summary>
     /// 回车提交主按钮。
     /// </summary>
-    /// <param name="dialog">
-    /// 目标对话框。
-    /// </param>
-    /// <param name="canAcceptPrimary">
-    /// 主按钮提交前校验。
+    /// <param name="sender">
+    /// 宿主元素。
     /// </param>
     /// <param name="args">
     /// 按键参数。
     /// </param>
-    private void OnDialogKeyDown(ContentDialog dialog, Func<bool>? canAcceptPrimary, KeyRoutedEventArgs args)
+    private void OnHostKeyDown(object sender, KeyRoutedEventArgs args)
     {
         if (args.Key != VirtualKey.Enter)
             return;
 
-        TryAcceptPrimary(dialog, canAcceptPrimary);
+        TryAcceptPrimary();
         args.Handled = true;
     }
 
     /// <summary>
-    /// 校验通过后关闭对话框并记为主按钮结果。
+    /// 校验通过后关闭宿主并记为主按钮结果。
     /// </summary>
-    /// <param name="dialog">
-    /// 目标对话框。
-    /// </param>
-    /// <param name="canAcceptPrimary">
-    /// 主按钮提交前校验。
-    /// </param>
-    private void TryAcceptPrimary(ContentDialog dialog, Func<bool>? canAcceptPrimary)
+    private void TryAcceptPrimary()
     {
-        if (canAcceptPrimary is not null && !canAcceptPrimary())
+        if (_canAcceptPrimary is not null && !_canAcceptPrimary())
             return;
 
         Result = ContentDialogResult.Primary;
-        dialog.Hide();
+        _close?.Invoke();
     }
 
     /// <summary>

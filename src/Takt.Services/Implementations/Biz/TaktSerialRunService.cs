@@ -149,7 +149,6 @@ public sealed class TaktSerialRunService : ITaktSerialService
     private readonly ITaktMailClient _mail;
     private readonly TaktSerialOptions _serialOptions;
     private readonly TaktDbOptions _dbOptions;
-    private readonly ITaktDbContext _dbContext;
     private readonly ITaktRepository<TaktSerialTxt> _serialTxtRepository;
     private readonly ITaktRepository<TaktSerialTxtFileLog> _fileLogRepository;
     private readonly TaktRuntimeSettings _runtime;
@@ -183,9 +182,6 @@ public sealed class TaktSerialRunService : ITaktSerialService
     /// <param name="dbOptions">
     /// 数据库选项。
     /// </param>
-    /// <param name="dbContext">
-    /// 全局唯一数据上下文。
-    /// </param>
     /// <param name="runtime">
     /// 运行时连接。
     /// </param>
@@ -205,7 +201,7 @@ public sealed class TaktSerialRunService : ITaktSerialService
         ITaktFtpClient ftp,
         ITaktMailClient mail,
         TaktSerialOptions serialOptions,
-        TaktDbOptions dbOptions, ITaktDbContext dbContext,
+        TaktDbOptions dbOptions,
         TaktRuntimeSettings runtime,
         ITaktHostInfoService hostInfoService,
         ITaktXmlConfig config,
@@ -219,7 +215,6 @@ public sealed class TaktSerialRunService : ITaktSerialService
         _mail = mail;
         _serialOptions = serialOptions;
         _dbOptions = dbOptions;
-        _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
         _runtime = runtime;
         _hostInfoService = hostInfoService;
     }
@@ -747,9 +742,6 @@ public sealed class TaktSerialRunService : ITaktSerialService
         if (TaktStringHelper.IsNullOrWhiteSpace(_dbOptions.ConnectionString))
             throw new InvalidOperationException("ui.text.thedatabaseconnectionstringcannotbeempty.required");
 
-        var db = _dbContext;
-        db.InitDb(_dbOptions.InitDb);
-        db.EnsureLogTables();
         if (rows.Count == 0)
         {
             Log.Information("Takt_Wpf_SerialTxt 本次无定长行，不写入");
@@ -1514,9 +1506,6 @@ public sealed class TaktSerialRunService : ITaktSerialService
         try
         {
             var host = _hostInfoService.GetCurrent();
-            var db = _dbContext;
-            db.InitDb(_dbOptions.InitDb);
-            db.EnsureLogTables();
             _fileLogRepository.CreateAsync(new TaktSerialTxtFileLog
             {
                 RemoteFileName = remoteFileName,

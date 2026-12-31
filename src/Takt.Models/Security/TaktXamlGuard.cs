@@ -68,7 +68,7 @@ public static partial class TaktXamlGuard
         if (!TaktSecurityRuntime.Current.XamlInjectionProtection)
             return;
         if (HasInjection(text))
-            throw new InvalidOperationException(fieldName + "包含不允许的界面标记。");
+            throw new InvalidOperationException(Takt.Models.Common.TaktUiRuntime.Fill("ui.text.inputuimarkup.invalid", ("field", fieldName)));
     }
 
     /// <summary>

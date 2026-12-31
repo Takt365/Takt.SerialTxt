@@ -227,8 +227,7 @@ public static class TaktCultureFormat
         var name = calendar.Trim();
         foreach (var item in culture.OptionalCalendars)
         {
-            if (!string.Equals(item.GetType().Name, name, StringComparison.OrdinalIgnoreCase)
-                && !string.Equals(item.GetType().Name.Replace("Calendar", string.Empty, StringComparison.OrdinalIgnoreCase), name, StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(item.GetType().Name, name, StringComparison.OrdinalIgnoreCase))
                 continue;
 
             culture.DateTimeFormat.Calendar = item;

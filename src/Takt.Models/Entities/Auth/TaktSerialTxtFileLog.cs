@@ -4,7 +4,7 @@
 // 文件名称：TaktSerialTxtFileLog.cs
 // 创建时间：2026-12-15
 // 创建人：Takt365(Cursor AI)
-// 功能描述：sndta.txt 处理日志，对应数据表 Takt_Wpf_SerialTxt_FileLog。
+// 功能描述：sndta.txt 文件日志，对应数据表 Takt_Wpf_SerialTxt_FileLog。
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -18,14 +18,14 @@ using Takt.Models.Entities.Auth;
 namespace Takt.Models.Entities.Auth;
 
 /// <summary>
-/// sndta.txt 处理日志（SerialTxtFileLog）。
+/// sndta.txt 文件日志（SerialTxtFileLog）。
 /// </summary>
 /// <remarks>
 /// 表名：Takt_Wpf_SerialTxt_FileLog。
 /// InitDb 开启时与 Takt_Wpf_SerialTxt、Takt_Wpf_SerialTxt_OperLog、权限表、多语言表一起 CodeFirst。
 /// DTASSET_SCANNER_ALL、DTASSET_SCANNER_UP、DTASSET_INVMB 不参与建表。
 /// </remarks>
-[SugarTable("Takt_Wpf_SerialTxt_FileLog", "成品序号文件日志")]
+[SugarTable("Takt_Wpf_SerialTxt_FileLog", "文件日志表")]
 public class TaktSerialTxtFileLog : TaktAuditEntityBase
 {
     /// <summary>

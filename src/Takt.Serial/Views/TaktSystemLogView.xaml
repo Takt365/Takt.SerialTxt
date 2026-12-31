@@ -5,7 +5,7 @@
      文件名称：TaktSystemLogView.xaml
      创建时间：2026-12-22
      创建人：Takt365(Cursor AI)
-     功能描述：系统日志页：操作日志、运行日志与文件日志多标签。
+     功能描述：系统日志页：登录日志、操作日志、文件日志、执行日志多标签。
 
      版权信息：Copyright (c) 2026 Takt All rights reserved.
      免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -20,7 +20,66 @@
     xmlns:grid="using:CommunityToolkit.WinUI.UI.Controls"
     xmlns:tables="using:Takt.Serial.Controls">
   <tabs:TaktSelectorTabs x:Name="tabLog">
-    <tabs:TaktSelectorTab x:Name="tbiOperLog" Header="{loc:TaktDynamicResource Key='ui.text.operationlog.title'}" Hint="{loc:TaktDynamicResource Key='ui.text.operationlog.hint'}">
+    <tabs:TaktSelectorTab x:Name="tbiLoginLog" Header="{loc:TaktDynamicResource Key='ui.text.loginlog.title'}" Hint="{loc:TaktDynamicResource Key='ui.text.loginlog.hint'}">
+      <tables:TaktDataTable
+          Padding="8"
+          QueryLabel="{loc:TaktDynamicResource Key='ui.text.keywords.message'}"
+          PlaceholderText="{loc:TaktDynamicResource Key='ui.text.logkeyword.placeholder'}"
+          Keyword="{Binding Keyword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+          QueryCommand="{Binding SearchLoginCommand}"
+          ResetCommand="{Binding ResetLoginCommand}"
+          RefreshCommand="{Binding ReloadLoginCommand}"
+          PagedSource="{Binding LoginLogs}">
+        <tables:TaktDataTable.ToolbarContent>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button x:Name="btnExportLogin" Command="{Binding ExportLoginCommand}" Style="{StaticResource ExportButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.export.hint'}">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <FontIcon Glyph="&#xEDE1;" FontSize="16" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.export.label'}" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="btnDeleteLogin7" Command="{Binding DeleteLoginCommand}" CommandParameter="7" Style="{StaticResource DangerButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.deletelog7.hint'}">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <SymbolIcon Symbol="Delete" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.deletelog7.label'}" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="btnDeleteLogin30" Command="{Binding DeleteLoginCommand}" CommandParameter="30" Style="{StaticResource DangerButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.deletelog30.hint'}">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <SymbolIcon Symbol="Delete" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.deletelog30.label'}" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="btnDeleteLoginAll" Command="{Binding DeleteLoginCommand}" CommandParameter="0" Style="{StaticResource DangerButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.deletelogall.hint'}">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <SymbolIcon Symbol="Delete" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.deletelogall.label'}" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </tables:TaktDataTable.ToolbarContent>
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.id.label'}" Binding="{Binding Id}" Width="*" MinWidth="70" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.loginat.label'}" Binding="{Binding LoginAt}" Width="*" MinWidth="140" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.usercode.label'}" Binding="{Binding UserCode}" Width="*" MinWidth="100" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.logintype.label'}" Binding="{Binding LoginType}" Width="*" MinWidth="100" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.loginstatus.label'}" Binding="{Binding LoginStatusText}" Width="*" MinWidth="80" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.loginmessage.label'}" Binding="{Binding LoginMessage}" Width="2*" MinWidth="180" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.loginip.label'}" Binding="{Binding LoginIp}" Width="*" MinWidth="120" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.logoutat.label'}" Binding="{Binding LogoutAt}" Width="*" MinWidth="140" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.elapsedms.label'}" Binding="{Binding ElapsedMs}" Width="*" MinWidth="80" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.systemuser.label'}" Binding="{Binding SystemUser}" Width="*" MinWidth="120" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.machinename.label'}" Binding="{Binding MachineName}" Width="*" MinWidth="100" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.hostname.label'}" Binding="{Binding HostName}" Width="*" MinWidth="100" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.macaddr.label'}" Binding="{Binding MacAddr}" Width="*" MinWidth="120" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.systeminfo.label'}" Binding="{Binding SystemInfo}" Width="*" MinWidth="140" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.osuiculture.label'}" Binding="{Binding OsUiCulture}" Width="*" MinWidth="80" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.cpuid.label'}" Binding="{Binding CpuId}" Width="*" MinWidth="140" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.framework.label'}" Binding="{Binding Framework}" Width="*" MinWidth="100" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.appversion.label'}" Binding="{Binding AppVersion}" Width="*" MinWidth="80" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.sessionid.label'}" Binding="{Binding SessionId}" Width="*" MinWidth="140" />
+      </tables:TaktDataTable>
+    </tabs:TaktSelectorTab>
+    <tabs:TaktSelectorTab x:Name="tbiOperLog" Header="{loc:TaktDynamicResource Key='ui.text.operlog.title'}" Hint="{loc:TaktDynamicResource Key='ui.text.operlog.hint'}">
       <tables:TaktDataTable
           Padding="8"
           QueryLabel="{loc:TaktDynamicResource Key='ui.text.keywords.message'}"
@@ -31,15 +90,38 @@
           RefreshCommand="{Binding ReloadOperCommand}"
           PagedSource="{Binding OperLogs}">
         <tables:TaktDataTable.ToolbarContent>
-          <Button x:Name="btnExportOper" Command="{Binding ExportOperCommand}" Style="{StaticResource ExportButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.export.hint'}">
-            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
-              <FontIcon Glyph="&#xEDE1;" FontSize="16" VerticalAlignment="Center" />
-              <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.export.label'}" />
-            </StackPanel>
-          </Button>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button x:Name="btnExportOper" Command="{Binding ExportOperCommand}" Style="{StaticResource ExportButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.export.hint'}">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <FontIcon Glyph="&#xEDE1;" FontSize="16" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.export.label'}" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="btnDeleteOper7" Command="{Binding DeleteOperCommand}" CommandParameter="7" Style="{StaticResource DangerButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.deletelog7.hint'}">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <SymbolIcon Symbol="Delete" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.deletelog7.label'}" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="btnDeleteOper30" Command="{Binding DeleteOperCommand}" CommandParameter="30" Style="{StaticResource DangerButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.deletelog30.hint'}">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <SymbolIcon Symbol="Delete" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.deletelog30.label'}" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="btnDeleteOperAll" Command="{Binding DeleteOperCommand}" CommandParameter="0" Style="{StaticResource DangerButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.deletelogall.hint'}">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <SymbolIcon Symbol="Delete" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.deletelogall.label'}" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
         </tables:TaktDataTable.ToolbarContent>
         <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.primarykeyid.message'}" Binding="{Binding Id}" Width="*" MinWidth="70" />
-        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.creationtime.message'}" Binding="{Binding CreatedAt}" Width="*" MinWidth="140" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.opertime.label'}" Binding="{Binding OperTime}" Width="*" MinWidth="140" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.opermodule.label'}" Binding="{Binding OperModule}" Width="*" MinWidth="140" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.operuser.label'}" Binding="{Binding OperUser}" Width="*" MinWidth="100" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.operip.label'}" Binding="{Binding OperIp}" Width="*" MinWidth="120" />
         <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.operationtype.message'}" Binding="{Binding OperType}" Width="*" MinWidth="90" />
         <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.howtooperate.message'}" Binding="{Binding OperMethod}" Width="*" MinWidth="140" />
         <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.operatingstatus.message'}" Binding="{Binding OperStatusText}" Width="*" MinWidth="80" />
@@ -62,12 +144,32 @@
           RefreshCommand="{Binding ReloadFileCommand}"
           PagedSource="{Binding FileLogs}">
         <tables:TaktDataTable.ToolbarContent>
-          <Button x:Name="btnExportFile" Command="{Binding ExportFileCommand}" Style="{StaticResource ExportButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.export.hint'}">
-            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
-              <FontIcon Glyph="&#xEDE1;" FontSize="16" VerticalAlignment="Center" />
-              <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.export.label'}" />
-            </StackPanel>
-          </Button>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button x:Name="btnExportFile" Command="{Binding ExportFileCommand}" Style="{StaticResource ExportButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.export.hint'}">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <FontIcon Glyph="&#xEDE1;" FontSize="16" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.export.label'}" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="btnDeleteFile7" Command="{Binding DeleteFileCommand}" CommandParameter="7" Style="{StaticResource DangerButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.deletelog7.hint'}">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <SymbolIcon Symbol="Delete" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.deletelog7.label'}" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="btnDeleteFile30" Command="{Binding DeleteFileCommand}" CommandParameter="30" Style="{StaticResource DangerButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.deletelog30.hint'}">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <SymbolIcon Symbol="Delete" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.deletelog30.label'}" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="btnDeleteFileAll" Command="{Binding DeleteFileCommand}" CommandParameter="0" Style="{StaticResource DangerButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.deletelogall.hint'}">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <SymbolIcon Symbol="Delete" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.deletelogall.label'}" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
         </tables:TaktDataTable.ToolbarContent>
         <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.primarykeyid.message'}" Binding="{Binding Id}" Width="*" MinWidth="70" />
         <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.creationtime.message'}" Binding="{Binding CreatedAt}" Width="*" MinWidth="140" />
@@ -83,29 +185,57 @@
         <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.processmessages.message'}" Binding="{Binding Message}" Width="2*" MinWidth="160" />
       </tables:TaktDataTable>
     </tabs:TaktSelectorTab>
-    <tabs:TaktSelectorTab x:Name="tbiRuntimeLog" Header="{loc:TaktDynamicResource Key='ui.text.runtimelog.title'}" Hint="{loc:TaktDynamicResource Key='ui.text.runtimelog.hint'}">
+    <tabs:TaktSelectorTab x:Name="tbiRunLog" Header="{loc:TaktDynamicResource Key='ui.text.runlog.title'}" Hint="{loc:TaktDynamicResource Key='ui.text.runlog.hint'}">
       <tables:TaktDataTable
           Padding="8"
           QueryLabel="{loc:TaktDynamicResource Key='ui.text.keywords.message'}"
           PlaceholderText="{loc:TaktDynamicResource Key='ui.text.logkeyword.placeholder'}"
           Keyword="{Binding Keyword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-          QueryCommand="{Binding SearchRuntimeCommand}"
-          ResetCommand="{Binding ResetRuntimeCommand}"
-          RefreshCommand="{Binding ReloadRuntimeCommand}"
-          PagedSource="{Binding RuntimeLogs}">
+          QueryCommand="{Binding SearchRunCommand}"
+          ResetCommand="{Binding ResetRunCommand}"
+          RefreshCommand="{Binding ReloadRunCommand}"
+          PagedSource="{Binding RunLogs}">
         <tables:TaktDataTable.ToolbarContent>
-          <Button x:Name="btnExportRuntime" Command="{Binding ExportRuntimeCommand}" Style="{StaticResource ExportButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.export.hint'}">
-            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
-              <FontIcon Glyph="&#xEDE1;" FontSize="16" VerticalAlignment="Center" />
-              <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.export.label'}" />
-            </StackPanel>
-          </Button>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button x:Name="btnExportRun" Command="{Binding ExportRunCommand}" Style="{StaticResource ExportButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.export.hint'}">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <FontIcon Glyph="&#xEDE1;" FontSize="16" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.export.label'}" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="btnDeleteRun7" Command="{Binding DeleteRunCommand}" CommandParameter="7" Style="{StaticResource DangerButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.deletelog7.hint'}">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <SymbolIcon Symbol="Delete" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.deletelog7.label'}" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="btnDeleteRun30" Command="{Binding DeleteRunCommand}" CommandParameter="30" Style="{StaticResource DangerButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.deletelog30.hint'}">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <SymbolIcon Symbol="Delete" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.deletelog30.label'}" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="btnDeleteRunAll" Command="{Binding DeleteRunCommand}" CommandParameter="0" Style="{StaticResource DangerButtonStyle}" MinWidth="96" MinHeight="36" ToolTipService.ToolTip="{loc:TaktDynamicResource Key='ui.text.deletelogall.hint'}">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <SymbolIcon Symbol="Delete" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:TaktDynamicResource Key='ui.text.deletelogall.label'}" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
         </tables:TaktDataTable.ToolbarContent>
-        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfile.label'}" Binding="{Binding FileName}" Width="*" MinWidth="140" />
-        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.linenumber.message'}" Binding="{Binding LineNo}" Width="*" MinWidth="70" />
-        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.creationtime.message'}" Binding="{Binding LoggedAt}" Width="*" MinWidth="160" />
-        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.loglevel.label'}" Binding="{Binding Level}" Width="*" MinWidth="70" />
-        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logcontent.label'}" Binding="{Binding Message}" Width="3*" MinWidth="240" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.id.label'}" Binding="{Binding Id}" Width="*" MinWidth="70" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.loggedat.label'}" Binding="{Binding LoggedAt}" Width="*" MinWidth="140" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.loglevel.label'}" Binding="{Binding LogLevel}" Width="*" MinWidth="70" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.logsource.label'}" Binding="{Binding LogSource}" Width="*" MinWidth="160" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.logmessage.label'}" Binding="{Binding LogMessage}" Width="3*" MinWidth="280" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.exceptiontext.label'}" Binding="{Binding ExceptionText}" Width="2*" MinWidth="200" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.usercode.label'}" Binding="{Binding UserCode}" Width="*" MinWidth="100" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.machinename.label'}" Binding="{Binding MachineName}" Width="*" MinWidth="100" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.logip.label'}" Binding="{Binding LogIp}" Width="*" MinWidth="120" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.processid.label'}" Binding="{Binding ProcessId}" Width="*" MinWidth="80" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.threadid.label'}" Binding="{Binding ThreadId}" Width="*" MinWidth="80" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.appversion.label'}" Binding="{Binding AppVersion}" Width="*" MinWidth="80" />
+        <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.logfield.sessionid.label'}" Binding="{Binding SessionId}" Width="*" MinWidth="140" />
       </tables:TaktDataTable>
     </tabs:TaktSelectorTab>
   </tabs:TaktSelectorTabs>

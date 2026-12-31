@@ -32,7 +32,7 @@ namespace Takt.Serial.Controls;
 /// </summary>
 /// <remarks>
 /// Columns 为内容属性，绑定路径仍指向业务行属性。
-/// ItemsSource 或 PagedSource 可为普通列表或 ITaktPagedObjectSource，树表读取全量行。
+/// PagedSource 可为普通列表或 ITaktPagedObjectSource，树表读取全量行。
 /// 默认展开全部节点。关键字过滤后仍保留命中行的祖先，由页面过滤函数负责。
 /// 行号以外的内容字段默认按视口显示 5 列，主键列默认隐藏，其余由用户选择显隐并持久化。
 /// 展开列固定在左侧，操作列按当前视口固定在右侧，只有中间列横向滚动。
@@ -162,13 +162,7 @@ public sealed partial class TaktTreeTable : UserControl, ITaktOperationHost
         DependencyProperty.Register(nameof(QueryFields), typeof(object), typeof(TaktTreeTable), new PropertyMetadata(null));
 
     /// <summary>
-    /// 数据源。
-    /// </summary>
-    public static readonly DependencyProperty ItemsSourceProperty =
-        DependencyProperty.Register(nameof(ItemsSource), typeof(object), typeof(TaktTreeTable), new PropertyMetadata(null, OnSourceChanged));
-
-    /// <summary>
-    /// 分页数据源别名，与 ItemsSource 等价。
+    /// 分页数据源。
     /// </summary>
     public static readonly DependencyProperty PagedSourceProperty =
         DependencyProperty.Register(nameof(PagedSource), typeof(object), typeof(TaktTreeTable), new PropertyMetadata(null, OnSourceChanged));
@@ -328,16 +322,7 @@ public sealed partial class TaktTreeTable : UserControl, ITaktOperationHost
     }
 
     /// <summary>
-    /// 数据源。
-    /// </summary>
-    public object? ItemsSource
-    {
-        get => GetValue(ItemsSourceProperty);
-        set => SetValue(ItemsSourceProperty, value);
-    }
-
-    /// <summary>
-    /// 分页数据源。未设置 ItemsSource 时使用。
+    /// 分页数据源。
     /// </summary>
     public object? PagedSource
     {
@@ -794,14 +779,6 @@ public sealed partial class TaktTreeTable : UserControl, ITaktOperationHost
         => Rebuild();
 
     /// <summary>
-    /// 当前生效的数据源。
-    /// </summary>
-    /// <returns>
-    /// ItemsSource 优先，否则 PagedSource。
-    /// </returns>
-    private object? CurrentSource => ItemsSource ?? PagedSource;
-
-    /// <summary>
     /// 订阅数据源变化。
     /// </summary>
     /// <param name="source">
@@ -839,7 +816,7 @@ public sealed partial class TaktTreeTable : UserControl, ITaktOperationHost
     private void BindSourceTag()
     {
         if (dgInner is not null)
-            dgInner.Tag = CurrentSource;
+            dgInner.Tag = PagedSource;
     }
 
     /// <summary>
@@ -1074,7 +1051,7 @@ public sealed partial class TaktTreeTable : UserControl, ITaktOperationHost
     /// </returns>
     private List<object> ReadItems()
     {
-        var source = CurrentSource;
+        var source = PagedSource;
         if (source is ITaktPagedObjectSource paged)
             return [.. paged.GetItems()];
         if (source is IEnumerable enumerable)

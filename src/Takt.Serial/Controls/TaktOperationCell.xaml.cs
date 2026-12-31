@@ -121,7 +121,7 @@ public sealed partial class TaktOperationCell : UserControl
         icoPick.Glyph = ResolvePickGlyph(pickTooltip);
         var viewTooltip = TaktStringHelper.IsNullOrWhiteSpace(table?.ViewTooltip) ? "ui.text.details.hint" : table.ViewTooltip;
         ToolTipService.SetToolTip(btnView, TaktLocalizer.T(viewTooltip));
-        icoView.Glyph = IsAction(viewTooltip, "ui.text.rolePerms.title", "ui.text.rolePerms.hint") ? "\uE8FD" : "\uE890";
+        icoView.Glyph = IsAction(viewTooltip, "ui.text.roleperms.title", "ui.text.roleperms.hint") ? "\uE8FD" : "\uE890";
         ApplyViewButtonStyle(viewTooltip);
     }
 
@@ -143,7 +143,7 @@ public sealed partial class TaktOperationCell : UserControl
             return "\uE8FA";
         if (IsAction(pickTooltip, "ui.text.assignusers.message", "ui.text.assignusers.hint"))
             return "\uE716";
-        if (IsAction(pickTooltip, "ui.text.assignPerms.message", "ui.text.assignPerms.hint"))
+        if (IsAction(pickTooltip, "ui.text.assignperms.message", "ui.text.assignperms.hint"))
             return "\uE912";
         return "\uE8B3";
     }
@@ -184,7 +184,7 @@ public sealed partial class TaktOperationCell : UserControl
     /// </remarks>
     private void ApplyViewButtonStyle(string viewTooltip)
     {
-        var key = IsAction(viewTooltip, "ui.text.rolePerms.title", "ui.text.rolePerms.hint")
+        var key = IsAction(viewTooltip, "ui.text.roleperms.title", "ui.text.roleperms.hint")
             ? "TaktGridAuthorizeButtonStyle"
             : "TaktGridViewButtonStyle";
         if (Application.Current?.Resources.TryGetValue(key, out var styleObj) == true && styleObj is Style style)

@@ -175,26 +175,7 @@ public sealed class TaktDbContext : ITaktDbContext, IDisposable
         _db.CodeFirst.SetStringDefaultLength(200).InitTables(CodeFirstEntityTypes);
         Log.Information("初始化表完成");
         EnsureCodeFirstColumnDefaults();
-        EnsureCurrentMenuColumns();
-        MarkSchemaReady("log");
         MarkSchemaReady("init");
-    }
-
-    /// <summary>
-    /// 补 Takt_Wpf_SerialTxt 与两张日志表。不建库，不建、不改 DTASSET_*。
-    /// </summary>
-    public void EnsureLogTables()
-    {
-        if (IsSchemaReady("log"))
-            return;
-
-        EnsureCodeFirstWhitelist(CodeFirstEntityTypes);
-        Log.Information("开始初始化表 Tables={Tables}", string.Join(", ", CodeFirstEntityTypes.Select(type => type.Name)));
-        _db.CodeFirst.SetStringDefaultLength(200).InitTables(CodeFirstEntityTypes);
-        Log.Information("初始化表完成");
-        EnsureCodeFirstColumnDefaults();
-        EnsureCurrentMenuColumns();
-        MarkSchemaReady("log");
     }
 
     /// <summary>
@@ -208,7 +189,8 @@ public sealed class TaktDbContext : ITaktDbContext, IDisposable
     /// </param>
     /// <remarks>
     /// 与 <see cref="InitDb"/> 平级。
-    /// 先补齐应用表，enabled 为 false 时不写种子行。
+    /// 只写种子行，不建库建表。表结构由 <see cref="InitDb"/> 负责。
+    /// enabled 为 false 时跳过。
     /// </remarks>
     public void Seed(bool enabled, string userName)
     {
@@ -216,7 +198,6 @@ public sealed class TaktDbContext : ITaktDbContext, IDisposable
             return;
 
         Log.Information("Seed 开始 Enabled={Enabled}", enabled);
-        EnsureLogTables();
         if (!enabled)
         {
             Log.Information("Seed 已关闭，跳过种子写入");
@@ -244,21 +225,6 @@ public sealed class TaktDbContext : ITaktDbContext, IDisposable
     }
 
     /// <summary>
-    /// 菜单表只保留当前 ParentId 列。
-    /// </summary>
-    /// <remarks>
-    /// 表名：Takt_Wpf_SerialTxt_Menu。存在 ParentCode 列时删除该列。
-    /// </remarks>
-    private void EnsureCurrentMenuColumns()
-    {
-        const string table = "Takt_Wpf_SerialTxt_Menu";
-        if (!_db.DbMaintenance.IsAnyTable(table, false))
-            return;
-        if (_db.DbMaintenance.IsAnyColumn(table, "ParentCode", false))
-            _db.DbMaintenance.DropColumn(table, "ParentCode");
-    }
-
-    /// <summary>
     /// 按实体 DefaultValue 补齐 CodeFirst 表的 SQL DEFAULT 约束。
     /// </summary>
     /// <remarks>
@@ -278,7 +244,7 @@ public sealed class TaktDbContext : ITaktDbContext, IDisposable
     }
 
     /// <summary>
-    /// 同一连接串的表结构补齐是否已完成。
+    /// 同一连接串的类别补齐是否已完成。
     /// </summary>
     /// <param name="kind">
     /// 补齐类别。
@@ -287,7 +253,7 @@ public sealed class TaktDbContext : ITaktDbContext, IDisposable
     /// 已完成时为 true。
     /// </returns>
     /// <remarks>
-    /// 本应用类别为 log。
+    /// 本应用类别为 init 与 seed。
     /// </remarks>
     private bool IsSchemaReady(string kind)
     {
@@ -296,13 +262,13 @@ public sealed class TaktDbContext : ITaktDbContext, IDisposable
     }
 
     /// <summary>
-    /// 记录同一连接串的表结构补齐已完成。
+    /// 记录同一连接串的类别补齐已完成。
     /// </summary>
     /// <param name="kind">
     /// 补齐类别。
     /// </param>
     /// <remarks>
-    /// 本应用类别为 log。
+    /// 本应用类别为 init 与 seed。
     /// </remarks>
     private void MarkSchemaReady(string kind)
     {

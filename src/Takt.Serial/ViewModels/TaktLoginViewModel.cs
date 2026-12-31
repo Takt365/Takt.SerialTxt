@@ -31,13 +31,7 @@ namespace Takt.Serial.ViewModels;
 /// </summary>
 public partial class TaktLoginViewModel : ObservableObject
 {
-    private static readonly JsonSerializerSettings JsonOptions = new()
-    {
-        StringEscapeHandling = StringEscapeHandling.Default
-    };
-
-    private readonly ITaktSerialTxtOperLogService _operLogService;
-    private readonly TaktRuntimeSettings _runtime;
+    private readonly ITaktSerialTxtLoginLogService _loginLogService;
     private readonly ITaktRbacService _rbac;
     private readonly ITaktSerialTxtCultureService _culture;
     private readonly ITaktSerialTxtTranslationService _translation;
@@ -71,6 +65,15 @@ public partial class TaktLoginViewModel : ObservableObject
     /// </remarks>
     [ObservableProperty]
     public partial bool RememberLoginUser { get; set; }
+
+    /// <summary>
+    /// 用户是否取消了已勾选的记住登录用户。
+    /// </summary>
+    /// <remarks>
+    /// true=由勾选改为取消，登录窗在记住我下方显示警告文本。打开登录窗时为 false，重新勾选后恢复为 false。
+    /// </remarks>
+    [ObservableProperty]
+    public partial bool HasCancelledRememberLoginUser { get; set; }
 
     /// <summary>
     /// 是否正在登录。
@@ -166,10 +169,49 @@ public partial class TaktLoginViewModel : ObservableObject
     public string CapturedAtText { get; }
 
     /// <summary>
-    /// 登录状态文本。
+    /// 用户校验通过后，加载角色、权限等资源失败的提示。
     /// </summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasStatusText))]
     public partial string StatusText { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 是否有资源加载失败提示。
+    /// </summary>
+    public bool HasStatusText => !string.IsNullOrEmpty(StatusText);
+
+    /// <summary>
+    /// 用户编码校验提示，显示在用户编码输入框下方。
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasUserNameError))]
+    public partial string UserNameError { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 是否有用户编码校验提示。
+    /// </summary>
+    public bool HasUserNameError => !string.IsNullOrEmpty(UserNameError);
+
+    /// <summary>
+    /// 系统用户校验提示，显示在系统用户输入框下方。
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSystemUserError))]
+    public partial string SystemUserError { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 是否有系统用户校验提示。
+    /// </summary>
+    public bool HasSystemUserError => !string.IsNullOrEmpty(SystemUserError);
+
+    /// <summary>
+    /// 修改用户编码后清除其校验提示。
+    /// </summary>
+    /// <param name="value">
+    /// 新的用户编码。
+    /// </param>
+    partial void OnUserNameChanged(string value)
+        => UserNameError = string.Empty;
 
     /// <summary>
     /// 构造函数。
@@ -177,11 +219,8 @@ public partial class TaktLoginViewModel : ObservableObject
     /// <param name="hostInfoService">
     /// 本机信息。
     /// </param>
-    /// <param name="operLogService">
-    /// 操作日志。
-    /// </param>
-    /// <param name="runtime">
-    /// 运行时连接配置。
+    /// <param name="loginLogService">
+    /// 登录日志服务。
     /// </param>
     /// <param name="rbac">
     /// 权限服务。
@@ -194,14 +233,12 @@ public partial class TaktLoginViewModel : ObservableObject
     /// </param>
     public TaktLoginViewModel(
         ITaktHostInfoService hostInfoService,
-        ITaktSerialTxtOperLogService operLogService,
-        TaktRuntimeSettings runtime,
+        ITaktSerialTxtLoginLogService loginLogService,
         ITaktRbacService rbac,
         ITaktSerialTxtCultureService culture,
         ITaktSerialTxtTranslationService translation)
     {
-        _operLogService = operLogService;
-        _runtime = runtime;
+        _loginLogService = loginLogService;
         _rbac = rbac;
         _culture = culture;
         _translation = translation;
@@ -242,6 +279,7 @@ public partial class TaktLoginViewModel : ObservableObject
     {
         if (!_rememberReady)
             return;
+        HasCancelledRememberLoginUser = !value;
         PersistRememberedLogin();
     }
 
@@ -336,10 +374,13 @@ public partial class TaktLoginViewModel : ObservableObject
         if (IsBusy)
             return;
 
+        StatusText = string.Empty;
+        UserNameError = string.Empty;
+        SystemUserError = string.Empty;
         if (_realUserDisplayName == "-")
         {
-            StatusText = "ui.text.thesystemusercannotbeidentifiedandcannotlogin.message";
-            Write(false, "Login", """{"outcome":"failed","reason":"unknownUser"}""", StatusText, false);
+            SystemUserError = "ui.text.thesystemusercannotbeidentifiedandcannotlogin.message";
+            Write(false, "Login", SystemUserError, false);
             return;
         }
 
@@ -351,31 +392,33 @@ public partial class TaktLoginViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusText = ex.Message;
-            Write(false, "Login", """{"outcome":"failed","reason":"guard"}""", StatusText, false);
+            UserNameError = ex.Message;
+            Write(false, "Login", UserNameError, false);
             return;
         }
 
         if (loginUserName.Length > 0 && !TaktRegexHelper.IsUserName(loginUserName))
         {
-            StatusText = "ui.text.username.invalid";
-            Write(false, "Login", """{"outcome":"failed","reason":"invalidUserName"}""", StatusText, false);
+            UserNameError = "ui.text.usercode.invalid";
+            Write(false, "Login", UserNameError, false);
             return;
         }
 
         if (loginUserName.Length == 0)
         {
-            StatusText = "ui.text.pleaseenterausername.required";
-            Write(false, "Login", """{"outcome":"failed","reason":"emptyUserName"}""", StatusText, false);
+            UserNameError = "ui.text.enterusercode.required";
+            Write(false, "Login", UserNameError, false);
             return;
         }
 
+        var userVerified = false;
         IsBusy = true;
         try
         {
             await Takt.Serial.Controls.TaktWaitOverlay.WaitForFrameAsync();
             Serilog.Log.Information("开始登录 UserName={UserName}", loginUserName);
             await Task.Run(() => _rbac.LoadUser(loginUserName)).ConfigureAwait(true);
+            userVerified = true;
             UserDisplayName = loginUserName;
             Takt.Models.Security.TaktBruteForceGuard.RecordSuccess(loginUserName);
             await ShowLoginProgressAsync("ui.text.userverified.success", "ui.text.userverifiedsigninuser.message" + loginUserName).ConfigureAwait(true);
@@ -386,13 +429,13 @@ public partial class TaktLoginViewModel : ObservableObject
 
             await Task.Run(() => _rbac.LoadPerms()).ConfigureAwait(true);
             WriteRbacLog(loginUserName);
-            await ShowLoginProgressAsync("ui.text.Permsloaded.success", null).ConfigureAwait(true);
+            await ShowLoginProgressAsync("ui.text.permsloaded.success", null).ConfigureAwait(true);
 
-            await Task.Run(() => _culture.EnsureAndLoad(loginUserName, _osUiCultureCode)).ConfigureAwait(true);
+            await Task.Run(() => _culture.Load(loginUserName, _osUiCultureCode)).ConfigureAwait(true);
             Serilog.Log.Information("语言加载完成 当前语言={Culture}", _culture.CurrentCulture);
             await ShowLoginProgressAsync("ui.text.culturesloaded.success", null).ConfigureAwait(true);
 
-            await Task.Run(() => _translation.EnsureAndLoad(loginUserName)).ConfigureAwait(true);
+            await Task.Run(() => _translation.Load(loginUserName)).ConfigureAwait(true);
             Takt.Serial.Localization.TaktCultureDictionary.Apply();
             Serilog.Log.Information("翻译加载完成 当前语言={Culture}", _culture.CurrentCulture);
             await ShowLoginProgressAsync("ui.text.translationsloaded.success", null).ConfigureAwait(true);
@@ -406,14 +449,17 @@ public partial class TaktLoginViewModel : ObservableObject
             Serilog.Log.Error(ex, "登录前置资源加载失败 UserName={UserName}", loginUserName);
             Takt.Models.Security.TaktBruteForceGuard.RecordFailure(loginUserName);
             TaktActor.SetAppUser(string.Empty);
-            StatusText = ex.Message;
-            Write(false, "Login", """{"outcome":"failed","reason":"rbac"}""", StatusText, false);
+            if (userVerified)
+                StatusText = ex.Message;
+            else
+                UserNameError = ex.Message;
+            Write(false, "Login", ex.Message, false);
             IsBusy = false;
             return;
         }
 
         PersistRememberedLogin();
-        Write(true, "Login", """{"outcome":"success"}""", string.Empty);
+        Write(true, "Login", string.Empty);
         WriteLoginSuccessLog(loginUserName);
         await Task.Delay(400).ConfigureAwait(true);
         CloseRequested?.Invoke(true);
@@ -425,7 +471,7 @@ public partial class TaktLoginViewModel : ObservableObject
     [RelayCommand]
     private void Cancel()
     {
-        Write(false, "Cancel", """{"outcome":"failed","reason":"cancelled"}""", "ui.text.usercancelslogin.message");
+        Write(false, "Cancel", "ui.text.usercancelslogin.message");
         CloseRequested?.Invoke(false);
     }
 
@@ -436,13 +482,22 @@ public partial class TaktLoginViewModel : ObservableObject
     private void ShowHostInfo() => ShowHostInfoRequested?.Invoke();
 
     /// <summary>
+    /// 记录退出登录。
+    /// </summary>
+    /// <param name="elapsedMs">
+    /// 会话时长毫秒。
+    /// </param>
+    public void WriteLogout(int elapsedMs)
+        => _loginLogService.WriteLogout("ui.text.logoutcompleted.success", elapsedMs);
+
+    /// <summary>
     /// 关闭窗口且未登录时补记失败日志。
     /// </summary>
     public void EnsureFailureLoggedOnAbort()
     {
         if (_logged)
             return;
-        Write(false, "Abort", """{"outcome":"failed","reason":"windowClosed"}""", "ui.text.closetheloginwindowandtheloginisnotcompleted.error");
+        Write(false, "Abort", "ui.text.closetheloginwindowandtheloginisnotcompleted.error");
     }
 
     /// <summary>
@@ -540,31 +595,28 @@ public partial class TaktLoginViewModel : ObservableObject
     }
 
     /// <summary>
-    /// 写入登录操作日志。
+    /// 写入登录日志。
     /// </summary>
     /// <param name="success">
     /// 是否成功。
     /// </param>
-    /// <param name="method">
-    /// 操作方法。
+    /// <param name="loginType">
+    /// 登录类型。
     /// </param>
-    /// <param name="json">
-    /// 结果 JSON。
-    /// </param>
-    /// <param name="error">
-    /// 错误信息。
+    /// <param name="errorMsg">
+    /// 失败原因。
     /// </param>
     /// <param name="markClosed">
     /// 是否标记本次登录流程已结束。
     /// </param>
-    private void Write(bool success, string method, string json, string error, bool markClosed = true)
+    private void Write(bool success, string loginType, string errorMsg, bool markClosed = true)
     {
         if (markClosed && _logged)
             return;
         if (markClosed)
             _logged = true;
 
-        _operLogService.Write("login", method, JsonConvert.SerializeObject(new { userName = UserName, userDisplayName = UserDisplayName, systemUserName = SystemUserName, machine = MachineName, connection = TaktSecretSanitizer.Mask(_runtime.ConnectionString) }, JsonOptions), json, error, success, (int)_watch.ElapsedMilliseconds, true, _runtime.InitDb);
+        _loginLogService.Write(UserName, loginType, success, success ? "ui.text.loginsucceeded.success" : errorMsg, (int)_watch.ElapsedMilliseconds);
     }
 }
 

@@ -52,10 +52,10 @@ public sealed class TaktSerialTxtMenuDto
     public string? I18nKey { get; set; }
 
     /// <summary>
-    /// 当前语言菜单名称。
+    /// 菜单名称原文。
     /// </summary>
     /// <remarks>
-    /// 不落库。由 I18nKey 从翻译表取值。
+    /// 不落库。表格显示库中 MenuName 原文，不随界面语言改写。
     /// </remarks>
     public string DisplayName { get; set; } = string.Empty;
 
@@ -90,6 +90,56 @@ public sealed class TaktSerialTxtMenuDto
     /// 顶级菜单统一为 1；子菜单与按钮指向所属父菜单 Id。
     /// </remarks>
     public long ParentId { get; set; } = 1;
+
+    /// <summary>
+    /// 图标。
+    /// </summary>
+    public string? Icon { get; set; }
+
+    /// <summary>
+    /// 菜单层级。
+    /// </summary>
+    /// <remarks>
+    /// 顶级菜单为 1，由父菜单推算。
+    /// </remarks>
+    public int MenuLevel { get; set; } = 1;
+
+    /// <summary>
+    /// 菜单路径。
+    /// </summary>
+    /// <remarks>
+    /// 由父菜单编码与本菜单编码拼接。
+    /// </remarks>
+    public string? MenuPath { get; set; }
+
+    /// <summary>
+    /// 是否叶子。
+    /// </summary>
+    /// <remarks>
+    /// 1=叶子，0=非叶子。按钮为叶子。
+    /// </remarks>
+    public int IsLeaf { get; set; } = 0;
+
+    /// <summary>
+    /// 路由路径。
+    /// </summary>
+    public string? RoutePath { get; set; }
+
+    /// <summary>
+    /// 是否可见。
+    /// </summary>
+    /// <remarks>
+    /// 1=可见，0=隐藏。
+    /// </remarks>
+    public int IsVisible { get; set; } = 1;
+
+    /// <summary>
+    /// 是否内置。
+    /// </summary>
+    /// <remarks>
+    /// 1=是，0=否。
+    /// </remarks>
+    public int IsBuiltin { get; set; } = 1;
 
     /// <summary>
     /// 排序号。
@@ -394,6 +444,38 @@ public class TaktSerialTxtMenuCreateDto
     /// 顶级菜单统一为 1；子菜单与按钮指向所属父菜单 Id。
     /// </remarks>
     public long ParentId { get; set; } = 1;
+
+    /// <summary>
+    /// 多语言键。
+    /// </summary>
+    /// <remarks>
+    /// 传入 null 时保留原值。
+    /// </remarks>
+    public string? I18nKey { get; set; }
+
+    /// <summary>
+    /// 图标。
+    /// </summary>
+    /// <remarks>
+    /// 传入 null 时保留原值。
+    /// </remarks>
+    public string? Icon { get; set; }
+
+    /// <summary>
+    /// 路由路径。
+    /// </summary>
+    /// <remarks>
+    /// 传入 null 时保留原值。
+    /// </remarks>
+    public string? RoutePath { get; set; }
+
+    /// <summary>
+    /// 是否可见。
+    /// </summary>
+    /// <remarks>
+    /// 1=可见，0=隐藏。传入 null 时保留原值。
+    /// </remarks>
+    public int? IsVisible { get; set; }
 
     /// <summary>
     /// 排序号。

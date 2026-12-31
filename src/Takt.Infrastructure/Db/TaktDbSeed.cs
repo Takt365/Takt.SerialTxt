@@ -10,7 +10,6 @@
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
-using Takt.Models.Helpers;
 using System.Reflection;
 using Takt.Models.Constants;
 using Takt.Models.Entities;
@@ -27,6 +26,7 @@ namespace Takt.Infrastructure.Db;
 /// </summary>
 /// <remarks>
 /// 按业务键判断：不存在则插入，已存在则按当前种子更新。
+/// 已存在的种子行每次都执行更新并计入更新条数。
 /// 种子数据来自 TaktUserRoles、TaktUserSeed、TaktMenuSeed、TaktRoleGrantSeed、TaktCultureSeed、TaktTranslationSeed。
 /// </remarks>
 internal static class TaktDbSeed
@@ -153,8 +153,6 @@ internal static class TaktDbSeed
     [TaktAuthSeed(typeof(TaktSerialTxtMenu), 10)]
     private static void SeedCatalog(TaktDbContext db, string userName)
     {
-        RemoveAllMenu(db);
-        AlignCatalogMenuCodes(db);
         var existingRows = db.Client.Queryable<TaktSerialTxtMenu>().ToList();
         var byCode = existingRows
             .GroupBy(x => x.MenuCode, StringComparer.OrdinalIgnoreCase)
@@ -165,24 +163,7 @@ internal static class TaktDbSeed
         {
             if (byCode.TryGetValue(item.MenuCode, out var row))
             {
-                var restored = RestoreSeedDeleted(row);
-                var same = !restored
-                    && string.Equals(row.MenuName, item.MenuName, StringComparison.Ordinal)
-                    && string.Equals(row.I18nKey, item.I18nKey, StringComparison.Ordinal)
-                    && string.Equals(row.Icon, item.Icon, StringComparison.Ordinal)
-                    && row.MenuLevel == item.MenuLevel
-                    && string.Equals(row.MenuPath, item.MenuPath, StringComparison.Ordinal)
-                    && row.IsLeaf == item.IsLeaf
-                    && string.Equals(row.MenuType, item.MenuType, StringComparison.Ordinal)
-                    && string.Equals(row.Permission, item.Permission, StringComparison.Ordinal)
-                    && string.Equals(row.RoutePath, item.RoutePath, StringComparison.Ordinal)
-                    && row.IsVisible == item.IsVisible
-                    && row.IsBuiltin == item.IsBuiltin
-                    && row.SortOrder == item.SortOrder
-                    && row.IsEnabled == item.IsEnabled;
-                if (same)
-                    continue;
-
+                RestoreSeedDeleted(row);
                 row.MenuName = item.MenuName;
                 row.I18nKey = item.I18nKey;
                 row.Icon = item.Icon;
@@ -207,7 +188,7 @@ internal static class TaktDbSeed
                 MenuName = item.MenuName,
                 I18nKey = item.I18nKey,
                 Icon = item.Icon,
-                ParentId = item.MenuLevel <= 1 ? TaktPermCodes.RootParentId : item.ParentId,
+                ParentId = TaktPermCodes.RootParentId,
                 MenuLevel = item.MenuLevel,
                 MenuPath = item.MenuPath,
                 IsLeaf = item.IsLeaf,
@@ -234,181 +215,40 @@ internal static class TaktDbSeed
         }
 
         QueueSeedWrite(() => AlignCatalogParents(db));
-        QueueSeedWrite(() => RemoveObsoleteBuiltinMenus(db));
     }
 
     /// <summary>
-    /// 按当前种子写入目录行与角色菜单的菜单编码。
+    /// 按当前种子写入菜单的父 Id。
     /// </summary>
     /// <param name="db">
     /// 数据库上下文。
     /// </param>
     /// <remarks>
-    /// 按权限编码或排序号匹配种子目录行，写入当前菜单编码与 MenuPath。
-    /// </remarks>
-    private static void AlignCatalogMenuCodes(TaktDbContext db)
-    {
-        var rows = db.Client.Queryable<TaktSerialTxtMenu>().ToList();
-        var codes = rows
-            .Select(x => x.MenuCode)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var byPermission = rows
-            .Where(x => !string.IsNullOrWhiteSpace(x.Permission))
-            .GroupBy(x => x.Permission, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(x => x.Key, x => x.ToList(), StringComparer.OrdinalIgnoreCase);
-        foreach (var item in TaktMenuSeed.Catalog)
-        {
-            TaktSerialTxtMenu? row = null;
-            if (codes.Contains(item.MenuCode))
-            {
-                row = rows.FirstOrDefault(x => string.Equals(x.MenuCode, item.MenuCode, StringComparison.OrdinalIgnoreCase));
-            }
-            else if (byPermission.TryGetValue(item.Permission, out var matches) && matches.Count == 1)
-            {
-                row = matches[0];
-            }
-            else
-            {
-                var sortMatches = rows.Where(x => x.IsBuiltin == 1 && x.SortOrder == item.SortOrder).ToList();
-                if (sortMatches.Count == 1)
-                    row = sortMatches[0];
-            }
-
-            if (row is not null && !string.Equals(row.MenuCode, item.MenuCode, StringComparison.OrdinalIgnoreCase))
-            {
-                var oldCode = row.MenuCode;
-                row.MenuCode = item.MenuCode;
-                db.Client.Updateable(row).UpdateColumns(x => new { x.MenuCode }).ExecuteCommand();
-                db.Client.Updateable<TaktSerialTxtRoleMenu>()
-                    .SetColumns(x => x.MenuCode == item.MenuCode)
-                    .Where(x => x.MenuCode == oldCode)
-                    .ExecuteCommand();
-                codes.Remove(oldCode);
-                codes.Add(item.MenuCode);
-            }
-
-            if (row is null)
-                continue;
-            if (string.Equals(row.MenuPath, item.MenuPath, StringComparison.Ordinal))
-                continue;
-
-            row.MenuPath = item.MenuPath;
-            db.Client.Updateable(row).UpdateColumns(x => new { x.MenuPath }).ExecuteCommand();
-        }
-    }
-
-    /// <summary>
-    /// 去掉当前目录以外的内置菜单及其角色菜单授予。
-    /// </summary>
-    /// <param name="db">
-    /// 数据库上下文。
-    /// </param>
-    /// <remarks>
-    /// 只删除 IsBuiltin=1 且菜单编码不在当前种子目录中的行。
-    /// 用户自建菜单保留。
-    /// </remarks>
-    private static void RemoveObsoleteBuiltinMenus(TaktDbContext db)
-    {
-        var catalogCodes = TaktMenuSeed.Catalog
-            .Select(x => x.MenuCode)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var obsolete = db.Client.Queryable<TaktSerialTxtMenu>()
-            .Where(x => x.IsBuiltin == 1)
-            .ToList()
-            .Where(x => !catalogCodes.Contains(x.MenuCode))
-            .Select(x => x.MenuCode)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-        if (obsolete.Count == 0)
-            return;
-
-        db.Client.Deleteable<TaktSerialTxtRoleMenu>()
-            .Where(x => obsolete.Contains(x.MenuCode))
-            .ExecuteCommand();
-        db.Client.Deleteable<TaktSerialTxtMenu>()
-            .Where(x => x.IsBuiltin == 1 && obsolete.Contains(x.MenuCode))
-            .ExecuteCommand();
-    }
-
-    /// <summary>
-    /// 去掉全部菜单行及其角色菜单授予。
-    /// </summary>
-    /// <param name="db">
-    /// 数据库上下文。
-    /// </param>
-    /// <remarks>
-    /// 当前目录没有全部菜单。顶级菜单父 Id 为 1。
-    /// </remarks>
-    private static void RemoveAllMenu(TaktDbContext db)
-    {
-        db.Client.Deleteable<TaktSerialTxtRoleMenu>()
-            .Where(x => x.MenuCode == "ALL")
-            .ExecuteCommand();
-        db.Client.Deleteable<TaktSerialTxtMenu>()
-            .Where(x => x.MenuCode == "ALL" || x.Permission == "*")
-            .ExecuteCommand();
-    }
-
-    /// <summary>
-    /// 按当前种子写入目录行的父 Id 与层级。
-    /// </summary>
-    /// <param name="db">
-    /// 数据库上下文。
-    /// </param>
-    /// <remarks>
-    /// 仅处理种子目录中的菜单编码，写入当前 ParentId、MenuLevel 与 MenuPath。
+    /// 插入后才能取得父菜单 Id，仅处理种子目录中的菜单编码。
     /// </remarks>
     private static void AlignCatalogParents(TaktDbContext db)
     {
-        var rows = db.Client.Queryable<TaktSerialTxtMenu>().ToList();
-        var idByCode = rows
+        var rows = db.Client.Queryable<TaktSerialTxtMenu>()
+            .Where(x => x.IsDeleted == 0)
+            .ToList();
+        var byCode = rows
             .GroupBy(x => x.MenuCode, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(x => x.Key, x => x.First().Id, StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => x.Key, x => x.First(), StringComparer.OrdinalIgnoreCase);
+        var idByCode = byCode.ToDictionary(x => x.Key, x => x.Value.Id, StringComparer.OrdinalIgnoreCase);
         var update = new List<TaktSerialTxtMenu>();
         foreach (var item in TaktMenuSeed.Catalog)
         {
-            var row = rows.FirstOrDefault(x => string.Equals(x.MenuCode, item.MenuCode, StringComparison.OrdinalIgnoreCase));
-            if (row is null)
-                continue;
-
+            var row = byCode[item.MenuCode];
             var parentId = TaktMenuSeed.ResolveParentId(item, idByCode);
-            var restored = RestoreSeedDeleted(row);
-            if (!restored
-                && row.ParentId == parentId
-                && row.MenuLevel == item.MenuLevel
-                && string.Equals(row.MenuPath, item.MenuPath, StringComparison.Ordinal)
-                && row.IsVisible == item.IsVisible
-                && string.Equals(row.MenuName, item.MenuName, StringComparison.Ordinal)
-                && string.Equals(row.MenuType, item.MenuType, StringComparison.Ordinal)
-                && string.Equals(row.Permission, item.Permission, StringComparison.Ordinal)
-                && string.Equals(row.I18nKey, item.I18nKey, StringComparison.Ordinal)
-                && row.SortOrder == item.SortOrder
-                && row.IsLeaf == item.IsLeaf
-                && string.Equals(row.RoutePath, item.RoutePath, StringComparison.Ordinal)
-                && string.Equals(row.Icon, item.Icon, StringComparison.Ordinal)
-                && row.IsBuiltin == item.IsBuiltin
-                && row.IsEnabled == item.IsEnabled)
+            if (row.ParentId == parentId)
                 continue;
 
             row.ParentId = parentId;
-            row.MenuLevel = item.MenuLevel;
-            row.MenuPath = item.MenuPath;
-            row.IsVisible = item.IsVisible;
-            row.MenuName = item.MenuName;
-            row.MenuType = item.MenuType;
-            row.Permission = item.Permission;
-            row.I18nKey = item.I18nKey;
-            row.SortOrder = item.SortOrder;
-            row.IsLeaf = item.IsLeaf;
-            row.RoutePath = item.RoutePath;
-            row.Icon = item.Icon;
-            row.IsBuiltin = item.IsBuiltin;
-            row.IsEnabled = item.IsEnabled;
             update.Add(row);
         }
 
         if (update.Count > 0)
-            db.Client.Updateable(update).UpdateColumns(x => new { x.ParentId, x.MenuLevel, x.MenuPath, x.IsVisible, x.MenuName, x.MenuType, x.Permission, x.I18nKey, x.SortOrder, x.IsLeaf, x.RoutePath, x.Icon, x.IsBuiltin, x.IsEnabled, x.IsDeleted, x.DeletedBy, x.DeletedIpAddr, x.DeletedAt }).ExecuteCommand();
+            db.Client.Updateable(update).UpdateColumns(x => new { x.ParentId }).ExecuteCommand();
     }
 
     /// <summary>
@@ -437,15 +277,7 @@ internal static class TaktDbSeed
         {
             if (byCode.TryGetValue(item.RoleCode, out var row))
             {
-                var restored = RestoreSeedDeleted(row);
-                var same = !restored
-                    && string.Equals(row.RoleName, item.RoleName, StringComparison.Ordinal)
-                    && row.IsBuiltin == item.IsBuiltin
-                    && row.IsEnabled == item.IsEnabled
-                    && row.SortOrder == item.SortOrder;
-                if (same)
-                    continue;
-
+                RestoreSeedDeleted(row);
                 row.RoleName = item.RoleName;
                 row.IsBuiltin = item.IsBuiltin;
                 row.IsEnabled = item.IsEnabled;
@@ -489,7 +321,7 @@ internal static class TaktDbSeed
     /// </param>
     /// <remarks>
     /// 按 UserCode 判断：不存在则插入，已存在则按当前种子更新。
-    /// PasswordHash、Avatar 插入时写入空字符串占位；已有值保持不变，空值按种子补齐。
+    /// PasswordHash、Avatar 插入时写入空字符串；已存在的行保留用户自己的密码与头像。
     /// </remarks>
     [TaktAuthSeed(typeof(TaktSerialTxtUser), 30)]
     private static void SeedUsers(TaktDbContext db, string userName)
@@ -504,28 +336,11 @@ internal static class TaktDbSeed
         {
             if (byCode.TryGetValue(item.UserCode, out var row))
             {
-                var restored = RestoreSeedDeleted(row);
-                var passwordHash = string.IsNullOrEmpty(row.PasswordHash) ? item.PasswordHash : row.PasswordHash;
-                var avatar = string.IsNullOrEmpty(row.Avatar) ? item.Avatar : row.Avatar;
-                var same = !restored
-                    && string.Equals(row.UserName, item.UserName, StringComparison.Ordinal)
-                    && string.Equals(row.NickName, item.NickName, StringComparison.Ordinal)
-                    && string.Equals(row.Email, item.Email, StringComparison.Ordinal)
-                    && string.Equals(row.UserType, item.UserType, StringComparison.Ordinal)
-                    && string.Equals(row.PasswordHash, passwordHash, StringComparison.Ordinal)
-                    && string.Equals(row.Avatar, avatar, StringComparison.Ordinal)
-                    && row.IsBuiltin == item.IsBuiltin
-                    && row.IsEnabled == item.IsEnabled
-                    && row.SortOrder == item.SortOrder;
-                if (same)
-                    continue;
-
+                RestoreSeedDeleted(row);
                 row.UserName = item.UserName;
                 row.NickName = item.NickName;
                 row.Email = item.Email;
                 row.UserType = item.UserType;
-                row.PasswordHash = passwordHash;
-                row.Avatar = avatar;
                 row.IsBuiltin = item.IsBuiltin;
                 row.IsEnabled = item.IsEnabled;
                 row.SortOrder = item.SortOrder;
@@ -572,7 +387,7 @@ internal static class TaktDbSeed
     /// 写入 CreatedBy 的用户名。
     /// </param>
     /// <remarks>
-    /// 按 UserCode 与 RoleCode 判断：不存在则插入，已存在则恢复删除并保持授予。
+    /// 按 UserCode 与 RoleCode 判断：不存在则插入，已存在则恢复删除并更新。
     /// </remarks>
     [TaktAuthSeed(typeof(TaktSerialTxtUserRole), 40)]
     private static void SeedUserRoles(TaktDbContext db, string userName)
@@ -588,8 +403,7 @@ internal static class TaktDbSeed
             var key = item.UserCode + "\n" + item.RoleCode;
             if (byKey.TryGetValue(key, out var row))
             {
-                if (!RestoreSeedDeleted(row))
-                    continue;
+                RestoreSeedDeleted(row);
                 StampSeedUpdate(row, userName);
                 update.Add(row);
                 continue;
@@ -630,9 +444,9 @@ internal static class TaktDbSeed
     [TaktAuthSeed(typeof(TaktSerialTxtRoleMenu), 50)]
     private static void SeedDefaultGrants(TaktDbContext db, string userName)
     {
-        SeedRoleGrants(db, TaktUserRoles.Super, TaktRoleGrantSeed.Super, userName);
+        SeedRoleGrants(db, TaktUserRoles.Super, TaktRoleGrantSeed.SuperCodes(), userName);
         SeedRoleGrants(db, TaktUserRoles.EndUser, TaktRoleGrantSeed.EndUserCodes(), userName);
-        SeedRoleGrants(db, TaktUserRoles.Guest, TaktRoleGrantSeed.Guest, userName);
+        SeedRoleGrants(db, TaktUserRoles.Guest, TaktRoleGrantSeed.GuestCodes(), userName);
     }
 
     /// <summary>
@@ -667,9 +481,7 @@ internal static class TaktDbSeed
         {
             if (byCode.TryGetValue(code, out var row))
             {
-                var restored = RestoreSeedDeleted(row);
-                if (!restored && row.IsGranted == 1)
-                    continue;
+                RestoreSeedDeleted(row);
                 row.IsGranted = 1;
                 StampSeedUpdate(row, createdBy);
                 update.Add(row);
@@ -724,21 +536,7 @@ internal static class TaktDbSeed
         {
             if (byCode.TryGetValue(item.CultureCode, out var row))
             {
-                var restored = RestoreSeedDeleted(row);
-                var same = !restored
-                    && string.Equals(row.CultureName, item.CultureName, StringComparison.Ordinal)
-                    && string.Equals(row.NativeName, item.NativeName, StringComparison.Ordinal)
-                    && string.Equals(row.CultureIcon, item.CultureIcon, StringComparison.Ordinal)
-                    && string.Equals(row.DateFormat, item.DateFormat, StringComparison.Ordinal)
-                    && string.Equals(row.CurrencyCode, item.CurrencyCode, StringComparison.Ordinal)
-                    && string.Equals(row.Calendar, item.Calendar, StringComparison.Ordinal)
-                    && row.IsDefault == item.IsDefault
-                    && row.IsBuiltin == item.IsBuiltin
-                    && row.IsEnabled == item.IsEnabled
-                    && row.SortOrder == item.SortOrder;
-                if (same)
-                    continue;
-
+                RestoreSeedDeleted(row);
                 row.CultureName = item.CultureName;
                 row.NativeName = item.NativeName;
                 row.CultureIcon = item.CultureIcon;
@@ -811,8 +609,7 @@ internal static class TaktDbSeed
             var key = item.CultureCode + "\n" + item.TransKey;
             if (existing.TryGetValue(key, out var row))
             {
-                if (!ApplyTranslationSeed(row, item, userName))
-                    continue;
+                ApplyTranslationSeed(row, item, userName);
                 update.Add(row);
                 continue;
             }
@@ -836,80 +633,6 @@ internal static class TaktDbSeed
             SeedUpdated += update.Count;
             QueueSeedWrite(() => WriteTranslationSeed(db, insert, update, userName));
         }
-
-        QueueSeedWrite(() => RemoveObsoleteBuiltinTranslations(db));
-    }
-
-    /// <summary>
-    /// 去掉当前种子目录以外的内置旧翻译键。
-    /// </summary>
-    /// <param name="db">
-    /// 数据库上下文。
-    /// </param>
-    /// <remarks>
-    /// 只删除当前种子不再包含的内置键：entity.menu、entity.dir、entity.btn、entity.perm，带哈希尾巴的 ui.text 键，以及 ui.text.menu 开头的重复菜单文案。
-    /// 用户自建翻译键保留。
-    /// </remarks>
-    private static void RemoveObsoleteBuiltinTranslations(TaktDbContext db)
-    {
-        var seedKeys = TaktTranslationSeed.Rows()
-            .Select(x => x.TransKey)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var obsolete = db.Client.Queryable<TaktSerialTxtTranslation>()
-            .Select(x => x.TransKey)
-            .ToList()
-            .Where(key => IsObsoleteBuiltinTransKey(key, seedKeys))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-        if (obsolete.Count == 0)
-            return;
-
-        db.Client.Deleteable<TaktSerialTxtTranslation>()
-            .Where(x => obsolete.Contains(x.TransKey))
-            .ExecuteCommand();
-    }
-
-    /// <summary>
-    /// 判断翻译键是否为已淘汰的内置旧键。
-    /// </summary>
-    /// <param name="key">
-    /// 翻译键。
-    /// </param>
-    /// <param name="seedKeys">
-    /// 当前种子键集合。
-    /// </param>
-    /// <returns>
-    /// 属于已淘汰内置键时为 true。
-    /// </returns>
-    private static bool IsObsoleteBuiltinTransKey(string key, HashSet<string> seedKeys)
-    {
-        if (TaktStringHelper.IsNullOrWhiteSpace(key) || seedKeys.Contains(key))
-            return false;
-        if (key.StartsWith("entity.menu.", StringComparison.OrdinalIgnoreCase)
-            || key.StartsWith("entity.dir.", StringComparison.OrdinalIgnoreCase)
-            || key.StartsWith("entity.btn.", StringComparison.OrdinalIgnoreCase)
-            || key.StartsWith("entity.perm.", StringComparison.OrdinalIgnoreCase))
-            return true;
-        if (!key.StartsWith("ui.text.", StringComparison.OrdinalIgnoreCase))
-            return false;
-
-        var parts = key.Split('.');
-        if (parts.Length < 4)
-            return false;
-        var name = string.Join(".", parts.Skip(2).Take(parts.Length - 3));
-        if (name.StartsWith("text", StringComparison.OrdinalIgnoreCase)
-            && name.Length > 4
-            && name[4..].All(Uri.IsHexDigit))
-            return true;
-        if (name.Length >= 6)
-        {
-            var tail = name[^6..];
-            if (tail.All(Uri.IsHexDigit) && tail.Any(char.IsDigit))
-                return true;
-        }
-
-        return name.StartsWith("menu", StringComparison.OrdinalIgnoreCase)
-            && key.EndsWith(".message", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
@@ -956,8 +679,10 @@ internal static class TaktDbSeed
                         continue;
                     }
 
-                    if (ApplyTranslationSeed(existing, row, userName))
-                        update.Add(existing);
+                    ApplyTranslationSeed(existing, row, userName);
+                    update.Add(existing);
+                    SeedInserted--;
+                    SeedUpdated++;
                 }
 
                 if (remaining.Count > 0)
@@ -987,30 +712,18 @@ internal static class TaktDbSeed
     /// <param name="userName">
     /// 写入 UpdatedBy 的用户。
     /// </param>
-    /// <returns>
-    /// 需要更新时为 true。
-    /// </returns>
     /// <remarks>
     /// 恢复已删除行，并写入 TransValue、Module、Description、SortOrder。
     /// </remarks>
-    private static bool ApplyTranslationSeed(TaktSerialTxtTranslation row, TaktSerialTxtTranslation item, string userName)
+    private static void ApplyTranslationSeed(TaktSerialTxtTranslation row, TaktSerialTxtTranslation item, string userName)
     {
-        var restored = RestoreSeedDeleted(row);
-        var same = !restored
-            && string.Equals(row.TransValue, item.TransValue, StringComparison.Ordinal)
-            && string.Equals(row.Module, item.Module, StringComparison.Ordinal)
-            && string.Equals(row.Description, item.Description, StringComparison.Ordinal)
-            && row.SortOrder == item.SortOrder;
-        if (same)
-            return false;
-
+        RestoreSeedDeleted(row);
         row.TransKey = item.TransKey;
         row.TransValue = item.TransValue;
         row.Module = item.Module;
         row.Description = item.Description;
         row.SortOrder = item.SortOrder;
         StampSeedUpdate(row, userName);
-        return true;
     }
 
     /// <summary>
@@ -1019,21 +732,17 @@ internal static class TaktDbSeed
     /// <param name="row">
     /// 审计实体。
     /// </param>
-    /// <returns>
-    /// 本次从已删除恢复为未删除时为 true。
-    /// </returns>
     /// <remarks>
     /// IsDeleted：0=未删除，1=已删除。恢复时清空 DeletedBy、DeletedIpAddr、DeletedAt。
     /// </remarks>
-    private static bool RestoreSeedDeleted(TaktAuditEntityBase row)
+    private static void RestoreSeedDeleted(TaktAuditEntityBase row)
     {
         if (row.IsDeleted == 0)
-            return false;
-        row.IsDeleted = 0;
+            return;
+            row.IsDeleted = 0;
         row.DeletedBy = null;
         row.DeletedIpAddr = null;
         row.DeletedAt = null;
-        return true;
     }
 
     /// <summary>

@@ -29,6 +29,316 @@ public static class TaktEntityCatalog
     /// </summary>
     private static readonly TaktEntityText[] Texts =
     [
+        new("en-US", "entity.table.takt_wpf_serialtxt_loginlog", "Login log table", "Entity", "TaktSerialTxtLoginLog"),
+        new("ja-JP", "entity.table.takt_wpf_serialtxt_loginlog", "ログインログテーブル", "Entity", "TaktSerialTxtLoginLog"),
+        new("zh-CN", "entity.table.takt_wpf_serialtxt_loginlog", "登录日志表", "Entity", "TaktSerialTxtLoginLog"),
+        new("zh-HK", "entity.table.takt_wpf_serialtxt_loginlog", "登入日誌表", "Entity", "TaktSerialTxtLoginLog"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.usercode", "Login user", "Entity", "TaktSerialTxtLoginLog.UserCode"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.usercode", "ログインユーザー", "Entity", "TaktSerialTxtLoginLog.UserCode"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.usercode", "登录用户", "Entity", "TaktSerialTxtLoginLog.UserCode"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.usercode", "登入用戶", "Entity", "TaktSerialTxtLoginLog.UserCode"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.systemuser", "System user", "Entity", "TaktSerialTxtLoginLog.SystemUser"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.systemuser", "システムユーザー", "Entity", "TaktSerialTxtLoginLog.SystemUser"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.systemuser", "系统用户", "Entity", "TaktSerialTxtLoginLog.SystemUser"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.systemuser", "系統用戶", "Entity", "TaktSerialTxtLoginLog.SystemUser"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.logintype", "Login type", "Entity", "TaktSerialTxtLoginLog.LoginType"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.logintype", "ログイン種別", "Entity", "TaktSerialTxtLoginLog.LoginType"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.logintype", "登录类型", "Entity", "TaktSerialTxtLoginLog.LoginType"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.logintype", "登入類型", "Entity", "TaktSerialTxtLoginLog.LoginType"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.loginstatus", "Login result", "Entity", "TaktSerialTxtLoginLog.LoginStatus"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.loginstatus", "ログイン結果", "Entity", "TaktSerialTxtLoginLog.LoginStatus"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.loginstatus", "登录结果", "Entity", "TaktSerialTxtLoginLog.LoginStatus"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.loginstatus", "登入結果", "Entity", "TaktSerialTxtLoginLog.LoginStatus"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.loginmessage", "Login message", "Entity", "TaktSerialTxtLoginLog.LoginMessage"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.loginmessage", "ログインメッセージ", "Entity", "TaktSerialTxtLoginLog.LoginMessage"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.loginmessage", "登录消息", "Entity", "TaktSerialTxtLoginLog.LoginMessage"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.loginmessage", "登入訊息", "Entity", "TaktSerialTxtLoginLog.LoginMessage"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.loginip", "Login IP", "Entity", "TaktSerialTxtLoginLog.LoginIp"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.loginip", "ログインIP", "Entity", "TaktSerialTxtLoginLog.LoginIp"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.loginip", "登录 IP", "Entity", "TaktSerialTxtLoginLog.LoginIp"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.loginip", "登入 IP", "Entity", "TaktSerialTxtLoginLog.LoginIp"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.loginat", "Login time", "Entity", "TaktSerialTxtLoginLog.LoginAt"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.loginat", "ログイン日時", "Entity", "TaktSerialTxtLoginLog.LoginAt"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.loginat", "登录时间", "Entity", "TaktSerialTxtLoginLog.LoginAt"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.loginat", "登入時間", "Entity", "TaktSerialTxtLoginLog.LoginAt"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.logoutat", "Logout time", "Entity", "TaktSerialTxtLoginLog.LogoutAt"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.logoutat", "ログアウト日時", "Entity", "TaktSerialTxtLoginLog.LogoutAt"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.logoutat", "退出时间", "Entity", "TaktSerialTxtLoginLog.LogoutAt"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.logoutat", "登出時間", "Entity", "TaktSerialTxtLoginLog.LogoutAt"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.sessionid", "Session ID", "Entity", "TaktSerialTxtLoginLog.SessionId"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.sessionid", "セッションID", "Entity", "TaktSerialTxtLoginLog.SessionId"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.sessionid", "会话标识", "Entity", "TaktSerialTxtLoginLog.SessionId"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.sessionid", "會話標識", "Entity", "TaktSerialTxtLoginLog.SessionId"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.elapsedms", "Elapsed milliseconds", "Entity", "TaktSerialTxtLoginLog.ElapsedMs"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.elapsedms", "所要時間（ミリ秒）", "Entity", "TaktSerialTxtLoginLog.ElapsedMs"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.elapsedms", "耗时毫秒", "Entity", "TaktSerialTxtLoginLog.ElapsedMs"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.elapsedms", "耗時毫秒", "Entity", "TaktSerialTxtLoginLog.ElapsedMs"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.hostname", "Host name", "Entity", "TaktSerialTxtLoginLog.HostName"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.hostname", "ホスト名", "Entity", "TaktSerialTxtLoginLog.HostName"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.hostname", "主机名", "Entity", "TaktSerialTxtLoginLog.HostName"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.hostname", "主機名", "Entity", "TaktSerialTxtLoginLog.HostName"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.macaddr", "MAC address", "Entity", "TaktSerialTxtLoginLog.MacAddr"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.macaddr", "MACアドレス", "Entity", "TaktSerialTxtLoginLog.MacAddr"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.macaddr", "MAC 地址", "Entity", "TaktSerialTxtLoginLog.MacAddr"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.macaddr", "MAC 地址", "Entity", "TaktSerialTxtLoginLog.MacAddr"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.cpuid", "CPUID", "Entity", "TaktSerialTxtLoginLog.CpuId"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.cpuid", "CPUID", "Entity", "TaktSerialTxtLoginLog.CpuId"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.cpuid", "CPUID", "Entity", "TaktSerialTxtLoginLog.CpuId"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.cpuid", "CPUID", "Entity", "TaktSerialTxtLoginLog.CpuId"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.machinename", "Machine name", "Entity", "TaktSerialTxtLoginLog.MachineName"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.machinename", "マシン名", "Entity", "TaktSerialTxtLoginLog.MachineName"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.machinename", "机器名", "Entity", "TaktSerialTxtLoginLog.MachineName"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.machinename", "機器名", "Entity", "TaktSerialTxtLoginLog.MachineName"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.systeminfo", "Operating system", "Entity", "TaktSerialTxtLoginLog.SystemInfo"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.systeminfo", "オペレーティングシステム", "Entity", "TaktSerialTxtLoginLog.SystemInfo"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.systeminfo", "操作系统", "Entity", "TaktSerialTxtLoginLog.SystemInfo"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.systeminfo", "作業系統", "Entity", "TaktSerialTxtLoginLog.SystemInfo"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.osuiculture", "System language", "Entity", "TaktSerialTxtLoginLog.OsUiCulture"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.osuiculture", "システム言語", "Entity", "TaktSerialTxtLoginLog.OsUiCulture"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.osuiculture", "系统语言", "Entity", "TaktSerialTxtLoginLog.OsUiCulture"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.osuiculture", "系統語言", "Entity", "TaktSerialTxtLoginLog.OsUiCulture"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.framework", "Framework", "Entity", "TaktSerialTxtLoginLog.Framework"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.framework", "フレームワーク", "Entity", "TaktSerialTxtLoginLog.Framework"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.framework", "运行框架", "Entity", "TaktSerialTxtLoginLog.Framework"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.framework", "執行框架", "Entity", "TaktSerialTxtLoginLog.Framework"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.appversion", "App version", "Entity", "TaktSerialTxtLoginLog.AppVersion"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.appversion", "アプリバージョン", "Entity", "TaktSerialTxtLoginLog.AppVersion"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.appversion", "程序版本", "Entity", "TaktSerialTxtLoginLog.AppVersion"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.appversion", "程式版本", "Entity", "TaktSerialTxtLoginLog.AppVersion"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.id", "Primary key ID", "Entity", "TaktSerialTxtLoginLog.Id"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.id", "主キーID", "Entity", "TaktSerialTxtLoginLog.Id"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.id", "主键 Id", "Entity", "TaktSerialTxtLoginLog.Id"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.id", "主鍵 Id", "Entity", "TaktSerialTxtLoginLog.Id"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.extfield", "Extra field", "Entity", "TaktSerialTxtLoginLog.ExtField"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.extfield", "拡張フィールド", "Entity", "TaktSerialTxtLoginLog.ExtField"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.extfield", "扩展字段", "Entity", "TaktSerialTxtLoginLog.ExtField"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.extfield", "擴展欄位", "Entity", "TaktSerialTxtLoginLog.ExtField"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.remark", "Remark", "Entity", "TaktSerialTxtLoginLog.Remark"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.remark", "備考", "Entity", "TaktSerialTxtLoginLog.Remark"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.remark", "备注", "Entity", "TaktSerialTxtLoginLog.Remark"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.remark", "備註", "Entity", "TaktSerialTxtLoginLog.Remark"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.createdby", "Creator", "Entity", "TaktSerialTxtLoginLog.CreatedBy"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.createdby", "作成者", "Entity", "TaktSerialTxtLoginLog.CreatedBy"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.createdby", "创建人", "Entity", "TaktSerialTxtLoginLog.CreatedBy"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.createdby", "建立人", "Entity", "TaktSerialTxtLoginLog.CreatedBy"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.createdipaddr", "Created IP", "Entity", "TaktSerialTxtLoginLog.CreatedIpAddr"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.createdipaddr", "作成IP", "Entity", "TaktSerialTxtLoginLog.CreatedIpAddr"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.createdipaddr", "创建 IP", "Entity", "TaktSerialTxtLoginLog.CreatedIpAddr"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.createdipaddr", "建立 IP", "Entity", "TaktSerialTxtLoginLog.CreatedIpAddr"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.createdat", "Creation Time", "Entity", "TaktSerialTxtLoginLog.CreatedAt"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.createdat", "作成時間", "Entity", "TaktSerialTxtLoginLog.CreatedAt"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.createdat", "创建时间", "Entity", "TaktSerialTxtLoginLog.CreatedAt"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.createdat", "建立時間", "Entity", "TaktSerialTxtLoginLog.CreatedAt"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.updatedby", "Updater", "Entity", "TaktSerialTxtLoginLog.UpdatedBy"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.updatedby", "更新者", "Entity", "TaktSerialTxtLoginLog.UpdatedBy"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.updatedby", "更新人", "Entity", "TaktSerialTxtLoginLog.UpdatedBy"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.updatedby", "更新人", "Entity", "TaktSerialTxtLoginLog.UpdatedBy"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.updatedipaddr", "Update IP", "Entity", "TaktSerialTxtLoginLog.UpdatedIpAddr"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.updatedipaddr", "IPの更新", "Entity", "TaktSerialTxtLoginLog.UpdatedIpAddr"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.updatedipaddr", "更新IP", "Entity", "TaktSerialTxtLoginLog.UpdatedIpAddr"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.updatedipaddr", "更新IP", "Entity", "TaktSerialTxtLoginLog.UpdatedIpAddr"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.updatedat", "Update time", "Entity", "TaktSerialTxtLoginLog.UpdatedAt"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.updatedat", "更新時間", "Entity", "TaktSerialTxtLoginLog.UpdatedAt"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.updatedat", "更新时间", "Entity", "TaktSerialTxtLoginLog.UpdatedAt"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.updatedat", "更新時間", "Entity", "TaktSerialTxtLoginLog.UpdatedAt"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.isdeleted", "Deleted", "Entity", "TaktSerialTxtLoginLog.IsDeleted"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.isdeleted", "削除済み", "Entity", "TaktSerialTxtLoginLog.IsDeleted"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.isdeleted", "是否删除", "Entity", "TaktSerialTxtLoginLog.IsDeleted"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.isdeleted", "是否刪除", "Entity", "TaktSerialTxtLoginLog.IsDeleted"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.deletedby", "Deleted by", "Entity", "TaktSerialTxtLoginLog.DeletedBy"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.deletedby", "削除者", "Entity", "TaktSerialTxtLoginLog.DeletedBy"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.deletedby", "删除人", "Entity", "TaktSerialTxtLoginLog.DeletedBy"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.deletedby", "刪除人", "Entity", "TaktSerialTxtLoginLog.DeletedBy"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.deletedipaddr", "Delete IP", "Entity", "TaktSerialTxtLoginLog.DeletedIpAddr"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.deletedipaddr", "IPを削除する", "Entity", "TaktSerialTxtLoginLog.DeletedIpAddr"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.deletedipaddr", "删除IP", "Entity", "TaktSerialTxtLoginLog.DeletedIpAddr"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.deletedipaddr", "刪除IP", "Entity", "TaktSerialTxtLoginLog.DeletedIpAddr"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_loginlog.deletedat", "Delete time", "Entity", "TaktSerialTxtLoginLog.DeletedAt"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_loginlog.deletedat", "削除日時", "Entity", "TaktSerialTxtLoginLog.DeletedAt"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_loginlog.deletedat", "删除时间", "Entity", "TaktSerialTxtLoginLog.DeletedAt"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_loginlog.deletedat", "刪除時間", "Entity", "TaktSerialTxtLoginLog.DeletedAt"),
+
+        new("en-US", "entity.table.takt_wpf_serialtxt_runlog", "Run log table", "Entity", "TaktSerialTxtRunLog"),
+        new("ja-JP", "entity.table.takt_wpf_serialtxt_runlog", "実行ログテーブル", "Entity", "TaktSerialTxtRunLog"),
+        new("zh-CN", "entity.table.takt_wpf_serialtxt_runlog", "执行日志表", "Entity", "TaktSerialTxtRunLog"),
+        new("zh-HK", "entity.table.takt_wpf_serialtxt_runlog", "執行日誌表", "Entity", "TaktSerialTxtRunLog"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.loggedat", "Log time", "Entity", "TaktSerialTxtRunLog.LoggedAt"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.loggedat", "ログ日時", "Entity", "TaktSerialTxtRunLog.LoggedAt"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.loggedat", "日志时间", "Entity", "TaktSerialTxtRunLog.LoggedAt"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.loggedat", "日誌時間", "Entity", "TaktSerialTxtRunLog.LoggedAt"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.loglevel", "Log level", "Entity", "TaktSerialTxtRunLog.LogLevel"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.loglevel", "ログレベル", "Entity", "TaktSerialTxtRunLog.LogLevel"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.loglevel", "日志级别", "Entity", "TaktSerialTxtRunLog.LogLevel"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.loglevel", "日誌級別", "Entity", "TaktSerialTxtRunLog.LogLevel"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.logsource", "Log source", "Entity", "TaktSerialTxtRunLog.LogSource"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.logsource", "ログ出力元", "Entity", "TaktSerialTxtRunLog.LogSource"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.logsource", "日志来源", "Entity", "TaktSerialTxtRunLog.LogSource"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.logsource", "日誌來源", "Entity", "TaktSerialTxtRunLog.LogSource"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.logmessage", "Log content", "Entity", "TaktSerialTxtRunLog.LogMessage"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.logmessage", "ログ内容", "Entity", "TaktSerialTxtRunLog.LogMessage"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.logmessage", "日志内容", "Entity", "TaktSerialTxtRunLog.LogMessage"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.logmessage", "日誌內容", "Entity", "TaktSerialTxtRunLog.LogMessage"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.exceptiontext", "Exception", "Entity", "TaktSerialTxtRunLog.ExceptionText"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.exceptiontext", "例外情報", "Entity", "TaktSerialTxtRunLog.ExceptionText"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.exceptiontext", "异常信息", "Entity", "TaktSerialTxtRunLog.ExceptionText"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.exceptiontext", "異常資訊", "Entity", "TaktSerialTxtRunLog.ExceptionText"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.usercode", "Login user", "Entity", "TaktSerialTxtRunLog.UserCode"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.usercode", "ログインユーザー", "Entity", "TaktSerialTxtRunLog.UserCode"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.usercode", "登录用户", "Entity", "TaktSerialTxtRunLog.UserCode"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.usercode", "登入用戶", "Entity", "TaktSerialTxtRunLog.UserCode"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.sessionid", "Session ID", "Entity", "TaktSerialTxtRunLog.SessionId"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.sessionid", "セッションID", "Entity", "TaktSerialTxtRunLog.SessionId"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.sessionid", "会话标识", "Entity", "TaktSerialTxtRunLog.SessionId"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.sessionid", "會話標識", "Entity", "TaktSerialTxtRunLog.SessionId"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.processid", "Process ID", "Entity", "TaktSerialTxtRunLog.ProcessId"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.processid", "プロセスID", "Entity", "TaktSerialTxtRunLog.ProcessId"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.processid", "进程 ID", "Entity", "TaktSerialTxtRunLog.ProcessId"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.processid", "處理程序 ID", "Entity", "TaktSerialTxtRunLog.ProcessId"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.threadid", "Thread ID", "Entity", "TaktSerialTxtRunLog.ThreadId"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.threadid", "スレッドID", "Entity", "TaktSerialTxtRunLog.ThreadId"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.threadid", "线程 ID", "Entity", "TaktSerialTxtRunLog.ThreadId"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.threadid", "執行緒 ID", "Entity", "TaktSerialTxtRunLog.ThreadId"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.logip", "Local IP", "Entity", "TaktSerialTxtRunLog.LogIp"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.logip", "ローカルIP", "Entity", "TaktSerialTxtRunLog.LogIp"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.logip", "本机 IP", "Entity", "TaktSerialTxtRunLog.LogIp"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.logip", "本機 IP", "Entity", "TaktSerialTxtRunLog.LogIp"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.machinename", "Machine name", "Entity", "TaktSerialTxtRunLog.MachineName"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.machinename", "マシン名", "Entity", "TaktSerialTxtRunLog.MachineName"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.machinename", "机器名", "Entity", "TaktSerialTxtRunLog.MachineName"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.machinename", "機器名", "Entity", "TaktSerialTxtRunLog.MachineName"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.appversion", "App version", "Entity", "TaktSerialTxtRunLog.AppVersion"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.appversion", "アプリバージョン", "Entity", "TaktSerialTxtRunLog.AppVersion"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.appversion", "程序版本", "Entity", "TaktSerialTxtRunLog.AppVersion"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.appversion", "程式版本", "Entity", "TaktSerialTxtRunLog.AppVersion"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.id", "Primary key ID", "Entity", "TaktSerialTxtRunLog.Id"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.id", "主キーID", "Entity", "TaktSerialTxtRunLog.Id"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.id", "主键 Id", "Entity", "TaktSerialTxtRunLog.Id"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.id", "主鍵 Id", "Entity", "TaktSerialTxtRunLog.Id"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.extfield", "Extra field", "Entity", "TaktSerialTxtRunLog.ExtField"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.extfield", "拡張フィールド", "Entity", "TaktSerialTxtRunLog.ExtField"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.extfield", "扩展字段", "Entity", "TaktSerialTxtRunLog.ExtField"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.extfield", "擴展欄位", "Entity", "TaktSerialTxtRunLog.ExtField"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.remark", "Remark", "Entity", "TaktSerialTxtRunLog.Remark"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.remark", "備考", "Entity", "TaktSerialTxtRunLog.Remark"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.remark", "备注", "Entity", "TaktSerialTxtRunLog.Remark"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.remark", "備註", "Entity", "TaktSerialTxtRunLog.Remark"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.createdby", "Creator", "Entity", "TaktSerialTxtRunLog.CreatedBy"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.createdby", "作成者", "Entity", "TaktSerialTxtRunLog.CreatedBy"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.createdby", "创建人", "Entity", "TaktSerialTxtRunLog.CreatedBy"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.createdby", "建立人", "Entity", "TaktSerialTxtRunLog.CreatedBy"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.createdipaddr", "Created IP", "Entity", "TaktSerialTxtRunLog.CreatedIpAddr"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.createdipaddr", "作成IP", "Entity", "TaktSerialTxtRunLog.CreatedIpAddr"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.createdipaddr", "创建 IP", "Entity", "TaktSerialTxtRunLog.CreatedIpAddr"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.createdipaddr", "建立 IP", "Entity", "TaktSerialTxtRunLog.CreatedIpAddr"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.createdat", "Creation Time", "Entity", "TaktSerialTxtRunLog.CreatedAt"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.createdat", "作成時間", "Entity", "TaktSerialTxtRunLog.CreatedAt"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.createdat", "创建时间", "Entity", "TaktSerialTxtRunLog.CreatedAt"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.createdat", "建立時間", "Entity", "TaktSerialTxtRunLog.CreatedAt"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.updatedby", "Updater", "Entity", "TaktSerialTxtRunLog.UpdatedBy"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.updatedby", "更新者", "Entity", "TaktSerialTxtRunLog.UpdatedBy"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.updatedby", "更新人", "Entity", "TaktSerialTxtRunLog.UpdatedBy"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.updatedby", "更新人", "Entity", "TaktSerialTxtRunLog.UpdatedBy"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.updatedipaddr", "Update IP", "Entity", "TaktSerialTxtRunLog.UpdatedIpAddr"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.updatedipaddr", "IPの更新", "Entity", "TaktSerialTxtRunLog.UpdatedIpAddr"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.updatedipaddr", "更新IP", "Entity", "TaktSerialTxtRunLog.UpdatedIpAddr"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.updatedipaddr", "更新IP", "Entity", "TaktSerialTxtRunLog.UpdatedIpAddr"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.updatedat", "Update time", "Entity", "TaktSerialTxtRunLog.UpdatedAt"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.updatedat", "更新時間", "Entity", "TaktSerialTxtRunLog.UpdatedAt"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.updatedat", "更新时间", "Entity", "TaktSerialTxtRunLog.UpdatedAt"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.updatedat", "更新時間", "Entity", "TaktSerialTxtRunLog.UpdatedAt"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.isdeleted", "Deleted", "Entity", "TaktSerialTxtRunLog.IsDeleted"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.isdeleted", "削除済み", "Entity", "TaktSerialTxtRunLog.IsDeleted"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.isdeleted", "是否删除", "Entity", "TaktSerialTxtRunLog.IsDeleted"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.isdeleted", "是否刪除", "Entity", "TaktSerialTxtRunLog.IsDeleted"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.deletedby", "Deleted by", "Entity", "TaktSerialTxtRunLog.DeletedBy"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.deletedby", "削除者", "Entity", "TaktSerialTxtRunLog.DeletedBy"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.deletedby", "删除人", "Entity", "TaktSerialTxtRunLog.DeletedBy"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.deletedby", "刪除人", "Entity", "TaktSerialTxtRunLog.DeletedBy"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.deletedipaddr", "Delete IP", "Entity", "TaktSerialTxtRunLog.DeletedIpAddr"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.deletedipaddr", "IPを削除する", "Entity", "TaktSerialTxtRunLog.DeletedIpAddr"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.deletedipaddr", "删除IP", "Entity", "TaktSerialTxtRunLog.DeletedIpAddr"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.deletedipaddr", "刪除IP", "Entity", "TaktSerialTxtRunLog.DeletedIpAddr"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_runlog.deletedat", "Delete time", "Entity", "TaktSerialTxtRunLog.DeletedAt"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_runlog.deletedat", "削除日時", "Entity", "TaktSerialTxtRunLog.DeletedAt"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_runlog.deletedat", "删除时间", "Entity", "TaktSerialTxtRunLog.DeletedAt"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_runlog.deletedat", "刪除時間", "Entity", "TaktSerialTxtRunLog.DeletedAt"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_operlog.opermodule", "Operation module", "Entity", "TaktSerialTxtOperLog.OperModule"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_operlog.opermodule", "操作モジュール", "Entity", "TaktSerialTxtOperLog.OperModule"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_operlog.opermodule", "操作模块", "Entity", "TaktSerialTxtOperLog.OperModule"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_operlog.opermodule", "操作模組", "Entity", "TaktSerialTxtOperLog.OperModule"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_operlog.operuser", "Operator", "Entity", "TaktSerialTxtOperLog.OperUser"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_operlog.operuser", "操作ユーザー", "Entity", "TaktSerialTxtOperLog.OperUser"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_operlog.operuser", "操作用户", "Entity", "TaktSerialTxtOperLog.OperUser"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_operlog.operuser", "操作用戶", "Entity", "TaktSerialTxtOperLog.OperUser"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_operlog.operip", "Operation IP", "Entity", "TaktSerialTxtOperLog.OperIp"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_operlog.operip", "操作IP", "Entity", "TaktSerialTxtOperLog.OperIp"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_operlog.operip", "操作 IP", "Entity", "TaktSerialTxtOperLog.OperIp"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_operlog.operip", "操作 IP", "Entity", "TaktSerialTxtOperLog.OperIp"),
+
+        new("en-US", "entity.field.takt_wpf_serialtxt_operlog.opertime", "Operation time", "Entity", "TaktSerialTxtOperLog.OperTime"),
+        new("ja-JP", "entity.field.takt_wpf_serialtxt_operlog.opertime", "操作日時", "Entity", "TaktSerialTxtOperLog.OperTime"),
+        new("zh-CN", "entity.field.takt_wpf_serialtxt_operlog.opertime", "操作时间", "Entity", "TaktSerialTxtOperLog.OperTime"),
+        new("zh-HK", "entity.field.takt_wpf_serialtxt_operlog.opertime", "操作時間", "Entity", "TaktSerialTxtOperLog.OperTime"),
+
         new("en-US", "dict.menutype.dir", "Directory", "Dict", "菜单类型"),
         new("ja-JP", "dict.menutype.dir", "ディレクトリ", "Dict", "菜单类型"),
         new("zh-CN", "dict.menutype.dir", "目录", "Dict", "菜单类型"),
@@ -1199,10 +1509,10 @@ public static class TaktEntityCatalog
         new("zh-CN", "entity.table.takt_wpf_serialtxt", "成品序号", "Entity", "TaktSerialTxt"),
         new("zh-HK", "entity.table.takt_wpf_serialtxt", "成品序號", "Entity", "TaktSerialTxt"),
 
-        new("en-US", "entity.table.takt_wpf_serialtxt_filelog", "Finished product serial number file log", "Entity", "TaktSerialTxtFileLog"),
-        new("ja-JP", "entity.table.takt_wpf_serialtxt_filelog", "完成品シリアルナンバーファイルログ", "Entity", "TaktSerialTxtFileLog"),
-        new("zh-CN", "entity.table.takt_wpf_serialtxt_filelog", "成品序号文件日志", "Entity", "TaktSerialTxtFileLog"),
-        new("zh-HK", "entity.table.takt_wpf_serialtxt_filelog", "成品序號檔案日誌", "Entity", "TaktSerialTxtFileLog"),
+        new("en-US", "entity.table.takt_wpf_serialtxt_filelog", "File log table", "Entity", "TaktSerialTxtFileLog"),
+        new("ja-JP", "entity.table.takt_wpf_serialtxt_filelog", "ファイルログテーブル", "Entity", "TaktSerialTxtFileLog"),
+        new("zh-CN", "entity.table.takt_wpf_serialtxt_filelog", "文件日志表", "Entity", "TaktSerialTxtFileLog"),
+        new("zh-HK", "entity.table.takt_wpf_serialtxt_filelog", "檔案日誌表", "Entity", "TaktSerialTxtFileLog"),
 
         new("en-US", "entity.table.takt_wpf_serialtxt_culture", "Culture Information Table", "Entity", "TaktSerialTxtCulture"),
         new("ja-JP", "entity.table.takt_wpf_serialtxt_culture", "言語情報表", "Entity", "TaktSerialTxtCulture"),
@@ -1283,6 +1593,171 @@ public static class TaktEntityCatalog
         new("ja-JP", "culture.name.zh_hk", "繁体字中国語", "Culture", "语言名称"),
         new("zh-CN", "culture.name.zh_hk", "繁体中文", "Culture", "语言名称"),
         new("zh-HK", "culture.name.zh_hk", "繁體中文", "Culture", "语言名称"),
+
+        new("en-US", "dict.currency.usd", "USD - US dollar", "Dict", "货币"),
+        new("ja-JP", "dict.currency.usd", "USD - 米ドル", "Dict", "货币"),
+        new("zh-CN", "dict.currency.usd", "USD - 美元", "Dict", "货币"),
+        new("zh-HK", "dict.currency.usd", "USD - 美元", "Dict", "货币"),
+
+        new("en-US", "dict.currency.cny", "CNY - Chinese yuan", "Dict", "货币"),
+        new("ja-JP", "dict.currency.cny", "CNY - 人民元", "Dict", "货币"),
+        new("zh-CN", "dict.currency.cny", "CNY - 人民币", "Dict", "货币"),
+        new("zh-HK", "dict.currency.cny", "CNY - 人民幣", "Dict", "货币"),
+
+        new("en-US", "dict.currency.jpy", "JPY - Japanese yen", "Dict", "货币"),
+        new("ja-JP", "dict.currency.jpy", "JPY - 日本円", "Dict", "货币"),
+        new("zh-CN", "dict.currency.jpy", "JPY - 日元", "Dict", "货币"),
+        new("zh-HK", "dict.currency.jpy", "JPY - 日圓", "Dict", "货币"),
+
+        new("en-US", "dict.currency.hkd", "HKD - Hong Kong dollar", "Dict", "货币"),
+        new("ja-JP", "dict.currency.hkd", "HKD - 香港ドル", "Dict", "货币"),
+        new("zh-CN", "dict.currency.hkd", "HKD - 港元", "Dict", "货币"),
+        new("zh-HK", "dict.currency.hkd", "HKD - 港元", "Dict", "货币"),
+
+        new("en-US", "dict.currency.eur", "EUR - Euro", "Dict", "货币"),
+        new("ja-JP", "dict.currency.eur", "EUR - ユーロ", "Dict", "货币"),
+        new("zh-CN", "dict.currency.eur", "EUR - 欧元", "Dict", "货币"),
+        new("zh-HK", "dict.currency.eur", "EUR - 歐元", "Dict", "货币"),
+
+        new("en-US", "dict.currency.gbp", "GBP - British pound", "Dict", "货币"),
+        new("ja-JP", "dict.currency.gbp", "GBP - 英ポンド", "Dict", "货币"),
+        new("zh-CN", "dict.currency.gbp", "GBP - 英镑", "Dict", "货币"),
+        new("zh-HK", "dict.currency.gbp", "GBP - 英鎊", "Dict", "货币"),
+
+        new("en-US", "dict.currency.twd", "TWD - New Taiwan dollar", "Dict", "货币"),
+        new("ja-JP", "dict.currency.twd", "TWD - 新台湾ドル", "Dict", "货币"),
+        new("zh-CN", "dict.currency.twd", "TWD - 新台币", "Dict", "货币"),
+        new("zh-HK", "dict.currency.twd", "TWD - 新台幣", "Dict", "货币"),
+
+        new("en-US", "dict.currency.mop", "MOP - Macanese pataca", "Dict", "货币"),
+        new("ja-JP", "dict.currency.mop", "MOP - マカオ・パタカ", "Dict", "货币"),
+        new("zh-CN", "dict.currency.mop", "MOP - 澳门元", "Dict", "货币"),
+        new("zh-HK", "dict.currency.mop", "MOP - 澳門元", "Dict", "货币"),
+
+        new("en-US", "dict.currency.krw", "KRW - South Korean won", "Dict", "货币"),
+        new("ja-JP", "dict.currency.krw", "KRW - 韓国ウォン", "Dict", "货币"),
+        new("zh-CN", "dict.currency.krw", "KRW - 韩元", "Dict", "货币"),
+        new("zh-HK", "dict.currency.krw", "KRW - 韓圜", "Dict", "货币"),
+
+        new("en-US", "dict.currency.sgd", "SGD - Singapore dollar", "Dict", "货币"),
+        new("ja-JP", "dict.currency.sgd", "SGD - シンガポールドル", "Dict", "货币"),
+        new("zh-CN", "dict.currency.sgd", "SGD - 新加坡元", "Dict", "货币"),
+        new("zh-HK", "dict.currency.sgd", "SGD - 新加坡元", "Dict", "货币"),
+
+        new("en-US", "dict.currency.thb", "THB - Thai baht", "Dict", "货币"),
+        new("ja-JP", "dict.currency.thb", "THB - タイバーツ", "Dict", "货币"),
+        new("zh-CN", "dict.currency.thb", "THB - 泰铢", "Dict", "货币"),
+        new("zh-HK", "dict.currency.thb", "THB - 泰銖", "Dict", "货币"),
+
+        new("en-US", "dict.currency.myr", "MYR - Malaysian ringgit", "Dict", "货币"),
+        new("ja-JP", "dict.currency.myr", "MYR - マレーシアリンギット", "Dict", "货币"),
+        new("zh-CN", "dict.currency.myr", "MYR - 马来西亚林吉特", "Dict", "货币"),
+        new("zh-HK", "dict.currency.myr", "MYR - 馬來西亞令吉", "Dict", "货币"),
+
+        new("en-US", "dict.currency.vnd", "VND - Vietnamese dong", "Dict", "货币"),
+        new("ja-JP", "dict.currency.vnd", "VND - ベトナムドン", "Dict", "货币"),
+        new("zh-CN", "dict.currency.vnd", "VND - 越南盾", "Dict", "货币"),
+        new("zh-HK", "dict.currency.vnd", "VND - 越南盾", "Dict", "货币"),
+
+        new("en-US", "dict.currency.idr", "IDR - Indonesian rupiah", "Dict", "货币"),
+        new("ja-JP", "dict.currency.idr", "IDR - インドネシアルピア", "Dict", "货币"),
+        new("zh-CN", "dict.currency.idr", "IDR - 印尼盾", "Dict", "货币"),
+        new("zh-HK", "dict.currency.idr", "IDR - 印尼盾", "Dict", "货币"),
+
+        new("en-US", "dict.currency.php", "PHP - Philippine peso", "Dict", "货币"),
+        new("ja-JP", "dict.currency.php", "PHP - フィリピンペソ", "Dict", "货币"),
+        new("zh-CN", "dict.currency.php", "PHP - 菲律宾比索", "Dict", "货币"),
+        new("zh-HK", "dict.currency.php", "PHP - 菲律賓披索", "Dict", "货币"),
+
+        new("en-US", "dict.currency.inr", "INR - Indian rupee", "Dict", "货币"),
+        new("ja-JP", "dict.currency.inr", "INR - インドルピー", "Dict", "货币"),
+        new("zh-CN", "dict.currency.inr", "INR - 印度卢比", "Dict", "货币"),
+        new("zh-HK", "dict.currency.inr", "INR - 印度盧比", "Dict", "货币"),
+
+        new("en-US", "dict.currency.aud", "AUD - Australian dollar", "Dict", "货币"),
+        new("ja-JP", "dict.currency.aud", "AUD - 豪ドル", "Dict", "货币"),
+        new("zh-CN", "dict.currency.aud", "AUD - 澳元", "Dict", "货币"),
+        new("zh-HK", "dict.currency.aud", "AUD - 澳元", "Dict", "货币"),
+
+        new("en-US", "dict.currency.cad", "CAD - Canadian dollar", "Dict", "货币"),
+        new("ja-JP", "dict.currency.cad", "CAD - カナダドル", "Dict", "货币"),
+        new("zh-CN", "dict.currency.cad", "CAD - 加元", "Dict", "货币"),
+        new("zh-HK", "dict.currency.cad", "CAD - 加元", "Dict", "货币"),
+
+        new("en-US", "dict.currency.chf", "CHF - Swiss franc", "Dict", "货币"),
+        new("ja-JP", "dict.currency.chf", "CHF - スイスフラン", "Dict", "货币"),
+        new("zh-CN", "dict.currency.chf", "CHF - 瑞士法郎", "Dict", "货币"),
+        new("zh-HK", "dict.currency.chf", "CHF - 瑞士法郎", "Dict", "货币"),
+
+        new("en-US", "dict.calendar.gregorian", "Gregorian calendar", "Dict", "历法"),
+        new("ja-JP", "dict.calendar.gregorian", "グレゴリオ暦", "Dict", "历法"),
+        new("zh-CN", "dict.calendar.gregorian", "公历", "Dict", "历法"),
+        new("zh-HK", "dict.calendar.gregorian", "公曆", "Dict", "历法"),
+
+        new("en-US", "dict.calendar.japanese", "Japanese calendar", "Dict", "历法"),
+        new("ja-JP", "dict.calendar.japanese", "和暦", "Dict", "历法"),
+        new("zh-CN", "dict.calendar.japanese", "日本和历", "Dict", "历法"),
+        new("zh-HK", "dict.calendar.japanese", "日本和曆", "Dict", "历法"),
+
+        new("en-US", "dict.calendar.korean", "Korean calendar", "Dict", "历法"),
+        new("ja-JP", "dict.calendar.korean", "檀君紀元", "Dict", "历法"),
+        new("zh-CN", "dict.calendar.korean", "韩国檀君纪年", "Dict", "历法"),
+        new("zh-HK", "dict.calendar.korean", "韓國檀君紀年", "Dict", "历法"),
+
+        new("en-US", "dict.calendar.thaibuddhist", "Thai Buddhist calendar", "Dict", "历法"),
+        new("ja-JP", "dict.calendar.thaibuddhist", "タイ仏暦", "Dict", "历法"),
+        new("zh-CN", "dict.calendar.thaibuddhist", "泰国佛历", "Dict", "历法"),
+        new("zh-HK", "dict.calendar.thaibuddhist", "泰國佛曆", "Dict", "历法"),
+
+        new("en-US", "dict.calendar.hijri", "Hijri calendar", "Dict", "历法"),
+        new("ja-JP", "dict.calendar.hijri", "ヒジュラ暦", "Dict", "历法"),
+        new("zh-CN", "dict.calendar.hijri", "伊斯兰历", "Dict", "历法"),
+        new("zh-HK", "dict.calendar.hijri", "伊斯蘭曆", "Dict", "历法"),
+
+        new("en-US", "dict.calendar.umalqura", "Umm al-Qura calendar", "Dict", "历法"),
+        new("ja-JP", "dict.calendar.umalqura", "ウンム・アル＝クラー暦", "Dict", "历法"),
+        new("zh-CN", "dict.calendar.umalqura", "乌姆库拉历", "Dict", "历法"),
+        new("zh-HK", "dict.calendar.umalqura", "烏姆庫拉曆", "Dict", "历法"),
+
+        new("en-US", "dict.calendar.persian", "Persian calendar", "Dict", "历法"),
+        new("ja-JP", "dict.calendar.persian", "ペルシャ暦", "Dict", "历法"),
+        new("zh-CN", "dict.calendar.persian", "波斯历", "Dict", "历法"),
+        new("zh-HK", "dict.calendar.persian", "波斯曆", "Dict", "历法"),
+
+        new("en-US", "dict.calendar.hebrew", "Hebrew calendar", "Dict", "历法"),
+        new("ja-JP", "dict.calendar.hebrew", "ヘブライ暦", "Dict", "历法"),
+        new("zh-CN", "dict.calendar.hebrew", "希伯来历", "Dict", "历法"),
+        new("zh-HK", "dict.calendar.hebrew", "希伯來曆", "Dict", "历法"),
+
+        new("en-US", "dict.transmodule.frontend", "Frontend - Frontend", "Dict", "翻译模块"),
+        new("ja-JP", "dict.transmodule.frontend", "Frontend - フロントエンド", "Dict", "翻译模块"),
+        new("zh-CN", "dict.transmodule.frontend", "Frontend - 前端", "Dict", "翻译模块"),
+        new("zh-HK", "dict.transmodule.frontend", "Frontend - 前端", "Dict", "翻译模块"),
+
+        new("en-US", "dict.transmodule.ui", "Ui - UI text", "Dict", "翻译模块"),
+        new("ja-JP", "dict.transmodule.ui", "Ui - 画面文言", "Dict", "翻译模块"),
+        new("zh-CN", "dict.transmodule.ui", "Ui - 界面文案", "Dict", "翻译模块"),
+        new("zh-HK", "dict.transmodule.ui", "Ui - 介面文案", "Dict", "翻译模块"),
+
+        new("en-US", "dict.transmodule.entity", "Entity - Entities and fields", "Dict", "翻译模块"),
+        new("ja-JP", "dict.transmodule.entity", "Entity - エンティティと項目", "Dict", "翻译模块"),
+        new("zh-CN", "dict.transmodule.entity", "Entity - 实体与字段", "Dict", "翻译模块"),
+        new("zh-HK", "dict.transmodule.entity", "Entity - 實體與欄位", "Dict", "翻译模块"),
+
+        new("en-US", "dict.transmodule.dict", "Dict - Dictionary data", "Dict", "翻译模块"),
+        new("ja-JP", "dict.transmodule.dict", "Dict - 辞書データ", "Dict", "翻译模块"),
+        new("zh-CN", "dict.transmodule.dict", "Dict - 字典数据", "Dict", "翻译模块"),
+        new("zh-HK", "dict.transmodule.dict", "Dict - 字典資料", "Dict", "翻译模块"),
+
+        new("en-US", "dict.transmodule.user", "User - Roles and users", "Dict", "翻译模块"),
+        new("ja-JP", "dict.transmodule.user", "User - ロールとユーザー", "Dict", "翻译模块"),
+        new("zh-CN", "dict.transmodule.user", "User - 角色与用户", "Dict", "翻译模块"),
+        new("zh-HK", "dict.transmodule.user", "User - 角色與用戶", "Dict", "翻译模块"),
+
+        new("en-US", "dict.transmodule.culture", "Culture - Culture names", "Dict", "翻译模块"),
+        new("ja-JP", "dict.transmodule.culture", "Culture - 言語名", "Dict", "翻译模块"),
+        new("zh-CN", "dict.transmodule.culture", "Culture - 语言名称", "Dict", "翻译模块"),
+        new("zh-HK", "dict.transmodule.culture", "Culture - 語言名稱", "Dict", "翻译模块"),
 
     ];
 

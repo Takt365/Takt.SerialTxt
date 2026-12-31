@@ -75,9 +75,6 @@
             BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
             BorderThickness="0,1,0,0">
           <StackPanel x:Name="pnlSummary" Orientation="Horizontal" VerticalAlignment="Stretch">
-            <StackPanel.RenderTransform>
-              <TranslateTransform x:Name="xfSummaryShift" />
-            </StackPanel.RenderTransform>
           </StackPanel>
         </Border>
         <local:TaktWaitOverlay x:Name="ucWait" Grid.RowSpan="2" />

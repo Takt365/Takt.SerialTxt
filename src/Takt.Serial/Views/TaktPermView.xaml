@@ -166,7 +166,7 @@
             ShowPick="True"
             ShowView="True"
             PickTooltip="{loc:TaktDynamicResource Key='ui.text.assignusers.message'}"
-            ViewTooltip="{loc:TaktDynamicResource Key='ui.text.rolePerms.title'}"
+            ViewTooltip="{loc:TaktDynamicResource Key='ui.text.roleperms.title'}"
             OperationEdit="OnEditRoleClick"
             OperationDelete="OnDeleteRoleClick"
             OperationPick="OnAssignRoleUserClick"
@@ -266,7 +266,7 @@
           <grid:DataGridTextColumn Header="{loc:TaktDynamicResource Key='ui.text.charactername.label'}" Binding="{Binding RoleName}" Width="*" MinWidth="120" />
         </tables:TaktDataTable>
       </tabs:TaktSelectorTab>
-      <tabs:TaktSelectorTab x:Name="tbiGrants" Header="{loc:TaktDynamicResource Key='ui.text.rolePerms.title'}" Hint="{loc:TaktDynamicResource Key='ui.text.rolePerms.hint'}">
+      <tabs:TaktSelectorTab x:Name="tbiGrants" Header="{loc:TaktDynamicResource Key='ui.text.roleperms.title'}" Hint="{loc:TaktDynamicResource Key='ui.text.roleperms.hint'}">
         <tables:TaktMasterDetail Padding="8">
           <tables:TaktMasterDetail.Master>
             <tables:TaktDataTable
@@ -334,7 +334,7 @@
             ShowEdit="True"
             ShowDelete="True"
             ShowPick="True"
-            PickTooltip="{loc:TaktDynamicResource Key='ui.text.assignPerms.message'}"
+            PickTooltip="{loc:TaktDynamicResource Key='ui.text.assignperms.message'}"
             OperationEdit="OnEditGrantClick"
             OperationDelete="OnDeleteGrantClick"
             OperationPick="OnAssignGrantClick">

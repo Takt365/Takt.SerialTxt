@@ -11,6 +11,9 @@
 // ========================================
 
 using Microsoft.Extensions.Configuration;
+using Serilog.Core;
+using Takt.Models.Common;
+using Takt.Models.Entities.Auth;
 using Serilog;
 using Serilog.Events;
 using Serilog.Formatting;
@@ -32,8 +35,9 @@ public static class TaktSerilogBootstrap
     /// </param>
     public static void Initialize(IConfiguration configuration)
     {
-        var logsDir = Path.Combine(AppContext.BaseDirectory, "Logs");
+        var logsDir = TaktLogRetention.LogDirectory;
         Directory.CreateDirectory(logsDir);
+        TaktLogRetention.DeleteExpiredFiles(DateTime.Now);
 
         Log.Logger = new LoggerConfiguration()
             .ReadFrom.Configuration(configuration)
@@ -43,14 +47,17 @@ public static class TaktSerilogBootstrap
                 new TaktSanitizingLogFormatter("{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {Message:lj}{NewLine}{Exception}"),
                 path: Path.Combine(logsDir, "takt-serialtxt-.log"),
                 rollingInterval: RollingInterval.Day,
-                retainedFileCountLimit: 30,
+                retainedFileCountLimit: null,
                 shared: true)
+            .WriteTo.Sink(new TaktRunLogSink())
             .CreateLogger();
 
+        var ipAddr = TaktActor.CurrentIp;
         Log.Information(
-            "Serilog 已启动 | Machine={Machine} | User={User}",
+            "Serilog 已启动 | Machine={Machine} | User={User} | IpAddr={IpAddr}",
             Environment.MachineName,
-            Environment.UserName);
+            Environment.UserName,
+            ipAddr.Length == 0 ? "-" : ipAddr);
     }
 
     /// <summary>
@@ -89,7 +96,70 @@ public static class TaktSerilogBootstrap
         {
             using var buffer = new StringWriter();
             _inner.Format(logEvent, buffer);
-            output.Write(TaktLogGuard.SanitizeFormatted(TaktSecretSanitizer.Mask(buffer.ToString())));
+            output.Write(TaktLogGuard.SanitizeFormatted(TaktSecretSanitizer.MaskLog(buffer.ToString())));
         }
+    }
+
+    /// <summary>
+    /// 把执行日志放入入库缓冲的 Serilog 接收器。
+    /// </summary>
+    /// <remarks>
+    /// 内容与本地日志文件使用相同的脱敏规则。
+    /// </remarks>
+    private sealed class TaktRunLogSink : ILogEventSink
+    {
+        private readonly MessageTemplateTextFormatter _message = new("{Message:lj}");
+        private readonly string _ipAddr = TaktActor.CurrentIp;
+
+        /// <summary>
+        /// 接收一条日志事件。
+        /// </summary>
+        /// <param name="logEvent">
+        /// 日志事件。
+        /// </param>
+        public void Emit(LogEvent logEvent)
+        {
+            using var buffer = new StringWriter();
+            _message.Format(logEvent, buffer);
+            var at = logEvent.Timestamp.LocalDateTime;
+            TaktRunLogBuffer.Enqueue(new TaktSerialTxtRunLog
+            {
+                LoggedAt = at,
+                LogLevel = logEvent.Level switch
+                {
+                    LogEventLevel.Verbose => "VRB",
+                    LogEventLevel.Debug => "DBG",
+                    LogEventLevel.Information => "INF",
+                    LogEventLevel.Warning => "WRN",
+                    LogEventLevel.Error => "ERR",
+                    _ => "FTL"
+                },
+                LogSource = TaktLogSession.ResolveCaller(nameof(TaktRunLogSink)),
+                LogMessage = Protect(buffer.ToString()),
+                ExceptionText = logEvent.Exception is null ? string.Empty : Protect(logEvent.Exception.ToString()),
+                UserCode = TaktActor.AppUser,
+                SessionId = TaktLogSession.SessionId,
+                ProcessId = Environment.ProcessId,
+                ThreadId = Environment.CurrentManagedThreadId,
+                LogIp = _ipAddr,
+                MachineName = Environment.MachineName,
+                AppVersion = TaktLogSession.AppVersion,
+                CreatedBy = TaktActor.Current,
+                CreatedIpAddr = _ipAddr,
+                CreatedAt = at
+            });
+        }
+
+        /// <summary>
+        /// 脱敏并清理日志文本。
+        /// </summary>
+        /// <param name="text">
+        /// 原始文本。
+        /// </param>
+        /// <returns>
+        /// 处理后的文本。
+        /// </returns>
+        private static string Protect(string text)
+            => TaktLogGuard.SanitizeFormatted(TaktSecretSanitizer.MaskLog(text)).TrimEnd();
     }
 }

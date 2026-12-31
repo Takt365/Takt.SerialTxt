@@ -47,14 +47,14 @@
     </StackPanel>
 
     <tables:TaktDataTable
-        x:Name="ucExecutionLogTable"
+        x:Name="ucRunLogTable"
         Grid.Row="1"
         Keyword="{Binding LogKeyword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-        PlaceholderText="{loc:TaktDynamicResource Key='ui.text.executionlog.placeholder'}"
+        PlaceholderText="{loc:TaktDynamicResource Key='ui.text.runlog.placeholder'}"
         QueryCommand="{Binding QueryLogsCommand}"
         ResetCommand="{Binding ResetLogsCommand}"
         RefreshCommand="{Binding ReloadLogsCommand}"
-        PagedSource="{Binding ExecutionLogs}">
+        PagedSource="{Binding RunLogs}">
       <tables:TaktDataTable.ToolbarContent>
         <StackPanel Orientation="Horizontal" Spacing="12">
           <Button x:Name="btnSchedule"

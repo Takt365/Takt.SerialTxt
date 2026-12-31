@@ -41,7 +41,7 @@ public interface ITaktSerialTxtCultureService
     /// 仅在语言信息尚未从数据库加载时使用种子 en-US / ja-JP / zh-CN / zh-HK。
     /// osUiCulture 来自本机信息 OsUiCulture，对应 CultureInfo.InstalledUICulture。
     /// 用户尚未在本次进程切换语言时，每次调用都重新核对系统界面语言。
-    /// 登录页选定的语言在随后 EnsureAndLoad 中保留。
+    /// 登录页选定的语言在随后 Load 中保留。
     /// </remarks>
     /// <param name="osUiCulture">
     /// 操作系统界面语言。
@@ -49,7 +49,7 @@ public interface ITaktSerialTxtCultureService
     void PrepareLocalCatalog(string? osUiCulture);
 
     /// <summary>
-    /// 建表、加载语言信息；已选定且仍是否启用的语言保留，否则按系统界面语言选定。
+    /// 从数据库加载语言信息；已选定且仍启用的语言保留，否则按系统界面语言选定。
     /// </summary>
     /// <param name="userName">
     /// 应用用户名。
@@ -57,7 +57,7 @@ public interface ITaktSerialTxtCultureService
     /// <param name="osUiCulture">
     /// 操作系统界面语言。
     /// </param>
-    void EnsureAndLoad(string userName, string? osUiCulture);
+    void Load(string userName, string? osUiCulture);
 
     /// <summary>
     /// 切换当前语言。代码必须是已是否启用语言。

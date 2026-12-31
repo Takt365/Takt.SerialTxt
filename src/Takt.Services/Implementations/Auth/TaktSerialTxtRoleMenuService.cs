@@ -231,7 +231,7 @@ public sealed class TaktSerialTxtRoleMenuService : ITaktSerialTxtRoleMenuService
         var entity = _perm.FillRoleNames(_serialTxtRolePermRepository.GetAllAsync().ConfigureAwait(false).GetAwaiter().GetResult()).FirstOrDefault(x =>
                 string.Equals(x.RoleCode, role, StringComparison.OrdinalIgnoreCase)
                 && string.Equals(x.MenuCode, perm, StringComparison.OrdinalIgnoreCase))
-            ?? throw new InvalidOperationException("ui.text.rolePermsdonotexist.message");
+            ?? throw new InvalidOperationException("ui.text.rolepermsdonotexist.message");
         return entity.Adapt<TaktSerialTxtRoleMenuDto>();
     }
 

@@ -112,11 +112,11 @@ public sealed class TaktConnectionSettings
         var port = Port.Trim();
 
         if (TaktStringHelper.IsNullOrWhiteSpace(server))
-            throw new InvalidOperationException("请填写服务器。");
+            throw new InvalidOperationException("ui.text.pleasefillintheserver.required");
         if (TaktStringHelper.IsNullOrWhiteSpace(database))
-            throw new InvalidOperationException("请填写数据库。");
+            throw new InvalidOperationException("ui.text.pleasefillinthedatabase.required");
         if (TaktStringHelper.IsNullOrWhiteSpace(userId))
-            throw new InvalidOperationException("请填写用户。");
+            throw new InvalidOperationException("ui.text.pleasefillintheuser.required");
 
         EnsureSafeConnectionToken(server, "服务器");
         EnsureSafeConnectionToken(database, "数据库");

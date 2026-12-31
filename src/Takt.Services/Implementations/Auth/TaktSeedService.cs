@@ -50,11 +50,6 @@ public sealed class TaktSeedService : ITaktSeedService
     private string? _appliedKey;
 
     /// <summary>
-    /// 上一次写入失败的异常。
-    /// </summary>
-    private Exception? _lastError;
-
-    /// <summary>
     /// 构造种子服务。
     /// </summary>
     /// <param name="dbOptions">
@@ -84,7 +79,6 @@ public sealed class TaktSeedService : ITaktSeedService
     {
         var key = _dbOptions.ConnectionString;
         ManualResetEventSlim? wait = null;
-        var run = false;
         lock (_gate)
         {
             if (_done is { IsSet: false })
@@ -93,14 +87,11 @@ public sealed class TaktSeedService : ITaktSeedService
             }
             else if (string.Equals(_appliedKey, key, StringComparison.Ordinal))
             {
-                if (_lastError is not null)
-                    throw new InvalidOperationException("ui.text.failedtowriteseeddataatstartup.error", _lastError);
                 return;
             }
             else
             {
                 _done = new ManualResetEventSlim(false);
-                run = true;
             }
         }
 
@@ -111,30 +102,15 @@ public sealed class TaktSeedService : ITaktSeedService
             return;
         }
 
-        if (!run)
-            return;
-
         try
         {
-            var db = _dbContext;
             Log.Information("开始写入种子 SeedData={SeedData}", _dbOptions.SeedData);
-            db.Seed(_dbOptions.SeedData, userName ?? string.Empty);
+            _dbContext.Seed(_dbOptions.SeedData, userName ?? string.Empty);
             Log.Information("种子写入完成");
             lock (_gate)
             {
                 _appliedKey = key;
-                _lastError = null;
             }
-        }
-        catch (Exception ex)
-        {
-            lock (_gate)
-            {
-                _appliedKey = null;
-                _lastError = ex;
-            }
-
-            throw;
         }
         finally
         {

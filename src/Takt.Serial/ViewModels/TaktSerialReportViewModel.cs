@@ -283,7 +283,7 @@ public partial class TaktSerialReportViewModel : ObservableObject
         if (_rbac.TryDemand(permCode, out var deny))
             return true;
         StatusText = deny;
-        _appStatus.Set("ui.text.insufficientPerms.message", deny);
+        _appStatus.Set("ui.text.insufficientperms.message", deny);
         return false;
     }
 

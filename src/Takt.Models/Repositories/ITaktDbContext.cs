@@ -35,11 +35,6 @@ public interface ITaktDbContext
     void InitDb(bool enabled);
 
     /// <summary>
-    /// 补齐日志表。
-    /// </summary>
-    void EnsureLogTables();
-
-    /// <summary>
     /// 按 SeedData 开关写入或更新种子行。
     /// </summary>
     /// <param name="enabled">

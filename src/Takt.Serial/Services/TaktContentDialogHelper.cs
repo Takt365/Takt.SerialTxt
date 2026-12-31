@@ -28,7 +28,7 @@ namespace Takt.Serial.Services;
 /// <remarks>
 /// WinUI 同一时刻只允许一个 ContentDialog。HResult 0x80000019 表示异步操作未正常启动。
 /// 后续请求排队等待当前对话框关闭后再显示。
-/// 显示前挂上右上角标题栏关闭，并去掉文案为关闭的底部命令按钮。
+/// 统一消息框以外的对话框在显示前挂上右上角标题栏关闭，并去掉文案为关闭的底部命令按钮。
 /// </remarks>
 public static class TaktContentDialogHelper
 {

@@ -400,7 +400,7 @@ public partial class TaktPermViewModel : ObservableObject
                 TaktPermCodes.ActionUserRoleReload,
                 TaktPermCodes.ActionRoleMenuReload))
         {
-            StatusText = "ui.text.insufficientPerms.message";
+            StatusText = "ui.text.insufficientperms.message";
             return;
         }
 
@@ -424,7 +424,7 @@ public partial class TaktPermViewModel : ObservableObject
             _rolesAll = [.. (await _roles.GetSerialTxtRoleListAsync(new TaktSerialTxtRoleQueryDto { PageSize = 0 })).Items];
             _catalogAll = [.. (await _perm.GetSerialTxtMenuListAsync(new TaktSerialTxtMenuQueryDto { PageSize = 0 })).Items];
             foreach (var row in _catalogAll)
-                row.DisplayName = TaktLocalizer.T(string.IsNullOrWhiteSpace(row.I18nKey) ? row.MenuName : row.I18nKey);
+                row.DisplayName = row.MenuName;
             _catalogMenus = [.. _catalogAll];
             _userRolesAll = [.. (await _userRoles.GetSerialTxtUserRoleListAsync(new TaktSerialTxtUserRoleQueryDto { PageSize = 0 })).Items];
             _grantsAll = [.. (await _grants.GetSerialTxtRoleMenuListAsync(new TaktSerialTxtRoleMenuQueryDto { PageSize = 0 })).Items];
@@ -445,12 +445,12 @@ public partial class TaktPermViewModel : ObservableObject
             SelectedUserRole = null;
             SelectedGrant = null;
             StatusText = "ui.text.userloaded.message" + Users.Count + "ui.text.striprole.fragment" + Roles.Count + "ui.text.articleauthority.fragment" + Catalog.Count
-                + "ui.text.baruserrole.fragment" + UserRoles.Count + "ui.text.articlerolePerms.fragment" + Grants.Count + "ui.text.article.fragment";
-            _appStatus.Set("ui.text.Permshavebeenrefreshed.message", StatusText);
+                + "ui.text.baruserrole.fragment" + UserRoles.Count + "ui.text.articleroleperms.fragment" + Grants.Count + "ui.text.article.fragment";
+            _appStatus.Set("ui.text.permshavebeenrefreshed.message", StatusText);
         }
         catch (Exception ex)
         {
-            StatusText = "ui.text.failedtoloadPerms.error" + ex.Message;
+            StatusText = "ui.text.failedtoloadperms.error" + ex.Message;
             _appStatus.Set("ui.text.failedtoloadsystemmenus.error", StatusText);
         }
     }
@@ -973,7 +973,7 @@ public partial class TaktPermViewModel : ObservableObject
         GrantRoleCode = row.RoleCode;
         GrantMenuCode = row.MenuCode;
         GrantAllowed = row.IsGranted != 0;
-        StatusText = "ui.text.loadedrolePerms.message" + row.RoleName + " / " + row.MenuCode;
+        StatusText = "ui.text.loadedroleperms.message" + row.RoleName + " / " + row.MenuCode;
     }
 
     /// <summary>
@@ -996,16 +996,20 @@ public partial class TaktPermViewModel : ObservableObject
                 new TaktDialogField("ui.text.email.label", row.Email, false, true),
                 new TaktDialogField("ui.text.usertype.label", TaktUserRoles.DisplayName(row.UserType), false, true, TaktUserRoles.UserTypeNames),
                 new TaktDialogField("ui.text.avatar.label", row.Avatar, isAvatar: true),
-                new TaktDialogField("ui.text.enabled.label", row.IsEnabled.ToString(), false, true, dict: TaktQueryDicts.FlagDict)
+                new TaktDialogField("ui.text.enabled.label", row.IsEnabled.ToString(), false, true, dict: TaktQueryDicts.FlagDict),
+                new TaktDialogField("ui.text.sequencenumber.label", row.SortOrder.ToString(), pattern: TaktSortOrder.Pattern),
+                new TaktDialogField("ui.text.builtin.label", row.IsBuiltin.ToString(), true, true, dict: TaktQueryDicts.FlagDict),
+                new TaktDialogField("ui.text.extfield.label", row.ExtField ?? string.Empty),
+                new TaktDialogField("ui.text.remark.label", row.Remark ?? string.Empty)
             ]);
         if (values is null)
             return;
 
         var sw = Stopwatch.StartNew();
-        var request = new { id = row.Id, userName = row.UserCode, displayName = values[1], userType = values[2], avatar = values[3], isEnabled = values[4] };
+        var request = new { id = row.Id, userName = row.UserCode, displayName = values[1], userType = values[4], avatar = values[5], isEnabled = values[6] };
         try
         {
-            _users.UpdateSerialTxtUserAsync(new TaktSerialTxtUserUpdateDto { Id = row.Id, UserCode = row.UserCode, UserName = values[1], NickName = values[2], Email = values[3], UserType = values[4], Avatar = values[5], IsEnabled = ParseFlag(values[6], "ui.text.enabled.label") }).GetAwaiter().GetResult();
+            _users.UpdateSerialTxtUserAsync(new TaktSerialTxtUserUpdateDto { Id = row.Id, UserCode = row.UserCode, UserName = values[1], NickName = values[2], Email = values[3], UserType = values[4], Avatar = values[5], IsEnabled = ParseFlag(values[6], "ui.text.enabled.label"), SortOrder = TaktSortOrder.Parse(values[7]), ExtField = values[9], Remark = values[10] }).GetAwaiter().GetResult();
             _ = ReloadCoreAsync();
             StatusText = "ui.text.savedusers.message" + row.UserCode;
             WritePermLog("EditUser", request, StatusText, true, (int)sw.ElapsedMilliseconds);
@@ -1119,7 +1123,11 @@ public partial class TaktPermViewModel : ObservableObject
             [
                 new TaktDialogField("ui.text.rolecode.label", row.RoleCode, true),
                 new TaktDialogField("ui.text.charactername.label", row.RoleName, false, true),
-                new TaktDialogField("ui.text.enabled.label", row.IsEnabled.ToString(), false, true, dict: TaktQueryDicts.FlagDict)
+                new TaktDialogField("ui.text.enabled.label", row.IsEnabled.ToString(), false, true, dict: TaktQueryDicts.FlagDict),
+                new TaktDialogField("ui.text.sequencenumber.label", row.SortOrder.ToString(), pattern: TaktSortOrder.Pattern),
+                new TaktDialogField("ui.text.builtin.label", row.IsBuiltin.ToString(), true, true, dict: TaktQueryDicts.FlagDict),
+                new TaktDialogField("ui.text.extfield.label", row.ExtField ?? string.Empty),
+                new TaktDialogField("ui.text.remark.label", row.Remark ?? string.Empty)
             ]);
         if (values is null)
             return;
@@ -1128,7 +1136,7 @@ public partial class TaktPermViewModel : ObservableObject
         var request = new { id = row.Id, roleCode = row.RoleCode, roleName = values[1], isEnabled = values[2] };
         try
         {
-            _roles.UpdateSerialTxtRoleAsync(new TaktSerialTxtRoleUpdateDto { Id = row.Id, RoleCode = row.RoleCode, RoleName = values[1], IsEnabled = ParseFlag(values[2], "ui.text.enabled.label") }).GetAwaiter().GetResult();
+            _roles.UpdateSerialTxtRoleAsync(new TaktSerialTxtRoleUpdateDto { Id = row.Id, RoleCode = row.RoleCode, RoleName = values[1], IsEnabled = ParseFlag(values[2], "ui.text.enabled.label"), SortOrder = TaktSortOrder.Parse(values[3]), ExtField = values[5], Remark = values[6] }).GetAwaiter().GetResult();
             _ = ReloadCoreAsync();
             StatusText = "ui.text.savedcharacters.message" + row.RoleCode;
             WritePermLog("EditRole", request, StatusText, true, (int)sw.ElapsedMilliseconds);
@@ -1238,14 +1246,25 @@ public partial class TaktPermViewModel : ObservableObject
             return;
 
         var values = await _dialogs.PromptFieldsAsync(
-            "ui.text.editPerms.message",
+            "ui.text.editperms.message",
             [
                 new TaktDialogField("ui.text.menucode.label", row.MenuCode, true),
                 new TaktDialogField("ui.text.menuname.label", row.MenuName, false, true),
                 new TaktDialogField("ui.text.menutype.label", TaktMenuTypes.DisplayName(row.MenuType), false, true, TaktMenuTypes.Names),
                 new TaktDialogField("ui.text.permissionencoding.label", row.Permission, false, true),
                 new TaktDialogField("ui.text.parentid.label", row.ParentId.ToString()),
-                new TaktDialogField("ui.text.enabled.label", row.IsEnabled.ToString(), false, true, dict: TaktQueryDicts.FlagDict)
+                new TaktDialogField("ui.text.enabled.label", row.IsEnabled.ToString(), false, true, dict: TaktQueryDicts.FlagDict),
+                new TaktDialogField("ui.text.i18nkey.label", row.I18nKey ?? string.Empty),
+                new TaktDialogField("ui.text.menuicon.label", row.Icon ?? string.Empty),
+                new TaktDialogField("ui.text.routepath.label", row.RoutePath ?? string.Empty),
+                new TaktDialogField("ui.text.sequencenumber.label", row.SortOrder.ToString(), pattern: TaktSortOrder.Pattern),
+                new TaktDialogField("ui.text.menulevel.label", row.MenuLevel.ToString(), true),
+                new TaktDialogField("ui.text.menupath.label", row.MenuPath ?? string.Empty, true),
+                new TaktDialogField("ui.text.isleaf.label", row.IsLeaf.ToString(), true, true, dict: TaktQueryDicts.FlagDict),
+                new TaktDialogField("ui.text.isvisible.label", row.IsVisible.ToString(), false, true, dict: TaktQueryDicts.FlagDict),
+                new TaktDialogField("ui.text.builtin.label", row.IsBuiltin.ToString(), true, true, dict: TaktQueryDicts.FlagDict),
+                new TaktDialogField("ui.text.extfield.label", row.ExtField ?? string.Empty),
+                new TaktDialogField("ui.text.remark.label", row.Remark ?? string.Empty)
             ]);
         if (values is null)
             return;
@@ -1254,15 +1273,15 @@ public partial class TaktPermViewModel : ObservableObject
         var request = new { id = row.Id, menuCode = row.MenuCode, menuName = values[1], menuType = values[2], permission = values[3], parentId = values[4], isEnabled = values[5] };
         try
         {
-            _perm.UpdateSerialTxtMenuAsync(new TaktSerialTxtMenuUpdateDto { Id = row.Id, MenuCode = row.MenuCode, MenuName = values[1], MenuType = values[2], Permission = values[3], ParentId = ParseParentId(values[4]), IsEnabled = ParseFlag(values[5], "ui.text.enabled.label") }).GetAwaiter().GetResult();
+            _perm.UpdateSerialTxtMenuAsync(new TaktSerialTxtMenuUpdateDto { Id = row.Id, MenuCode = row.MenuCode, MenuName = values[1], MenuType = values[2], Permission = values[3], ParentId = ParseParentId(values[4]), IsEnabled = ParseFlag(values[5], "ui.text.enabled.label"), I18nKey = values[6], Icon = values[7], RoutePath = values[8], SortOrder = TaktSortOrder.Parse(values[9]), IsVisible = ParseFlag(values[13], "ui.text.isvisible.label"), ExtField = values[15], Remark = values[16] }).GetAwaiter().GetResult();
             _ = ReloadCoreAsync();
-            StatusText = "ui.text.savedPerms.message" + row.MenuCode;
+            StatusText = "ui.text.savedperms.message" + row.MenuCode;
             WritePermLog("EditCatalog", request, StatusText, true, (int)sw.ElapsedMilliseconds);
         }
         catch (Exception ex)
         {
             WritePermLog("EditCatalog", request, ex.Message, false, (int)sw.ElapsedMilliseconds, ex);
-            await _dialogs.ShowErrorAsync("ui.text.failedtosavePerms.error", ex.Message);
+            await _dialogs.ShowErrorAsync("ui.text.failedtosaveperms.error", ex.Message);
         }
     }
 
@@ -1291,7 +1310,7 @@ public partial class TaktPermViewModel : ObservableObject
         var confirm = rows.Count == 1
             ? "ui.text.confirmdeletepermission.confirm" + rows[0].MenuCode + " ？"
             : "ui.text.confirmdeleteselected.confirm" + rows.Count + "ui.text.permrecordsirreversible.fragment";
-        if (!await _dialogs.ConfirmAsync("ui.text.deletePerms.message", confirm))
+        if (!await _dialogs.ConfirmAsync("ui.text.deleteperms.message", confirm))
             return;
 
         var sw = Stopwatch.StartNew();
@@ -1301,7 +1320,7 @@ public partial class TaktPermViewModel : ObservableObject
             foreach (var row in rows)
                 _perm.DeleteSerialTxtMenuAsync(row.Id).GetAwaiter().GetResult();
             _ = ReloadCoreAsync();
-            StatusText = rows.Count == 1 ? "ui.text.Permsremoved.message" + rows[0].MenuCode : "ui.text.deletedrecords.message" + rows.Count + "ui.text.permrecords.fragment";
+            StatusText = rows.Count == 1 ? "ui.text.permsremoved.message" + rows[0].MenuCode : "ui.text.deletedrecords.message" + rows.Count + "ui.text.permrecords.fragment";
             WritePermLog("DeleteCatalog", request, StatusText, true, (int)sw.ElapsedMilliseconds);
         }
         catch (Exception ex)
@@ -1323,11 +1342,13 @@ public partial class TaktPermViewModel : ObservableObject
             return;
 
         var values = await _dialogs.PromptFieldsAsync(
-            "ui.text.editrolePerms.message",
+            "ui.text.editroleperms.message",
             [
                 new TaktDialogField("ui.text.rolecode.label", row.RoleCode, true),
                 new TaktDialogField("ui.text.menucode.label", row.MenuCode, true),
-                new TaktDialogField("ui.text.allow.label", row.IsGranted.ToString(), false, true, dict: TaktQueryDicts.FlagDict)
+                new TaktDialogField("ui.text.allow.label", row.IsGranted.ToString(), false, true, dict: TaktQueryDicts.FlagDict),
+                new TaktDialogField("ui.text.extfield.label", row.ExtField ?? string.Empty),
+                new TaktDialogField("ui.text.remark.label", row.Remark ?? string.Empty)
             ]);
         if (values is null)
             return;
@@ -1336,15 +1357,15 @@ public partial class TaktPermViewModel : ObservableObject
         var request = new { roleCode = row.RoleCode, permCode = row.MenuCode, allowed = values[2] };
         try
         {
-            _grants.UpdateSerialTxtRoleMenuAsync(new TaktSerialTxtRoleMenuUpdateDto { Id = row.Id, RoleCode = row.RoleCode, MenuCode = row.MenuCode, IsGranted = ParseFlag(values[2], "允许") }).GetAwaiter().GetResult();
+            _grants.UpdateSerialTxtRoleMenuAsync(new TaktSerialTxtRoleMenuUpdateDto { Id = row.Id, RoleCode = row.RoleCode, MenuCode = row.MenuCode, IsGranted = ParseFlag(values[2], "允许"), ExtField = values[3], Remark = values[4] }).GetAwaiter().GetResult();
             _ = ReloadCoreAsync();
-            StatusText = "ui.text.savedrolePerms.message" + row.RoleCode + " / " + row.MenuCode;
+            StatusText = "ui.text.savedroleperms.message" + row.RoleCode + " / " + row.MenuCode;
             WritePermLog("EditGrant", request, StatusText, true, (int)sw.ElapsedMilliseconds);
         }
         catch (Exception ex)
         {
             WritePermLog("EditGrant", request, ex.Message, false, (int)sw.ElapsedMilliseconds, ex);
-            await _dialogs.ShowErrorAsync("ui.text.failedtosaverolePerms.error", ex.Message);
+            await _dialogs.ShowErrorAsync("ui.text.failedtosaveroleperms.error", ex.Message);
         }
     }
 
@@ -1371,9 +1392,9 @@ public partial class TaktPermViewModel : ObservableObject
             return;
 
         var confirm = rows.Count == 1
-            ? "ui.text.confirmtodeleterolePerms.confirm" + rows[0].RoleCode + " / " + rows[0].MenuCode + " ？"
+            ? "ui.text.confirmtodeleteroleperms.confirm" + rows[0].RoleCode + " / " + rows[0].MenuCode + " ？"
             : "ui.text.confirmdeleteselected.confirm" + rows.Count + "ui.text.grantrecordsirreversible.fragment";
-        if (!await _dialogs.ConfirmAsync("ui.text.removerolePerms.message", confirm))
+        if (!await _dialogs.ConfirmAsync("ui.text.removeroleperms.message", confirm))
             return;
 
         var sw = Stopwatch.StartNew();
@@ -1384,14 +1405,14 @@ public partial class TaktPermViewModel : ObservableObject
                 _grants.DeleteSerialTxtRoleMenuAsync(row.Id).GetAwaiter().GetResult();
             _ = ReloadCoreAsync();
             StatusText = rows.Count == 1
-                ? "ui.text.rolePermsremoved.message" + rows[0].RoleCode + " / " + rows[0].MenuCode
+                ? "ui.text.rolepermsremoved.message" + rows[0].RoleCode + " / " + rows[0].MenuCode
                 : "ui.text.deletedrecords.message" + rows.Count + "ui.text.grantrecords.fragment";
             WritePermLog("DeleteGrant", request, StatusText, true, (int)sw.ElapsedMilliseconds);
         }
         catch (Exception ex)
         {
             WritePermLog("DeleteGrant", request, ex.Message, false, (int)sw.ElapsedMilliseconds, ex);
-            await _dialogs.ShowErrorAsync("ui.text.failedtodeleterolePerms.error", ex.Message);
+            await _dialogs.ShowErrorAsync("ui.text.failedtodeleteroleperms.error", ex.Message);
         }
     }
 
@@ -1423,7 +1444,7 @@ public partial class TaktPermViewModel : ObservableObject
             items.Add(new TaktTransferItem(code, code));
         }
 
-        var values = await _dialogs.PromptTransferAsync("ui.text.assignPerms.message", row.RoleCode, items, selected);
+        var values = await _dialogs.PromptTransferAsync("ui.text.assignperms.message", row.RoleCode, items, selected);
         if (values is null)
             return;
 
@@ -1433,13 +1454,13 @@ public partial class TaktPermViewModel : ObservableObject
         {
             _grants.ReplaceSerialTxtRoleMenuByRoleAsync(row.RoleCode, values).GetAwaiter().GetResult();
             _ = ReloadCoreAsync();
-            StatusText = "ui.text.assignedPerms.message" + row.RoleCode + " / " + string.Join(", ", values);
+            StatusText = "ui.text.assignedperms.message" + row.RoleCode + " / " + string.Join(", ", values);
             WritePermLog("AssignGrant", request, StatusText, true, (int)sw.ElapsedMilliseconds);
         }
         catch (Exception ex)
         {
             WritePermLog("AssignGrant", request, ex.Message, false, (int)sw.ElapsedMilliseconds, ex);
-            await _dialogs.ShowErrorAsync("ui.text.failedtoassignPerms.error", ex.Message);
+            await _dialogs.ShowErrorAsync("ui.text.failedtoassignperms.error", ex.Message);
         }
     }
 
@@ -1456,7 +1477,7 @@ public partial class TaktPermViewModel : ObservableObject
     {
         if (_rbac.TryDemand(permCode, out var deny))
             return true;
-        await _dialogs.ShowErrorAsync("ui.text.insufficientPerms.message", deny);
+        await _dialogs.ShowErrorAsync("ui.text.insufficientperms.message", deny);
         return false;
     }
 
@@ -1651,16 +1672,20 @@ public partial class TaktPermViewModel : ObservableObject
                 new TaktDialogField("ui.text.email.label", string.Empty, false, true),
                 new TaktDialogField("ui.text.usertype.label", TaktUserRoles.EndUserName, false, true, TaktUserRoles.UserTypeNames),
                 new TaktDialogField("ui.text.avatar.label", string.Empty, isAvatar: true),
-                new TaktDialogField("ui.text.enabled.label", "1", false, true, dict: TaktQueryDicts.FlagDict)
+                new TaktDialogField("ui.text.enabled.label", "1", false, true, dict: TaktQueryDicts.FlagDict),
+                new TaktDialogField("ui.text.sequencenumber.label", "0", pattern: TaktSortOrder.Pattern),
+                new TaktDialogField("ui.text.builtin.label", "0", true, true, dict: TaktQueryDicts.FlagDict),
+                new TaktDialogField("ui.text.extfield.label", string.Empty),
+                new TaktDialogField("ui.text.remark.label", string.Empty)
             ]);
         if (values is null)
             return;
 
         var sw = Stopwatch.StartNew();
-        var request = new { userName = values[0], displayName = values[1], userType = values[2], avatar = values[3], isEnabled = values[4] };
+        var request = new { userName = values[0], displayName = values[1], userType = values[4], avatar = values[5], isEnabled = values[6] };
         try
         {
-            _users.CreateSerialTxtUserAsync(new TaktSerialTxtUserCreateDto { UserCode = values[0], UserName = values[1], NickName = values[2], Email = values[3], UserType = values[4], Avatar = values[5], IsEnabled = ParseFlag(values[6], "ui.text.enabled.label") }).GetAwaiter().GetResult();
+            _users.CreateSerialTxtUserAsync(new TaktSerialTxtUserCreateDto { UserCode = values[0], UserName = values[1], NickName = values[2], Email = values[3], UserType = values[4], Avatar = values[5], IsEnabled = ParseFlag(values[6], "ui.text.enabled.label"), SortOrder = TaktSortOrder.Parse(values[7]), ExtField = values[9], Remark = values[10] }).GetAwaiter().GetResult();
             _ = ReloadCoreAsync();
             StatusText = "ui.text.newusershavebeenadded.message" + values[0].Trim();
             WritePermLog("NewUser", request, StatusText, true, (int)sw.ElapsedMilliseconds);
@@ -1737,7 +1762,11 @@ public partial class TaktPermViewModel : ObservableObject
             [
                 new TaktDialogField("ui.text.rolecode.label", string.Empty, false, true),
                 new TaktDialogField("ui.text.charactername.label", string.Empty, false, true),
-                new TaktDialogField("ui.text.enabled.label", "1", false, true, dict: TaktQueryDicts.FlagDict)
+                new TaktDialogField("ui.text.enabled.label", "1", false, true, dict: TaktQueryDicts.FlagDict),
+                new TaktDialogField("ui.text.sequencenumber.label", "0", pattern: TaktSortOrder.Pattern),
+                new TaktDialogField("ui.text.builtin.label", "0", true, true, dict: TaktQueryDicts.FlagDict),
+                new TaktDialogField("ui.text.extfield.label", string.Empty),
+                new TaktDialogField("ui.text.remark.label", string.Empty)
             ]);
         if (values is null)
             return;
@@ -1746,7 +1775,7 @@ public partial class TaktPermViewModel : ObservableObject
         var request = new { roleCode = values[0], roleName = values[1], isEnabled = values[2] };
         try
         {
-            _roles.CreateSerialTxtRoleAsync(new TaktSerialTxtRoleCreateDto { RoleCode = values[0], RoleName = values[1], IsEnabled = ParseFlag(values[2], "ui.text.enabled.label") }).GetAwaiter().GetResult();
+            _roles.CreateSerialTxtRoleAsync(new TaktSerialTxtRoleCreateDto { RoleCode = values[0], RoleName = values[1], IsEnabled = ParseFlag(values[2], "ui.text.enabled.label"), SortOrder = TaktSortOrder.Parse(values[3]), ExtField = values[5], Remark = values[6] }).GetAwaiter().GetResult();
             _ = ReloadCoreAsync();
             StatusText = "ui.text.newroleshavebeenadded.message" + values[0].Trim();
             WritePermLog("NewRole", request, StatusText, true, (int)sw.ElapsedMilliseconds);
@@ -1819,14 +1848,25 @@ public partial class TaktPermViewModel : ObservableObject
             return;
 
         var values = await _dialogs.PromptFieldsAsync(
-            "ui.text.addnewPerms.message",
+            "ui.text.addnewperms.message",
             [
                 new TaktDialogField("ui.text.menucode.label", string.Empty, false, true),
                 new TaktDialogField("ui.text.menuname.label", string.Empty, false, true),
                 new TaktDialogField("ui.text.menutype.label", TaktMenuTypes.MenuName, false, true, TaktMenuTypes.Names),
                 new TaktDialogField("ui.text.permissionencoding.label", string.Empty, false, true),
                 new TaktDialogField("ui.text.parentid.label", "1"),
-                new TaktDialogField("ui.text.enabled.label", "1", false, true, dict: TaktQueryDicts.FlagDict)
+                new TaktDialogField("ui.text.enabled.label", "1", false, true, dict: TaktQueryDicts.FlagDict),
+                new TaktDialogField("ui.text.i18nkey.label", string.Empty),
+                new TaktDialogField("ui.text.menuicon.label", string.Empty),
+                new TaktDialogField("ui.text.routepath.label", string.Empty),
+                new TaktDialogField("ui.text.sequencenumber.label", "0", pattern: TaktSortOrder.Pattern),
+                new TaktDialogField("ui.text.menulevel.label", string.Empty, true),
+                new TaktDialogField("ui.text.menupath.label", string.Empty, true),
+                new TaktDialogField("ui.text.isleaf.label", "0", true, true, dict: TaktQueryDicts.FlagDict),
+                new TaktDialogField("ui.text.isvisible.label", "1", false, true, dict: TaktQueryDicts.FlagDict),
+                new TaktDialogField("ui.text.builtin.label", "0", true, true, dict: TaktQueryDicts.FlagDict),
+                new TaktDialogField("ui.text.extfield.label", string.Empty),
+                new TaktDialogField("ui.text.remark.label", string.Empty)
             ]);
         if (values is null)
             return;
@@ -1835,9 +1875,9 @@ public partial class TaktPermViewModel : ObservableObject
         var request = new { menuCode = values[0], menuName = values[1], menuType = values[2], permission = values[3], parentId = values[4], isEnabled = values[5] };
         try
         {
-            _perm.CreateSerialTxtMenuAsync(new TaktSerialTxtMenuCreateDto { MenuCode = values[0], MenuName = values[1], MenuType = values[2], Permission = values[3], ParentId = ParseParentId(values[4]), IsEnabled = ParseFlag(values[5], "ui.text.enabled.label") }).GetAwaiter().GetResult();
+            _perm.CreateSerialTxtMenuAsync(new TaktSerialTxtMenuCreateDto { MenuCode = values[0], MenuName = values[1], MenuType = values[2], Permission = values[3], ParentId = ParseParentId(values[4]), IsEnabled = ParseFlag(values[5], "ui.text.enabled.label"), I18nKey = values[6], Icon = values[7], RoutePath = values[8], SortOrder = TaktSortOrder.Parse(values[9]), IsVisible = ParseFlag(values[13], "ui.text.isvisible.label"), ExtField = values[15], Remark = values[16] }).GetAwaiter().GetResult();
             _ = ReloadCoreAsync();
-            StatusText = "ui.text.Permshavebeenadded.message" + values[0].Trim();
+            StatusText = "ui.text.permshavebeenadded.message" + values[0].Trim();
             WritePermLog("NewCatalog", request, StatusText, true, (int)sw.ElapsedMilliseconds);
         }
         catch (Exception ex)
@@ -1855,7 +1895,7 @@ public partial class TaktPermViewModel : ObservableObject
     {
         if (!CanEditCatalog() || SelectedCatalog is null)
         {
-            StatusText = "ui.text.pleaseselectthePermsyouwanttoeditfirst.message";
+            StatusText = "ui.text.pleaseselectthepermsyouwanttoeditfirst.message";
             return;
         }
 
@@ -1873,7 +1913,7 @@ public partial class TaktPermViewModel : ObservableObject
             rows.Add(SelectedCatalog);
         if (!CanDeleteCatalog() || rows.Count == 0)
         {
-            StatusText = "ui.text.pleaseselectthePermsyouwanttodeletefirst.message";
+            StatusText = "ui.text.pleaseselectthepermsyouwanttodeletefirst.message";
             return;
         }
 
@@ -2110,11 +2150,13 @@ public partial class TaktPermViewModel : ObservableObject
             return;
 
         var values = await _dialogs.PromptFieldsAsync(
-            "ui.text.addrolePerms.message",
+            "ui.text.addroleperms.message",
             [
                 new TaktDialogField("ui.text.rolecode.label", GrantRoleCode, false, true),
                 new TaktDialogField("ui.text.menucode.label", GrantMenuCode, false, true),
-                new TaktDialogField("ui.text.allow.label", GrantAllowed ? "1" : "0", false, true, dict: TaktQueryDicts.FlagDict)
+                new TaktDialogField("ui.text.allow.label", GrantAllowed ? "1" : "0", false, true, dict: TaktQueryDicts.FlagDict),
+                new TaktDialogField("ui.text.extfield.label", string.Empty),
+                new TaktDialogField("ui.text.remark.label", string.Empty)
             ]);
         if (values is null)
             return;
@@ -2123,15 +2165,15 @@ public partial class TaktPermViewModel : ObservableObject
         var request = new { roleCode = values[0], permCode = values[1], allowed = values[2] };
         try
         {
-            _grants.CreateSerialTxtRoleMenuAsync(new TaktSerialTxtRoleMenuCreateDto { RoleCode = values[0], MenuCode = values[1], IsGranted = ParseFlag(values[2], "允许") }).GetAwaiter().GetResult();
+            _grants.CreateSerialTxtRoleMenuAsync(new TaktSerialTxtRoleMenuCreateDto { RoleCode = values[0], MenuCode = values[1], IsGranted = ParseFlag(values[2], "允许"), ExtField = values[3], Remark = values[4] }).GetAwaiter().GetResult();
             _ = ReloadCoreAsync();
-            StatusText = "ui.text.newrolePermshavebeenadded.message" + values[0].Trim() + " / " + values[1].Trim();
+            StatusText = "ui.text.newrolepermshavebeenadded.message" + values[0].Trim() + " / " + values[1].Trim();
             WritePermLog("NewGrant", request, StatusText, true, (int)sw.ElapsedMilliseconds);
         }
         catch (Exception ex)
         {
             WritePermLog("NewGrant", request, ex.Message, false, (int)sw.ElapsedMilliseconds, ex);
-            await _dialogs.ShowErrorAsync("ui.text.failedtoaddrolePerms.error", ex.Message);
+            await _dialogs.ShowErrorAsync("ui.text.failedtoaddroleperms.error", ex.Message);
         }
     }
 
@@ -2143,7 +2185,7 @@ public partial class TaktPermViewModel : ObservableObject
     {
         if (!CanEditGrant() || SelectedGrant is null)
         {
-            StatusText = "ui.text.pleaseselecttherolePermsyouwanttoeditfirst.message";
+            StatusText = "ui.text.pleaseselecttherolepermsyouwanttoeditfirst.message";
             return;
         }
 
@@ -2173,7 +2215,7 @@ public partial class TaktPermViewModel : ObservableObject
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanImportRoleMenu))]
     private async Task ImportGrantsAsync()
-        => await ImportTableAsync("ui.text.rolePerms.title", ["ui.text.role.label", "ui.text.menucode.label", "允许"], ImportGrantRows);
+        => await ImportTableAsync("ui.text.roleperms.title", ["ui.text.role.label", "ui.text.menucode.label", "允许"], ImportGrantRows);
 
     /// <summary>
     /// 导出角色菜单 Excel。
@@ -2181,7 +2223,7 @@ public partial class TaktPermViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanExportRoleMenu))]
     private async Task ExportGrantsAsync()
         => await ExportTableAsync(
-            "ui.text.rolePerms.title",
+            "ui.text.roleperms.title",
             ["ui.text.role.label", "ui.text.menucode.label", "允许"],
             Grants.AllItems.Select(x => (IReadOnlyList<string>)[x.RoleCode, x.MenuCode, x.IsGranted.ToString()]).ToList(),
             Grants.PageItems.Select(x => (IReadOnlyList<string>)[x.RoleCode, x.MenuCode, x.IsGranted.ToString()]).ToList());
@@ -2213,7 +2255,7 @@ public partial class TaktPermViewModel : ObservableObject
         };
         if (!_rbac.TryDemand(permCode, out var deny))
         {
-            await _dialogs.ShowErrorAsync("ui.text.insufficientPerms.message", deny);
+            await _dialogs.ShowErrorAsync("ui.text.insufficientperms.message", deny);
             return;
         }
 
@@ -2221,7 +2263,7 @@ public partial class TaktPermViewModel : ObservableObject
         {
             var choice = await _dialogs.ShowImportAsync(
                 "ui.text.import.label" + label,
-                "ui.text.pleasedownloadthetemplatefirstfillin.status");
+                "ui.text.msgimportstepdownload.message\nui.text.msgimportstepfill.message");
             if (choice == TaktImportDialogChoice.DownloadTemplate)
             {
                 await DownloadImportTemplateAsync(label, headers);
@@ -2261,7 +2303,7 @@ public partial class TaktPermViewModel : ObservableObject
             _ = ReloadCoreAsync();
             StatusText = summary.Format();
             WritePermLog("Import" + label, request, StatusText, summary.Errors == 0, (int)sw.ElapsedMilliseconds);
-            await _dialogs.ShowInfoAsync("ui.text.importresults.message", StatusText);
+            await summary.ShowAsync(_dialogs);
         }
         catch (Exception ex)
         {
@@ -2347,7 +2389,7 @@ public partial class TaktPermViewModel : ObservableObject
         };
         if (!_rbac.TryDemand(permCode, out var deny))
         {
-            await _dialogs.ShowErrorAsync("ui.text.insufficientPerms.message", deny);
+            await _dialogs.ShowErrorAsync("ui.text.insufficientperms.message", deny);
             return;
         }
 
@@ -2651,7 +2693,7 @@ public partial class TaktPermViewModel : ObservableObject
     private static string[] RequireColumns(string[] row, int count, int lineNo)
     {
         if (row.Length < count)
-            throw new InvalidOperationException("ui.text.no.message" + lineNo + "ui.text.insufficientnumberofrowsandcolumns.fragment");
+            throw new InvalidOperationException(TaktLocalizer.Fill("ui.text.importrowcolumnsshort.invalid", ("row", lineNo.ToString())));
         return row;
     }
 

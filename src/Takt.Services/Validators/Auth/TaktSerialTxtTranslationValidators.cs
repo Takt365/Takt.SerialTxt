@@ -11,6 +11,7 @@
 // ========================================
 
 using FluentValidation;
+using Takt.Models.Constants;
 using Takt.Models.Dtos.Auth;
 using Takt.Models.Helpers;
 using Takt.Models.Security;
@@ -48,7 +49,8 @@ public sealed class TaktSerialTxtTranslationCreateValidator : AbstractValidator<
             .Matches(TaktRegexHelper.TransValuePattern).WithMessage("ui.text.translationvalueformatisinvalid.invalid");
         RuleFor(x => x.Module)
             .MaximumLength(50).WithMessage("ui.text.n506.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.modulecontainsspecialcharacterspleas.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.modulecontainsspecialcharacterspleas.invalid")
+            .Must(value => string.IsNullOrWhiteSpace(value) || TaktTransModuleDict.Contains(value.Trim())).WithMessage("ui.text.module.invalid");
         RuleFor(x => x.Description)
             .MaximumLength(500).WithMessage("ui.text.n5004.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.descriptioncontainsspecialcharacters.invalid");
@@ -91,7 +93,8 @@ public sealed class TaktSerialTxtTranslationUpdateValidator : AbstractValidator<
             .Matches(TaktRegexHelper.TransValuePattern).WithMessage("ui.text.translationvalueformatisinvalid.invalid");
         RuleFor(x => x.Module)
             .MaximumLength(50).WithMessage("ui.text.n506.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.modulecontainsspecialcharacterspleas.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.modulecontainsspecialcharacterspleas.invalid")
+            .Must(value => string.IsNullOrWhiteSpace(value) || TaktTransModuleDict.Contains(value.Trim())).WithMessage("ui.text.module.invalid");
         RuleFor(x => x.Description)
             .MaximumLength(500).WithMessage("ui.text.n5004.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.descriptioncontainsspecialcharacters.invalid");
@@ -136,7 +139,8 @@ public sealed class TaktSerialTxtTranslationImportValidator : AbstractValidator<
             .Matches(TaktRegexHelper.TransValuePattern).WithMessage("ui.text.translationvalueformatisinvalid.invalid");
         RuleFor(x => x.Module)
             .MaximumLength(50).WithMessage("ui.text.n506.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.modulecontainsspecialcharacterspleas.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.modulecontainsspecialcharacterspleas.invalid")
+            .Must(value => string.IsNullOrWhiteSpace(value) || TaktTransModuleDict.Contains(value.Trim())).WithMessage("ui.text.module.invalid");
         RuleFor(x => x.Description)
             .MaximumLength(500).WithMessage("ui.text.n5004.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.descriptioncontainsspecialcharacters.invalid");

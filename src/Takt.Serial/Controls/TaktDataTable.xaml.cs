@@ -190,14 +190,6 @@ public sealed partial class TaktDataTable : UserControl, ITaktOperationHost
     private const double AutoFitSlack = 4;
 
     /// <summary>
-    /// 按单元格内容自动加宽时的上限。
-    /// </summary>
-    /// <remarks>
-    /// 列头所需宽度不受此上限限制。超长 JSON 等内容仍可横向滚动查看。
-    /// </remarks>
-    private const double MaxAutoColumnWidth = 480;
-
-    /// <summary>
     /// 表格内部纵向滚动容器。
     /// </summary>
     private ScrollViewer? _gridScrollViewer;
@@ -2256,7 +2248,7 @@ public sealed partial class TaktDataTable : UserControl, ITaktOperationHost
     /// </summary>
     private void SyncSummaryShift()
     {
-        TaktDataGridFrozenPane.ApplySummary(dgInner, pnlSummary, brdSummaryBar, xfSummaryShift);
+        TaktDataGridFrozenPane.ApplySummary(dgInner, pnlSummary, brdSummaryBar);
     }
 
     /// <summary>
@@ -3007,50 +2999,6 @@ public sealed partial class TaktDataTable : UserControl, ITaktOperationHost
     {
         AutoFitColumnWidths();
         TaktDataGridFrozenPane.Apply(dgInner);
-    }
-
-    /// <summary>
-    /// 计算完整显示列头所需宽度。
-    /// </summary>
-    /// <param name="column">
-    /// 表格列。
-    /// </param>
-    /// <returns>
-    /// 含内边距、排序箭头和网格线的列头宽度。
-    /// </returns>
-    private double MeasureHeaderNeed(DataGridColumn column)
-    {
-        var text = ResolveHeaderText(column);
-        var textWidth = MeasureTextWidth(text, 14, Microsoft.UI.Text.FontWeights.SemiBold);
-        var padding = column is TaktRowNumberColumn ? 8 : HeaderHorizontalPadding;
-        var sort = column.CanUserSort ? SortGlyphWidth : 0;
-        return Math.Ceiling(textWidth + padding + sort + ColumnGridLineWidth + AutoFitSlack);
-    }
-
-    /// <summary>
-    /// 计算当前页单元格完整显示所需宽度。
-    /// </summary>
-    /// <param name="column">
-    /// 表格列。
-    /// </param>
-    /// <param name="items">
-    /// 当前页行。
-    /// </param>
-    /// <returns>
-    /// 含内边距和网格线的单元格宽度；没有可测文本时为 0。
-    /// </returns>
-    private double MeasureCellNeed(DataGridColumn column, IReadOnlyList<object> items)
-    {
-        double max = 0;
-        foreach (var item in items)
-        {
-            var text = ReadColumnDisplayText(item, column);
-            if (TaktStringHelper.IsNullOrWhiteSpace(text))
-                continue;
-            max = Math.Max(max, MeasureTextWidth(text, 14, Microsoft.UI.Text.FontWeights.Normal));
-        }
-
-        return max <= 0 ? 0 : Math.Ceiling(max + CellHorizontalPadding + ColumnGridLineWidth + AutoFitSlack);
     }
 
     /// <summary>

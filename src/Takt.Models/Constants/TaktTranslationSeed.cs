@@ -27,7 +27,7 @@ public static class TaktTranslationSeed
     /// <summary>
     /// 已生成的翻译种子。
     /// </summary>
-    private static IReadOnlyList<TaktSerialTxtTranslation>? _rows;
+    private static IReadOnlyList<TaktSerialTxtTranslation>? CachedRows;
 
     /// <summary>
     /// 翻译种子生成锁。
@@ -37,17 +37,17 @@ public static class TaktTranslationSeed
     /// <summary>
     /// 语言与翻译键到译文。
     /// </summary>
-    private static Dictionary<string, string>? _textMap;
+    private static Dictionary<string, string>? TextMap;
 
     /// <summary>
     /// 任一语言译文到翻译键。
     /// </summary>
-    private static Dictionary<string, string>? _valueToKey;
+    private static Dictionary<string, string>? ValueToKey;
 
     /// <summary>
     /// 全部翻译键。
     /// </summary>
-    private static HashSet<string>? _keys;
+    private static HashSet<string>? KnownKeys;
 
     /// <summary>
     /// 生成默认翻译种子。
@@ -60,36 +60,19 @@ public static class TaktTranslationSeed
     /// </remarks>
     public static IReadOnlyList<TaktSerialTxtTranslation> Rows()
     {
-        var cached = _rows;
+        var cached = CachedRows;
         if (cached is not null)
             return cached;
 
         lock (RowsGate)
         {
-            if (_rows is not null)
-                return _rows;
+            if (CachedRows is not null)
+                return CachedRows;
 
-        var rows = new List<TaktSerialTxtTranslation>();
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var sort = 1;
-        foreach (var item in TaktEntityCatalog.Rows(sort))
-        {
-            if (!seen.Add(item.CultureCode + "\n" + item.TransKey))
-                continue;
-            item.SortOrder = sort++;
-            rows.Add(item);
-        }
-
-        foreach (var item in TaktUiCatalog.Rows(sort))
-        {
-            if (!seen.Add(item.CultureCode + "\n" + item.TransKey))
-                continue;
-            item.SortOrder = sort++;
-            rows.Add(item);
-        }
-
-            _rows = rows;
-            return _rows;
+            var rows = TaktEntityCatalog.Rows(1).ToList();
+            rows.AddRange(TaktUiCatalog.Rows(rows.Count + 1));
+            CachedRows = rows;
+            return CachedRows;
         }
     }
 
@@ -107,7 +90,7 @@ public static class TaktTranslationSeed
         if (string.IsNullOrWhiteSpace(key))
             return false;
         EnsureLookup();
-        return _keys!.Contains(key);
+        return KnownKeys!.Contains(key);
     }
 
     /// <summary>
@@ -129,11 +112,11 @@ public static class TaktTranslationSeed
     {
         EnsureLookup();
         if (!string.IsNullOrWhiteSpace(cultureCode)
-            && _textMap!.TryGetValue(cultureCode + "\n" + key, out var value)
+            && TextMap!.TryGetValue(cultureCode + "\n" + key, out var value)
             && !string.IsNullOrWhiteSpace(value))
             return value;
         if (!string.Equals(cultureCode, "en-US", StringComparison.OrdinalIgnoreCase)
-            && _textMap!.TryGetValue("en-US\n" + key, out var english)
+            && TextMap!.TryGetValue("en-US\n" + key, out var english)
             && !string.IsNullOrWhiteSpace(english))
             return english;
         return key;
@@ -156,9 +139,9 @@ public static class TaktTranslationSeed
         if (string.IsNullOrWhiteSpace(text))
             return text ?? string.Empty;
         EnsureLookup();
-        if (_keys!.Contains(text))
+        if (KnownKeys!.Contains(text))
             return text;
-        return _valueToKey!.TryGetValue(text, out var key) ? key : text;
+        return ValueToKey!.TryGetValue(text, out var key) ? key : text;
     }
 
     /// <summary>
@@ -166,7 +149,7 @@ public static class TaktTranslationSeed
     /// </summary>
     private static void EnsureLookup()
     {
-        if (_textMap is not null && _valueToKey is not null && _keys is not null)
+        if (TextMap is not null && ValueToKey is not null && KnownKeys is not null)
             return;
 
         var textMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -181,49 +164,8 @@ public static class TaktTranslationSeed
             valueToKey.TryAdd(row.TransValue, row.TransKey);
         }
 
-        _textMap = textMap;
-        _valueToKey = valueToKey;
-        _keys = keys;
+        TextMap = textMap;
+        ValueToKey = valueToKey;
+        KnownKeys = keys;
     }
-
-    /// <summary>
-    /// 构造一条翻译种子。
-    /// </summary>
-    /// <param name="cultureCode">
-    /// 语言代码。
-    /// </param>
-    /// <param name="transKey">
-    /// 翻译键。
-    /// </param>
-    /// <param name="transValue">
-    /// 翻译值。
-    /// </param>
-    /// <param name="module">
-    /// 模块。
-    /// </param>
-    /// <param name="description">
-    /// 说明。
-    /// </param>
-    /// <param name="sortOrder">
-    /// 排序号。
-    /// </param>
-    /// <returns>
-    /// 翻译实体行。
-    /// </returns>
-    private static TaktSerialTxtTranslation Row(
-        string cultureCode,
-        string transKey,
-        string transValue,
-        string module,
-        string description,
-        int sortOrder) =>
-        new()
-        {
-            CultureCode = cultureCode,
-            TransKey = transKey,
-            TransValue = transValue,
-            Module = module,
-            Description = description,
-            SortOrder = sortOrder
-        };
 }

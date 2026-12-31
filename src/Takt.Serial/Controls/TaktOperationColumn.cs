@@ -22,7 +22,7 @@ namespace Takt.Serial.Controls;
 /// </summary>
 /// <remarks>
 /// Header 固定为操作。CanUserSort=false。CanUserReorder=false。CanUserResize=true。
-/// 列宽固定为按钮数 × 60：2 按钮 120，3 按钮 180。单元格和列头使用 TaktDataGridOperationCellStyle、TaktDataGridOperationHeaderStyle。
+/// 列宽固定为按钮数 × 40：1 按钮 40，2 按钮 80，3 按钮 120。单元格和列头使用 TaktDataGridOperationCellStyle、TaktDataGridOperationHeaderStyle。
 /// </remarks>
 public sealed class TaktOperationColumn : DataGridTemplateColumn
 {
@@ -30,10 +30,10 @@ public sealed class TaktOperationColumn : DataGridTemplateColumn
     /// 操作列每按钮占用的固定宽度。
     /// </summary>
     /// <remarks>
-    /// 2 个按钮固定 120，3 个按钮固定 180，依此类推每按钮 60。
+    /// 1 个按钮固定 40，2 个按钮固定 80，3 个按钮固定 120，依此类推每按钮 40。
     /// 操作列不随视口伸缩，宽度只由可见按钮数决定。
     /// </remarks>
-    private const int ButtonStep = 60;
+    private const int ButtonStep = 40;
 
     /// <summary>
     /// 操作列单元格模板。
@@ -67,7 +67,7 @@ public sealed class TaktOperationColumn : DataGridTemplateColumn
     /// 可见按钮数。
     /// </param>
     /// <remarks>
-    /// 列宽 = 按钮数 × 60。2 按钮 120，3 按钮 180。固定像素宽，不参与自动列宽伸缩。
+    /// 列宽 = 按钮数 × 40。1 按钮 40，2 按钮 80，3 按钮 120。固定像素宽，不参与自动列宽伸缩。
     /// </remarks>
     public void ApplyWidth(int buttonCount)
     {

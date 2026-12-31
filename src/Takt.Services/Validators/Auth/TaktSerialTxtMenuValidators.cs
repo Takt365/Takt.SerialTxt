@@ -53,6 +53,17 @@ public sealed class TaktSerialTxtMenuCreateValidator : AbstractValidator<TaktSer
             .Matches(TaktRegexHelper.PermCodePattern).WithMessage("ui.text.permissioncodeformatisinvalid.invalid");
         RuleFor(x => x.ParentId)
             .GreaterThanOrEqualTo(1).WithMessage("ui.text.parentid.invalid");
+        RuleFor(x => x.I18nKey)
+            .MaximumLength(120).WithMessage("ui.text.i18nkey.invalid")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.i18nkey.invalid");
+        RuleFor(x => x.Icon)
+            .MaximumLength(40).WithMessage("ui.text.menuicon.invalid")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.menuicon.invalid");
+        RuleFor(x => x.RoutePath)
+            .MaximumLength(80).WithMessage("ui.text.routepath.invalid")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.routepath.invalid");
+        RuleFor(x => x.IsVisible)
+            .InclusiveBetween(0, 1).WithMessage("ui.text.isvisible.invalid");
         RuleFor(x => x.SortOrder)
             .GreaterThanOrEqualTo(0).WithMessage("ui.text.n0.message");
         RuleFor(x => x.IsEnabled)
@@ -99,6 +110,17 @@ public sealed class TaktSerialTxtMenuUpdateValidator : AbstractValidator<TaktSer
             .Matches(TaktRegexHelper.PermCodePattern).WithMessage("ui.text.permissioncodeformatisinvalid.invalid");
         RuleFor(x => x.ParentId)
             .GreaterThanOrEqualTo(1).WithMessage("ui.text.parentid.invalid");
+        RuleFor(x => x.I18nKey)
+            .MaximumLength(120).WithMessage("ui.text.i18nkey.invalid")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.i18nkey.invalid");
+        RuleFor(x => x.Icon)
+            .MaximumLength(40).WithMessage("ui.text.menuicon.invalid")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.menuicon.invalid");
+        RuleFor(x => x.RoutePath)
+            .MaximumLength(80).WithMessage("ui.text.routepath.invalid")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.routepath.invalid");
+        RuleFor(x => x.IsVisible)
+            .InclusiveBetween(0, 1).WithMessage("ui.text.isvisible.invalid");
         RuleFor(x => x.SortOrder)
             .GreaterThanOrEqualTo(0).WithMessage("ui.text.n0.message");
         RuleFor(x => x.IsEnabled)

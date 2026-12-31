@@ -41,7 +41,7 @@ public static class TaktDpapi
         => UnprotectDetailed(cipherBase64).PlainText;
 
     /// <summary>
-    /// 解密并区分：密文缺失、Base64 无效、DPAPI 解密失败、明文为空、成功。不返回明文到日志。
+    /// 解密并区分：密文缺失、Base64 无效、DPAPI 解密失败、明文为空、成功。不返回明文与长度到日志。
     /// </summary>
     /// <param name="cipherBase64">
     /// Base64 密文。
@@ -50,13 +50,13 @@ public static class TaktDpapi
     /// 解密结论与明文。
     /// </returns>
     /// <remarks>
-    /// Status 取值：Ok、MissingCipher、InvalidCipher、DecryptFailed、EmptyPlain。日志只记录长度，不记录明文。
+    /// Status 取值：Ok、MissingCipher、InvalidCipher、DecryptFailed、EmptyPlain。日志不记录明文与长度。
     /// </remarks>
     public static TaktDpapiUnprotectResult UnprotectDetailed(string? cipherBase64)
     {
         if (TaktStringHelper.IsNullOrWhiteSpace(cipherBase64))
         {
-            Log.Error("DPAPI 解密：密文为空，无法得到配置密码");
+            Log.Error("配置密码解密：密文为空");
             return TaktDpapiUnprotectResult.Missing();
         }
 
@@ -68,7 +68,7 @@ public static class TaktDpapi
         }
         catch (FormatException ex)
         {
-            Log.Error(ex, "DPAPI 解密：密文不是合法 Base64 密文长度={Len}", text.Length);
+            Log.Error(ex, "配置密码解密：密文格式无效");
             return TaktDpapiUnprotectResult.InvalidCipher(text.Length);
         }
 
@@ -78,16 +78,16 @@ public static class TaktDpapi
             var value = Encoding.UTF8.GetString(plain);
             if (value.Length == 0)
             {
-                Log.Error("DPAPI 解密成功但明文为空 密文长度={Len}", text.Length);
+                Log.Error("配置密码解密：明文为空");
                 return TaktDpapiUnprotectResult.EmptyPlain(text.Length);
             }
 
-            Log.Information("DPAPI 解密成功 密文长度={CipherLen} 明文长度={PlainLen}", text.Length, value.Length);
+            Log.Information("配置密码解密成功");
             return TaktDpapiUnprotectResult.Ok(value, text.Length);
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "DPAPI 解密失败（当前 Windows 用户解不开密文，属本地密码错误）密文长度={Len}", text.Length);
+            Log.Error(ex, "配置密码解密失败");
             return TaktDpapiUnprotectResult.DecryptFailed(text.Length);
         }
     }
@@ -116,7 +116,7 @@ public static class TaktDpapi
 }
 
 /// <summary>
-/// DPAPI 解密结果。日志只使用 Status / CipherLength / PlainLength。
+/// DPAPI 解密结果。日志只使用 Status，不记录密文与明文长度。
 /// </summary>
 /// <remarks>
 /// Success 仅在 Status 为 Ok 时为 true。失败时 PlainText 为空串。

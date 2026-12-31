@@ -47,7 +47,9 @@ public static class TaktServicesServiceCollectionExtensions
             .Map(dest => dest.OperStatusText, src => TaktResultDict.DisplayName(src.OperStatus == 1));
         TypeAdapterConfig<TaktSerialTxtOperLog, TaktSerialTxtOperLogExportDto>.NewConfig()
             .Map(dest => dest.OperStatusText, src => TaktResultDict.DisplayName(src.OperStatus == 1));
-        services.AddSingleton<ITaktRuntimeLogService, TaktRuntimeLogService>();
+        services.AddSingleton<ITaktSerialTxtRunLogService, TaktSerialTxtRunLogService>();
+        services.AddSingleton<ITaktSerialTxtLoginLogService, TaktSerialTxtLoginLogService>();
+        services.AddSingleton<ITaktLogMaintenanceService, TaktLogMaintenanceService>();
         services.AddSingleton<ITaktHostInfoService, TaktHostInfoService>();
         services.AddSingleton<ITaktSerialTxtOperLogService, TaktSerialTxtOperLogService>();
         services.AddSingleton<ITaktSeedService, TaktSeedService>();

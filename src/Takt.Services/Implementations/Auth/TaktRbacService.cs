@@ -92,9 +92,8 @@ public sealed class TaktRbacService : ITaktRbacService
     {
         var name = (userName ?? string.Empty).Trim();
         if (name.Length == 0)
-            throw new InvalidOperationException("ui.text.usernamecannotbeempty.required");
+            throw new InvalidOperationException("ui.text.usercodeempty.required");
 
-        _store.Prepare(name);
         var snapshot = _store.ReadSnapshot(name);
         snapshot.User.UserCode = name;
         _currentUser.SignIn(snapshot);
@@ -113,9 +112,8 @@ public sealed class TaktRbacService : ITaktRbacService
     {
         var name = (userName ?? string.Empty).Trim();
         if (name.Length == 0)
-            throw new InvalidOperationException("ui.text.usernamecannotbeempty.required");
+            throw new InvalidOperationException("ui.text.usercodeempty.required");
 
-        _store.Prepare(name);
         var snapshot = _store.ReadUser(name);
         snapshot.User.UserCode = name;
         _currentUser.SignIn(snapshot);
@@ -144,9 +142,9 @@ public sealed class TaktRbacService : ITaktRbacService
     public void LoadPerms()
     {
         var snapshot = _currentUser.Snapshot;
-        var Perms = _store.ReadPerms(snapshot.Roles.Select(role => role.RoleCode).ToList());
-        snapshot.Grants = Perms.Grants;
-        snapshot.Perms = Perms.Perms;
+        var perms = _store.ReadPerms(snapshot.Roles.Select(role => role.RoleCode).ToList());
+        snapshot.Grants = perms.Grants;
+        snapshot.Perms = perms.Perms;
         _currentUser.SignIn(snapshot);
     }
 
@@ -244,12 +242,7 @@ public sealed class TaktRbacService : ITaktRbacService
         if (!_currentUser.IsAuthenticated)
             return false;
 
-        var grants = _currentUser.Snapshot.Grants;
-        var direct = MatchGrants(grants, permCode);
-        if (direct is not null)
-            return direct.Value;
-
-        return false;
+        return MatchGrants(_currentUser.Snapshot.Grants, permCode) == true;
     }
 
     /// <summary>

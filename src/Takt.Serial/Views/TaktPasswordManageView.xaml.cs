@@ -79,7 +79,7 @@ public sealed partial class TaktPasswordManageView : UserControl
             var protectedText = TaktDbConnectionSecret.ProtectPassword(configured, pwdDatabase.Password);
             TaktAppSettingsConfig.SaveConnectionString(settings.DbType, protectedText);
             pwdDatabase.Password = string.Empty;
-            await dialogs.ShowInfoAsync("ui.text.databasepasswordupdated.success", "ui.text.restartafterdatabaseconfig.message");
+            await dialogs.ShowInfoAsync("ui.text.dialoginfo.title", "ui.text.dialogdbpasswordupdated.success", "ui.text.msgsettingsapplyafterrestart.message");
         }
         catch (Exception ex)
         {

@@ -23,14 +23,6 @@ namespace Takt.Models.Ports;
 public interface ITaktRbacStore
 {
     /// <summary>
-    /// 准备权限表与内置角色。
-    /// </summary>
-    /// <param name="userName">
-    /// 应用用户名。
-    /// </param>
-    void Prepare(string userName);
-
-    /// <summary>
     /// 读取指定用户的授权快照。
     /// </summary>
     /// <param name="userName">

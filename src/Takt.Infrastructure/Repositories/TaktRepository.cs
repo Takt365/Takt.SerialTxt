@@ -35,7 +35,7 @@ namespace Takt.Infrastructure.Repositories;
 /// </typeparam>
 /// <remarks>
 /// 参照 Takt.Wise 的 TaktTenantRepository。本应用实体没有 TenantCode，因此不做租户过滤。
-/// 存在 IsDeleted 或 IsDelete 时，读取默认排除已删除行。
+/// 存在 IsDeleted 时，读取默认排除已删除行。
 /// </remarks>
 public class TaktRepository<TEntity> : ITaktRepository<TEntity> where TEntity : class, new()
 {
@@ -44,7 +44,6 @@ public class TaktRepository<TEntity> : ITaktRepository<TEntity> where TEntity : 
     private readonly bool _identity;
     private readonly PropertyInfo? _deleted;
     private readonly PropertyInfo? _createdAt;
-    private readonly string[] _fallbackKeys;
 
     private readonly TaktDbContext _dbContext;
     private readonly ITaktBizEntityValidator? _bizValidator;
@@ -76,14 +75,8 @@ public class TaktRepository<TEntity> : ITaktRepository<TEntity> where TEntity : 
             }
         }
 
-        _deleted = props.FirstOrDefault(p => p.Name is "IsDeleted" or "IsDelete");
+        _deleted = props.FirstOrDefault(p => p.Name == "IsDeleted");
         _createdAt = props.FirstOrDefault(p => p.Name == "CreatedAt");
-        _fallbackKeys = typeof(TEntity).Name switch
-        {
-            "TaktDtassetScannerIn" => ["In002", "In004"],
-            "TaktDtassetScannerOut" => ["Outs004", "Outs006"],
-            _ => []
-        };
     }
 
     /// <summary>
@@ -393,7 +386,6 @@ public class TaktRepository<TEntity> : ITaktRepository<TEntity> where TEntity : 
         return await RunOffUiAsync(async () =>
         {
             ArgumentNullException.ThrowIfNull(entity);
-            EnsureGuidKey(entity);
             PrepareCreate(entity);
             if (_identity && _primaryKey is not null)
             {
@@ -429,7 +421,6 @@ public class TaktRepository<TEntity> : ITaktRepository<TEntity> where TEntity : 
                 return 0;
             foreach (var entity in entities)
             {
-                EnsureGuidKey(entity);
                 PrepareCreate(entity);
             }
 
@@ -458,15 +449,9 @@ public class TaktRepository<TEntity> : ITaktRepository<TEntity> where TEntity : 
         {
             ArgumentNullException.ThrowIfNull(entity);
             PrepareUpdate(entity);
-            bool updated;
-            if (_primaryKey is not null)
-                updated = await Db.Updateable(entity).ExecuteCommandAsync().ConfigureAwait(false) > 0;
-            else
-            {
-                var where = BuildFallbackWhere(entity);
-                await Db.Deleteable<TEntity>().Where(where).ExecuteCommandAsync().ConfigureAwait(false);
-                updated = await Db.Insertable(entity).ExecuteCommandAsync().ConfigureAwait(false) > 0;
-            }
+            if (_primaryKey is null)
+                throw new InvalidOperationException("实体没有映射主键。");
+            var updated = await Db.Updateable(entity).ExecuteCommandAsync().ConfigureAwait(false) > 0;
 
             if (updated)
                 await WriteAuditLogAsync(IsSoftDeleted(entity) ? "delete" : "update", entity, 1).ConfigureAwait(false);
@@ -492,22 +477,12 @@ public class TaktRepository<TEntity> : ITaktRepository<TEntity> where TEntity : 
                 return 0;
             foreach (var entity in entities)
                 PrepareUpdate(entity);
-            if (_primaryKey is not null)
-            {
-                var updated = await Db.Updateable(entities).ExecuteCommandAsync().ConfigureAwait(false);
-                if (updated > 0)
-                    await WriteAuditLogAsync("update", entities[0], updated).ConfigureAwait(false);
-                return updated;
-            }
-
-            var count = 0;
-            foreach (var entity in entities)
-            {
-                if (await UpdateAsync(entity).ConfigureAwait(false))
-                    count++;
-            }
-
-            return count;
+            if (_primaryKey is null)
+                throw new InvalidOperationException("实体没有映射主键。");
+            var updated = await Db.Updateable(entities).ExecuteCommandAsync().ConfigureAwait(false);
+            if (updated > 0)
+                await WriteAuditLogAsync("update", entities[0], updated).ConfigureAwait(false);
+            return updated;
         }).ConfigureAwait(false);
     }
 
@@ -1276,11 +1251,13 @@ public class TaktRepository<TEntity> : ITaktRepository<TEntity> where TEntity : 
     /// 受影响行数。
     /// </param>
     /// <remarks>
-    /// 操作日志实体自身不再重复记审计日志。写入失败只记运行日志，不影响业务写入。
+    /// 操作日志实体自身不再重复记审计日志。写入失败只记执行日志，不影响业务写入。
     /// </remarks>
     private async Task WriteAuditLogAsync(string operType, TEntity? entity, int count)
     {
-        if (typeof(TEntity).Name.EndsWith("OperLog", StringComparison.Ordinal))
+        if (typeof(TEntity) == typeof(TaktSerialTxtOperLog)
+            || typeof(TEntity) == typeof(TaktSerialTxtLoginLog)
+            || typeof(TEntity) == typeof(TaktSerialTxtRunLog))
             return;
         try
         {
@@ -1295,6 +1272,10 @@ public class TaktRepository<TEntity> : ITaktRepository<TEntity> where TEntity : 
             }));
             var log = new TaktSerialTxtOperLog
             {
+                OperModule = typeof(TEntity).Name,
+                OperUser = TaktActor.AppUser.Length > 0 ? TaktActor.AppUser : TaktActor.SystemUser(),
+                OperIp = TaktActor.CurrentIp,
+                OperTime = DateTime.Now,
                 OperType = operType,
                 OperMethod = "TaktRepository<" + typeof(TEntity).Name + ">",
                 RequestParam = payload,
@@ -1317,49 +1298,5 @@ public class TaktRepository<TEntity> : ITaktRepository<TEntity> where TEntity : 
         {
             Log.Warning(ex, "自动审计日志写入失败 Entity={Entity}", typeof(TEntity).Name);
         }
-    }
-
-    /// <summary>
-    /// 补齐空的 Guid 主键。
-    /// </summary>
-    /// <param name="entity">
-    /// 实体对象。
-    /// </param>
-    private void EnsureGuidKey(TEntity entity)
-    {
-        if (_primaryKey is null || _identity || _primaryKey.PropertyType != typeof(Guid))
-            return;
-        var current = (Guid)(_primaryKey.GetValue(entity) ?? Guid.Empty);
-        if (current == Guid.Empty)
-            _primaryKey.SetValue(entity, Guid.NewGuid());
-    }
-
-    /// <summary>
-    /// 生成无主键实体的定位条件。
-    /// </summary>
-    /// <param name="entity">
-    /// 实体对象。
-    /// </param>
-    /// <returns>
-    /// SqlSugar 条件。
-    /// </returns>
-    private List<IConditionalModel> BuildFallbackWhere(TEntity entity)
-    {
-        var conditions = new List<IConditionalModel>();
-        foreach (var name in _fallbackKeys)
-        {
-            var prop = typeof(TEntity).GetProperty(name) ?? throw new InvalidOperationException("定位字段不存在：" + name);
-            var column = prop.GetCustomAttribute<SugarColumn>();
-            conditions.Add(new ConditionalModel
-            {
-                FieldName = TaktStringHelper.IsNullOrWhiteSpace(column?.ColumnName) ? prop.Name : column.ColumnName,
-                ConditionalType = ConditionalType.Equal,
-                FieldValue = Convert.ToString(prop.GetValue(entity), CultureInfo.InvariantCulture)
-            });
-        }
-
-        if (conditions.Count == 0)
-            throw new InvalidOperationException("实体没有可用的定位字段。");
-        return conditions;
     }
 }

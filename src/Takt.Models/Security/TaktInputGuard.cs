@@ -63,7 +63,7 @@ public static class TaktInputGuard
         TaktXamlGuard.EnsureSafeInput(value, fieldName);
         var limit = maxLength > 0 ? maxLength : DefaultMaxLength;
         if (value.Length > limit)
-            throw new InvalidOperationException(fieldName + "长度不能超过 " + limit + "。");
+            throw new InvalidOperationException(Takt.Models.Common.TaktUiRuntime.Fill("ui.text.inputtoolong.invalid", ("field", fieldName), ("limit", limit.ToString())));
         return value;
     }
 
@@ -83,6 +83,8 @@ public static class TaktInputGuard
         where TEntity : class
     {
         ArgumentNullException.ThrowIfNull(entity);
+        var isLogEntity = typeof(TEntity) == typeof(Takt.Models.Entities.Auth.TaktSerialTxtLoginLog)
+            || typeof(TEntity) == typeof(Takt.Models.Entities.Auth.TaktSerialTxtRunLog);
         foreach (var prop in typeof(TEntity).GetProperties(BindingFlags.Instance | BindingFlags.Public))
         {
             if (prop.PropertyType != typeof(string) || !prop.CanRead || !prop.CanWrite)
@@ -95,7 +97,7 @@ public static class TaktInputGuard
                 continue;
             var limit = column is { Length: > 0 } ? column.Length : int.MaxValue;
             string cleaned;
-            if (prop.Name is "RequestParam" or "JsonResult" or "ErrorMsg" or "PasswordHash")
+            if (isLogEntity || prop.Name is "RequestParam" or "JsonResult" or "ErrorMsg" or "PasswordHash")
             {
                 cleaned = StripControls(current);
                 if (cleaned.Length > limit)

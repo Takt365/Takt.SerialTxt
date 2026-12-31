@@ -112,10 +112,10 @@ public static class TaktAvatar
         }
 
         if (!IsSupported(value))
-            throw new InvalidOperationException("头像只支持 svg、gif、png、jpg。");
+            throw new InvalidOperationException("ui.text.avataronlysupportssvggifpngandjpg.message");
 
         var source = Resolve(value)
-            ?? throw new InvalidOperationException("头像文件不存在。");
+            ?? throw new InvalidOperationException("ui.text.avatarfiledoesnotexist.message");
         Directory.CreateDirectory(StoreDirectory);
         var ext = Path.GetExtension(source);
         var dest = Takt.Models.Security.TaktPathGuard.CombineInside(StoreDirectory, Takt.Models.Security.TaktPathGuard.RequireFileName(safeName + ext));
@@ -153,7 +153,7 @@ public static class TaktAvatar
     {
         var value = (userName ?? string.Empty).Trim();
         if (value.Length == 0)
-            throw new InvalidOperationException("用户名不能为空。");
+            throw new InvalidOperationException("ui.text.usercodeempty.required");
 
         foreach (var ch in Path.GetInvalidFileNameChars())
             value = value.Replace(ch, '_');

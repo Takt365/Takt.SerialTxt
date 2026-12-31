@@ -475,7 +475,7 @@ public sealed class TaktMailClient : ITaktMailClient
             : endpoint.PasswordLoadStatus;
 
         Log.Information(
-            "邮件发送诊断: 类型={Kind} SMTP={Smtp}:{Port} Security={Security} From={From} 用户{User} PasswordLoad={PwdStatus} 密文长度={CipherLen} 明文长度={PwdLen} 收件人={To} 主题={Subject}",
+            "邮件发送诊断: 类型={Kind} SMTP={Smtp}:{Port} Security={Security} From={From} 用户{User} PasswordLoad={PwdStatus} 收件人={To} 主题={Subject}",
             kind,
             host,
             endpoint.Port,
@@ -483,8 +483,6 @@ public sealed class TaktMailClient : ITaktMailClient
             endpoint.FromAddress,
             user,
             pwdStatus,
-            endpoint.PasswordCipherLength,
-            password.Length,
             endpoint.ToAddress,
             message.Subject);
 
@@ -499,18 +497,16 @@ public sealed class TaktMailClient : ITaktMailClient
             var reason = pwdStatus switch
             {
                 "MissingCipher" => "本地密码错误：SerialTxtMail.xml 未配置 PasswordEncrypted。",
-                "InvalidCipher" => "本地密码错误：PasswordEncrypted 不是合法 DPAPI Base64。",
-                "DecryptFailed" => "本地密码错误：DPAPI 解密失败。当前 Windows 用户解不开该密文，请用运行本程序的同一用户执行 pwd\\protect-pwd.bat 重写。",
-                "EmptyPlain" => "本地密码错误：DPAPI 解密成功但明文为空。",
+                "InvalidCipher" => "本地密码错误：PasswordEncrypted 密文格式无效。",
+                "DecryptFailed" => "本地密码错误：密码解密失败。当前 Windows 用户解不开该密文，请用运行本程序的同一用户执行 pwd\\protect-pwd.bat 重写。",
+                "EmptyPlain" => "本地密码错误：密码解密后为空。",
                 _ => "本地密码错误：解密后密码为空。"
             };
-            Log.Error("邮件发送诊断: 结论={Reason} PasswordLoad={PwdStatus} 明文长度={PwdLen}", reason, pwdStatus, password.Length);
+            Log.Error("邮件发送诊断: 结论={Reason} PasswordLoad={PwdStatus}", reason, pwdStatus);
             return Fail(kind, reason);
         }
 
-        Log.Information(
-            "邮件发送诊断: 本地密码已就绪 PasswordLoad=Ok 明文长度={PwdLen}。接下来连接 SMTP 并做认证。",
-            password.Length);
+        Log.Information("邮件发送诊断: 本地密码已就绪 PasswordLoad=Ok。接下来连接 SMTP 并做认证。");
 
         using var client = new SmtpClient();
         var stage = "Connect";
@@ -550,21 +546,18 @@ public sealed class TaktMailClient : ITaktMailClient
             var code = smtp?.StatusCode.ToString() ?? "无";
             var smtpText = smtp?.Message ?? ex.Message;
             var reason =
-                "认证密码错误：本地密码已解密成功（明文长度="
-                + password.Length
-                + "），但 SMTP 服务器拒绝认证。"
+                "认证密码错误：本地密码已解密成功，但 SMTP 服务器拒绝认证。"
                 + " 阶段=" + stage
                 + " 用户" + user
                 + " SMTP=" + host + ":" + endpoint.Port
                 + " Security=" + security
                 + " 状态码=" + code
                 + " 服务器返回=" + smtpText
-                + "。结论：不是 DPAPI/本地解密失败，是服务器认为账号或密码不正确。";
+                + "。结论：本地密码解密正常，是服务器认为账号或密码不正确。";
             Log.Error(
                 ex,
-                "邮件发送诊断: 结论=认证密码错误 PasswordLoad={PwdStatus} 明文长度={PwdLen} 用户{User} SMTP={Smtp}:{Port} Security={Security} StatusCode={Code} 服务器返回={SmtpMsg}",
+                "邮件发送诊断: 结论=认证密码错误 PasswordLoad={PwdStatus} 用户{User} SMTP={Smtp}:{Port} Security={Security} StatusCode={Code} 服务器返回={SmtpMsg}",
                 pwdStatus,
-                password.Length,
                 user,
                 host,
                 endpoint.Port,
@@ -584,14 +577,13 @@ public sealed class TaktMailClient : ITaktMailClient
                 + " 消息=" + ex.Message;
             Log.Error(
                 ex,
-                "邮件发送诊断: 结论=连接或发送失败 阶段={Stage} SMTP={Smtp}:{Port} Security={Security} 用户{User} PasswordLoad={PwdStatus} 明文长度={PwdLen}",
+                "邮件发送诊断: 结论=连接或发送失败 阶段={Stage} SMTP={Smtp}:{Port} Security={Security} 用户{User} PasswordLoad={PwdStatus}",
                 stage,
                 host,
                 endpoint.Port,
                 security,
                 user,
-                pwdStatus,
-                password.Length);
+                pwdStatus);
             return Fail(kind, TaktSecretSanitizer.Mask(reason));
         }
         finally

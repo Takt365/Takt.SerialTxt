@@ -901,8 +901,12 @@ internal static class TaktButtonIcons
         if (string.Equals(text, translated, StringComparison.Ordinal))
             return true;
 
+        if (string.Equals(source, "确定", StringComparison.Ordinal)
+            && string.Equals(text, TaktLocalizer.Key("ui.text.ok.message"), StringComparison.Ordinal))
+            return true;
+
         if (string.Equals(source, "模板下载", StringComparison.Ordinal)
-            && string.Equals(text, TaktLocalizer.Key("ui.text.templatedownload.label", source), StringComparison.Ordinal))
+            && string.Equals(text, TaktLocalizer.Key("ui.text.templatedownload.label"), StringComparison.Ordinal))
             return true;
 
         if (source is "全部" or "当前")

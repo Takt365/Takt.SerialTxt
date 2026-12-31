@@ -111,7 +111,7 @@ public static class TaktExcelHelper
             ? package.Workbook.Worksheets.FirstOrDefault()
             : package.Workbook.Worksheets[sheetName.Trim()];
         if (sheet?.Dimension is null)
-            throw new InvalidOperationException("Excel 中没有可导入的工作表。");
+            throw new InvalidOperationException("ui.text.therearenoworksheetsavailableinexcel.message");
 
         var columns = GetColumns(typeof(TImport));
         var map = new Dictionary<int, ExcelColumn>();
@@ -128,7 +128,7 @@ public static class TaktExcelHelper
         }
 
         if (map.Count == 0)
-            throw new InvalidOperationException("Excel 表头与导入模板不一致。");
+            throw new InvalidOperationException("ui.text.excelheadermismatch.invalid");
 
         var result = new List<(int RowNumber, TImport? Row, string? Error)>();
         for (var r = 2; r <= sheet.Dimension.End.Row; r++)

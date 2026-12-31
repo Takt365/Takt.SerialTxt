@@ -28,24 +28,27 @@ public interface ITaktDialogService
     void Attach(Window window);
 
     /// <summary>
-    /// 显示成功提示（ContentDialog：XamlRoot、Title、Content、CloseButtonText=关闭、ShowAsync）。
+    /// 显示成功提示（统一消息框，点确定关闭）。
     /// </summary>
     /// <param name="title">
-    /// 标题。
+    /// 调用方主题键，仅在正文为空时显示；窗口标题统一为提示或注意。
     /// </param>
     /// <param name="message">
-    /// 正文。
+    /// 正文。首行为主要信息，其余行作为明细。
+    /// </param>
+    /// <param name="note">
+    /// 注意事项，以红色显示在正文下方；可空。
     /// </param>
     /// <returns>
     /// 对话框关闭后完成的任务。
     /// </returns>
-    Task ShowInfoAsync(string title, string message);
+    Task ShowInfoAsync(string title, string message, string? note = null);
 
     /// <summary>
-    /// 显示错误提示（ContentDialog：XamlRoot、Title、Content、CloseButtonText=关闭、ShowAsync）。
+    /// 显示错误提示（统一消息框，点确定关闭）。
     /// </summary>
     /// <param name="title">
-    /// 标题。
+    /// 失败的操作，作为正文首行；窗口标题统一为警告或注意。
     /// </param>
     /// <param name="message">
     /// 正文。
@@ -56,10 +59,33 @@ public interface ITaktDialogService
     Task ShowErrorAsync(string title, string message);
 
     /// <summary>
+    /// 显示警告提示，用于操作已执行但存在错误的情况。
+    /// </summary>
+    /// <param name="title">
+    /// 调用方主题键，仅在正文为空时显示。
+    /// </param>
+    /// <param name="message">
+    /// 正文。首行为主要信息，其余行作为明细。
+    /// </param>
+    /// <param name="errors">
+    /// 错误明细，逐行以红色显示在明细下方；可空。
+    /// </param>
+    /// <param name="note">
+    /// 注意事项，以红色显示在正文下方；可空。
+    /// </param>
+    /// <returns>
+    /// 对话框关闭后完成的任务。
+    /// </returns>
+    /// <remarks>
+    /// 窗口标题固定为警告。
+    /// </remarks>
+    Task ShowWarningAsync(string title, string message, string? errors = null, string? note = null);
+
+    /// <summary>
     /// 显示确认对话框。
     /// </summary>
     /// <param name="title">
-    /// 标题。
+    /// 动作键，窗口标题据此统一为删除、导入、同步或警告。
     /// </param>
     /// <param name="message">
     /// 正文。
@@ -70,6 +96,9 @@ public interface ITaktDialogService
     /// <param name="closeButtonText">
     /// 取消按钮文案。
     /// </param>
+    /// <param name="note">
+    /// 注意事项，以红色显示在正文下方；可空。
+    /// </param>
     /// <returns>
     /// 用户点确认则为 true；取消或无法显示则为 false。
     /// </returns>
@@ -77,7 +106,8 @@ public interface ITaktDialogService
         string title,
         string message,
         string primaryButtonText = "ui.text.confirm.confirm",
-        string closeButtonText = "ui.text.cancel.label");
+        string closeButtonText = "ui.text.cancel.label",
+        string? note = null);
 
     /// <summary>
     /// 显示字段录入对话框。
@@ -179,10 +209,10 @@ public interface ITaktDialogService
     /// 当前页行数。
     /// </param>
     /// <returns>
-    /// 全部、当前或取消。无法显示或右上角关闭时视为取消。
+    /// 全部、当前或取消。无法显示或点取消时视为取消。
     /// </returns>
     /// <remarks>
-    /// 主按钮为全部(行数)并用导出绿，次按钮为当前(行数)并用主操作蓝。关闭走右上角标题栏按钮。
+    /// 主按钮为全部(行数)，次按钮为当前(行数)，另有取消按钮。
     /// </remarks>
     Task<TaktExportDialogChoice> ShowExportAsync(string title, string message, int allCount, int currentCount);
 }

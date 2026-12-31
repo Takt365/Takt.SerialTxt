@@ -37,7 +37,7 @@ public static class TaktCommandGuard
         if (!TaktSecurityRuntime.Current.CommandInjectionProtection)
             return;
         if (HasInjection(text))
-            throw new InvalidOperationException(fieldName + "包含不允许的命令片段。");
+            throw new InvalidOperationException(Takt.Models.Common.TaktUiRuntime.Fill("ui.text.inputcommand.invalid", ("field", fieldName)));
     }
 
     /// <summary>
@@ -88,7 +88,7 @@ public static class TaktCommandGuard
     {
         var value = (text ?? string.Empty).Trim();
         if (value.Length == 0)
-            throw new InvalidOperationException(fieldName + "不能为空。");
+            throw new InvalidOperationException(Takt.Models.Common.TaktUiRuntime.Fill("ui.text.inputempty.required", ("field", fieldName)));
         EnsureSafeText(value, fieldName);
         return value;
     }

@@ -18,7 +18,7 @@ namespace Takt.Models.Common;
 /// </summary>
 /// <remarks>
 /// 取当前表全部行的最大排序号加 1，已删除行也计入。
-/// 已有正数排序号在编辑时保持不变。
+/// 录入正数排序号时采用录入值；未录入时，编辑保持已有正数排序号，新增取下一号。
 /// 实体需有 SortOrder。
 /// </remarks>
 public static class TaktSortOrder
@@ -49,4 +49,34 @@ public static class TaktSortOrder
     /// </returns>
     public static int KeepOrNext(int sortOrder, int currentMax)
         => sortOrder > 0 ? sortOrder : Next(currentMax);
+
+    /// <summary>
+    /// 排序号录入格式。
+    /// </summary>
+    /// <remarks>
+    /// 0 到 999999999 的整数。0 表示自动编号。
+    /// </remarks>
+    public const string Pattern = @"^[0-9]{1,9}$";
+
+    /// <summary>
+    /// 解析录入的排序号。
+    /// </summary>
+    /// <param name="text">
+    /// 录入文本。
+    /// </param>
+    /// <returns>
+    /// 排序号；留空时为 0。
+    /// </returns>
+    /// <remarks>
+    /// 不是非负整数时抛出 InvalidOperationException。
+    /// </remarks>
+    public static int Parse(string? text)
+    {
+        var value = (text ?? string.Empty).Trim();
+        if (value.Length == 0)
+            return 0;
+        if (int.TryParse(value, out var sortOrder) && sortOrder >= 0)
+            return sortOrder;
+        throw new InvalidOperationException("ui.text.sortorder.invalid");
+    }
 }

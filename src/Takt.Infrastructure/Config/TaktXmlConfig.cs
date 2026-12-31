@@ -307,13 +307,11 @@ public static class TaktXmlConfig
         var cipher = Read(path, senderNode, "PasswordEncrypted");
         var pwd = TaktDpapi.UnprotectDetailed(cipher);
         Log.Information(
-            "{Label} 读取密码 File={File} Node={Node} PasswordLoad={Status} 密文长度={CipherLen} 明文长度={PlainLen}",
+            "{Label} 读取密码 File={File} Node={Node} PasswordLoad={Status}",
             logLabel,
             path,
             senderNode,
-            pwd.Status,
-            pwd.CipherLength,
-            pwd.PlainLength);
+            pwd.Status);
 
         return new TaktSmtpEndpoint
         {

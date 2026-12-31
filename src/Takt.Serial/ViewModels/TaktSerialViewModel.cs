@@ -57,8 +57,8 @@ public partial class TaktSerialViewModel : ObservableObject
     private readonly ITaktDialogService _dialogs;
 
     public ObservableCollection<TaktSerialFileRunDto> Results { get; } = [];
-    public TaktPagedSource<string> ExecutionLogs { get; } = new();
-    private readonly List<string> _executionLogsAll = [];
+    public TaktPagedSource<string> RunLogs { get; } = new();
+    private readonly List<string> _runLogsAll = [];
 
     [ObservableProperty]
     public partial string LogKeyword { get; set; } = string.Empty;
@@ -231,15 +231,15 @@ public partial class TaktSerialViewModel : ObservableObject
     {
         IsBusy = true;
         Results.Clear();
-        ClearExecutionLogs();
-        AppendExecutionLog("ui.text.scheduledbackupcompressionstarts.message");
+        ClearRunLogs();
+        AppendRunLog("ui.text.scheduledbackupcompressionstarts.message");
         Message = "ui.text.timingcompression.message";
         _status.Set("ui.text.backupcompressing.message");
     }
 
     public void ShowScheduledCompress(string message)
     {
-        AppendExecutionLog(message);
+        AppendRunLog(message);
         Message = message;
         _status.Set("ui.text.backupcompressioncompleted.success", message);
         IsBusy = _serialService.IsRunning;
@@ -301,8 +301,8 @@ public partial class TaktSerialViewModel : ObservableObject
     {
         IsBusy = true;
         Results.Clear();
-        ClearExecutionLogs();
-        AppendExecutionLog("ui.text.scheduledinternaldownloadanduploadftpstarts.message");
+        ClearRunLogs();
+        AppendRunLog("ui.text.scheduledinternaldownloadanduploadftpstarts.message");
         Message = "ui.text.processingonschedule.message";
         _status.Set("ui.text.dataprocessing.message");
     }
@@ -316,7 +316,7 @@ public partial class TaktSerialViewModel : ObservableObject
                 Results.Add(file);
         }
 
-        AppendExecutionLog(result.Message);
+        AppendRunLog(result.Message);
         Message = result.Message;
         _status.Set(result.Skipped ? "ui.text.processingskipped.message" : "ui.text.processingcompleted.success", result.Message);
         IsBusy = _serialService.IsRunning;
@@ -324,7 +324,7 @@ public partial class TaktSerialViewModel : ObservableObject
 
     public void ShowScheduledSkip(string message)
     {
-        AppendExecutionLog(message);
+        AppendRunLog(message);
         Message = message;
         _status.Set("ui.text.processingskipped.message", message);
         IsBusy = _serialService.IsRunning;
@@ -362,31 +362,31 @@ public partial class TaktSerialViewModel : ObservableObject
             ? TaktDocsScreenshotMode.MaskBackupDir
             : backup;
         Message = "ui.text.directorychanged.message" + root;
-        AppendExecutionLog("ui.text.datarootdirectoryhasbeenswitched.message" + root);
-        AppendExecutionLog("ui.text.downloaddirectory.message" + download);
-        AppendExecutionLog("ui.text.backupdirectory.message" + backup);
+        AppendRunLog("ui.text.datarootdirectoryhasbeenswitched.message" + root);
+        AppendRunLog("ui.text.downloaddirectory.message" + download);
+        AppendRunLog("ui.text.backupdirectory.message" + backup);
         return true;
     }
 
     public void ShowScheduleMessage(string message)
     {
-        AppendExecutionLog(message);
+        AppendRunLog(message);
         Message = message;
         _status.Set("ui.text.tips.message", message);
     }
 
-    public void AppendExecutionLog(string message)
+    public void AppendRunLog(string message)
     {
         if (TaktStringHelper.IsNullOrWhiteSpace(message))
             return;
 
         var source = message.Trim();
         var stamp = DateTime.Now.ToString("HH:mm:ss");
-        Serilog.Log.Information("执行日志：{ExecutionLog}", TaktSecretSanitizer.Mask(source));
+        Serilog.Log.Information("执行日志：{RunLog}", TaktSecretSanitizer.Mask(source));
         _ui.Post(() =>
         {
-            var masked = TaktSecretSanitizer.Mask(TaktLocalizer.T(source));
-            AddExecutionLogLine(stamp + "  " + masked);
+            var masked = TaktSecretSanitizer.Mask(source);
+            AddRunLogLine(stamp + "  " + masked);
         });
     }
 
@@ -491,12 +491,12 @@ public partial class TaktSerialViewModel : ObservableObject
     {
         if (!_rbac.TryDemand(TaktPermCodes.ActionScheduleQuery, out var deny))
         {
-            await _dialogs.ShowErrorAsync("ui.text.insufficientPerms.message", deny);
+            await _dialogs.ShowErrorAsync("ui.text.insufficientperms.message", deny);
             return;
         }
 
-        var allLines = _executionLogsAll.Where(MatchesLog).ToList();
-        var currentLines = ExecutionLogs.PageItems.ToList();
+        var allLines = _runLogsAll.Where(MatchesLog).ToList();
+        var currentLines = RunLogs.PageItems.ToList();
         if (allLines.Count == 0)
         {
             await _dialogs.ShowInfoAsync("ui.text.export.label", "ui.text.pleasequerythedatafirstandthenexportit.message");
@@ -506,7 +506,7 @@ public partial class TaktSerialViewModel : ObservableObject
         var choice = await _dialogs.ShowExportAsync("ui.text.export.label", "ui.text.pleaseselecttheexportscope.required", allLines.Count, currentLines.Count);
         if (choice == TaktExportDialogChoice.Cancel)
         {
-            _status.Set("ui.text.exportcanceledexecutionlog.success", "ui.text.exportcanceledexecutionlog2.success");
+            _status.Set("ui.text.runlogexportcanceled.message", "ui.text.runlogexportcanceled.message");
             return;
         }
 
@@ -520,7 +520,7 @@ public partial class TaktSerialViewModel : ObservableObject
         var picker = new FileSavePicker
         {
             SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
-            SuggestedFileName = TaktDownloadName.Stamp("ui.text.executionlog.placeholder"),
+            SuggestedFileName = TaktDownloadName.Stamp("ui.text.runlog.placeholder"),
             DefaultFileExtension = ".xlsx"
         };
         picker.FileTypeChoices.Add(TaktDownloadName.ExcelWorkbook(), [".xlsx"]);
@@ -528,7 +528,7 @@ public partial class TaktSerialViewModel : ObservableObject
         var file = await picker.PickSaveFileAsync();
         if (file is null || TaktStringHelper.IsNullOrWhiteSpace(file.Path))
         {
-            _status.Set("ui.text.exportcanceledexecutionlog.success", "ui.text.exportcanceledexecutionlog2.success");
+            _status.Set("ui.text.runlogexportcanceled.message", "ui.text.runlogexportcanceled.message");
             return;
         }
 
@@ -537,13 +537,13 @@ public partial class TaktSerialViewModel : ObservableObject
             var rows = lines.Select(line => (IReadOnlyList<string>)[line]).ToList();
             TaktPermTableFile.WriteXlsx(file.Path, ["ui.text.log.label"], rows);
             var message = "ui.text.exportsuccessful.success" + lines.Count + "ui.text.records.fragment" + file.Path;
-            _status.Set("ui.text.executionlogexported.success", message);
+            _status.Set("ui.text.runlogexport.success", message);
             await _dialogs.ShowInfoAsync("ui.text.exportresults.message", message);
         }
         catch (Exception ex)
         {
             await _dialogs.ShowErrorAsync("ui.text.exportfailed.error", ex.Message);
-            _status.Set("ui.text.exportexecutionlogfailed.error", "ui.text.exportexecutionlogfailure.error" + ex.Message);
+            _status.Set("ui.text.runlogexport.error", "ui.text.runlogexport.fragment" + ex.Message);
         }
     }
 
@@ -555,41 +555,30 @@ public partial class TaktSerialViewModel : ObservableObject
     /// </returns>
     private bool CanExportLogs() => _rbac.Has(TaktPermCodes.ActionScheduleQuery);
 
-    private void ClearExecutionLogs()
+    private void ClearRunLogs()
     {
-        _executionLogsAll.Clear();
-        ExecutionLogs.Clear();
-    }
-
-    private void AddExecutionLogLine(string line)
-    {
-        var display = TranslateExecutionLogLine(line);
-        _executionLogsAll.Add(display);
-        if (MatchesLog(display))
-            ExecutionLogs.Add(display);
+        _runLogsAll.Clear();
+        RunLogs.Clear();
     }
 
     /// <summary>
-    /// 语言切换后重译已显示的执行日志。
-    /// </summary>
-    private void RetranslateExecutionLogs()
-    {
-        for (var i = 0; i < _executionLogsAll.Count; i++)
-            _executionLogsAll[i] = TranslateExecutionLogLine(_executionLogsAll[i]);
-        ApplyLogFilter();
-    }
-
-    /// <summary>
-    /// 把执行日志中的翻译键展开为当前语言。
+    /// 把一条执行日志原文追加到表格。
     /// </summary>
     /// <param name="line">
-    /// 原始日志行。
+    /// 带时间戳的日志原文。
     /// </param>
-    /// <returns>
-    /// 当前语言日志行。
-    /// </returns>
-    private static string TranslateExecutionLogLine(string line)
-        => TaktLocalizer.T(line);
+    private void AddRunLogLine(string line)
+    {
+        _runLogsAll.Add(line);
+        if (MatchesLog(line))
+            RunLogs.Add(line);
+    }
+
+    /// <summary>
+    /// 语言切换后按原文重新过滤执行日志。
+    /// </summary>
+    private void RetranslateRunLogs()
+        => ApplyLogFilter();
 
     /// <summary>
     /// 按关键字过滤执行日志。
@@ -602,7 +591,7 @@ public partial class TaktSerialViewModel : ObservableObject
         var keyword = TaktKeyword.Canonical(LogKeyword);
         if (!string.Equals(LogKeyword, keyword, StringComparison.Ordinal))
             LogKeyword = keyword;
-        ExecutionLogs.SetItems(_executionLogsAll.Where(MatchesLog));
+        RunLogs.SetItems(_runLogsAll.Where(MatchesLog));
     }
 
     /// <summary>
@@ -635,7 +624,7 @@ public partial class TaktSerialViewModel : ObservableObject
         IsScheduleOn = false;
         ScheduleStateText = TaktLocalizer.T("ui.text.notstarted.message");
         Message = "ui.text.timinghasstoppedmanualexecutionortestftp2.message";
-        AppendExecutionLog(Message);
+        AppendRunLog(Message);
         _status.Set("ui.text.timerhasstopped.message", Message);
         _operLogService.Write("schedule", nameof(StopSchedule), JsonConvert.SerializeObject(new { action = "stop", time = ScheduleTimeText }, JsonOptions), Message, string.Empty, true, 0, true, _runtime.InitDb);
     }
@@ -665,7 +654,7 @@ public partial class TaktSerialViewModel : ObservableObject
 
             ScheduleStateText = TaktLocalizer.T("ui.text.started.message");
             Message = "ui.text.timinghasbeenstartedprocessing.message" + TaktHangfireScheduler.DisplayText + "ui.text.compression.message" + TaktHangfireScheduler.CompressDisplayText + "ui.text.manualexecutionmanualcompressionandtesti.fragment";
-            AppendExecutionLog(Message);
+            AppendRunLog(Message);
             _status.Set("ui.text.timerhasbeenstarted.message", Message);
             _operLogService.Write("schedule", nameof(StartSchedule), JsonConvert.SerializeObject(new { action = "start", cron = TaktHangfireScheduler.Cron, times = TaktHangfireScheduler.DisplayText, compressCron = TaktHangfireScheduler.CompressCron, compressTimes = TaktHangfireScheduler.CompressDisplayText }, JsonOptions), Message, string.Empty, true, 0, true, _runtime.InitDb);
         }
@@ -707,19 +696,19 @@ public partial class TaktSerialViewModel : ObservableObject
 
         IsBusy = true;
         Results.Clear();
-        ClearExecutionLogs();
-        AppendExecutionLog("ui.text.manualexecutionbeginstimeperiod.message" + TaktDateHelper.FormatDateTime(rangeStart) + " – " + TaktDateHelper.FormatDateTime(rangeEnd) + "。");
+        ClearRunLogs();
+        AppendRunLog("ui.text.manualexecutionbeginstimeperiod.message" + TaktDateHelper.FormatDateTime(rangeStart) + " – " + TaktDateHelper.FormatDateTime(rangeEnd) + "。");
         Message = "ui.text.manualinternaldownloadanduploadtoftp.message";
         _status.Set("ui.text.dataprocessing.message");
         var watch = Stopwatch.StartNew();
         try
         {
-            var result = await Task.Run(() => _serialService.Run(rangeStart, rangeEnd, AppendExecutionLog));
+            var result = await Task.Run(() => _serialService.Run(rangeStart, rangeEnd, AppendRunLog));
             if (result.Skipped)
             {
                 _operLogService.Write("serial", nameof(RunManualAsync), JsonConvert.SerializeObject(new { trigger = "manual", start = TaktDateHelper.FormatStamp(rangeStart), end = TaktDateHelper.FormatStamp(rangeEnd), outcome = "busy-skip" }, JsonOptions), string.Empty, result.Message, false, (int)watch.ElapsedMilliseconds, true, _runtime.InitDb);
                 Message = result.Message + "ui.text.operloghasbeenwritten.message";
-                AppendExecutionLog(Message);
+                AppendRunLog(Message);
                 _status.Set("ui.text.processingskipped.message", Message);
                 return;
             }
@@ -733,16 +722,16 @@ public partial class TaktSerialViewModel : ObservableObject
             _operLogService.Write("serial", nameof(RunManualAsync), JsonConvert.SerializeObject(new { trigger = "manual", start = TaktDateHelper.FormatStamp(rangeStart), end = TaktDateHelper.FormatStamp(rangeEnd) }, JsonOptions), JsonConvert.SerializeObject(summaries, JsonOptions), failed ? string.Join(Environment.NewLine, summaries.Where((_, i) => result.Files[i].Status == "ui.text.failed.error")) : string.Empty, !failed, (int)watch.ElapsedMilliseconds, true, _runtime.InitDb);
 
             Message = result.Message + (failed
-                ? "ui.text.operlogandfileloghavebeenwrittenseethelo.error"
-                : "ui.text.operlogandfileloghavebeenwritten.message");
-            AppendExecutionLog(Message);
+                ? "ui.text.operlogfilelogwritten.error"
+                : "ui.text.operlogfilelogwritten.message");
+            AppendRunLog(Message);
             _status.Set(failed ? "ui.text.processingfailed.error" : "ui.text.processingcompleted.success", Message);
         }
         catch (Exception ex)
         {
             _operLogService.Write("serial", nameof(RunManualAsync), JsonConvert.SerializeObject(new { trigger = "manual", start = TaktDateHelper.FormatStamp(rangeStart), end = TaktDateHelper.FormatStamp(rangeEnd) }, JsonOptions), string.Empty, ex.ToString(), false, (int)watch.ElapsedMilliseconds, true, _runtime.InitDb, ex);
             Message = TaktSecretSanitizer.Mask(ex.Message) + "ui.text.operloghasbeenwrittencompleteexceptionsc.message";
-            AppendExecutionLog(Message);
+            AppendRunLog(Message);
             _status.Set("ui.text.processingfailed.error", Message);
         }
         finally
@@ -770,20 +759,20 @@ public partial class TaktSerialViewModel : ObservableObject
 
         IsBusy = true;
         Results.Clear();
-        ClearExecutionLogs();
+        ClearRunLogs();
         var monthText = year.ToString("0000") + "-" + month.ToString("00");
-        AppendExecutionLog("ui.text.manualcompressionbeginsmonth.message" + monthText + "。");
+        AppendRunLog("ui.text.manualcompressionbeginsmonth.message" + monthText + "。");
         Message = "ui.text.manualcompressioninprogress.message";
         _status.Set("ui.text.backupcompressing.message");
         var watch = Stopwatch.StartNew();
         try
         {
-            var result = await Task.Run(() => _serialService.CompressMonth(year, month, AppendExecutionLog));
+            var result = await Task.Run(() => _serialService.CompressMonth(year, month, AppendRunLog));
             if (result.Skipped)
             {
                 _operLogService.Write("compress", nameof(RunCompressManualAsync), JsonConvert.SerializeObject(new { trigger = "manual", year, month, outcome = "busy-skip" }, JsonOptions), string.Empty, result.Message, false, (int)watch.ElapsedMilliseconds, true, _runtime.InitDb);
                 Message = result.Message + "ui.text.operloghasbeenwritten.message";
-                AppendExecutionLog(Message);
+                AppendRunLog(Message);
                 _status.Set("ui.text.compressionskipped.message", Message);
                 return;
             }
@@ -791,14 +780,14 @@ public partial class TaktSerialViewModel : ObservableObject
             _operLogService.Write("compress", nameof(RunCompressManualAsync), JsonConvert.SerializeObject(new { trigger = "manual", year, month }, JsonOptions), JsonConvert.SerializeObject(result.ZipFiles, JsonOptions), string.Empty, true, (int)watch.ElapsedMilliseconds, true, _runtime.InitDb);
 
             Message = result.Message + "ui.text.operloghasbeenwritten.message";
-            AppendExecutionLog(Message);
+            AppendRunLog(Message);
             _status.Set("ui.text.compressioncompleted.success", Message);
         }
         catch (Exception ex)
         {
             _operLogService.Write("compress", nameof(RunCompressManualAsync), JsonConvert.SerializeObject(new { trigger = "manual", year, month }, JsonOptions), string.Empty, ex.ToString(), false, (int)watch.ElapsedMilliseconds, true, _runtime.InitDb, ex);
             Message = TaktSecretSanitizer.Mask(ex.Message) + "ui.text.operloghasbeenwrittencompleteexceptionsc.message";
-            AppendExecutionLog(Message);
+            AppendRunLog(Message);
             _status.Set("ui.text.compressionfailed.error", Message);
         }
         finally
@@ -821,8 +810,8 @@ public partial class TaktSerialViewModel : ObservableObject
 
         IsBusy = true;
         Results.Clear();
-        ClearExecutionLogs();
-        AppendExecutionLog("ui.text.starttestingtheftpconnection.message");
+        ClearRunLogs();
+        AppendRunLog("ui.text.starttestingtheftpconnection.message");
         Message = "ui.text.testingftpconnection2.status";
         _status.Set("ui.text.testingftpconnection.message");
         var watch = Stopwatch.StartNew();
@@ -834,14 +823,14 @@ public partial class TaktSerialViewModel : ObservableObject
                 return _ftp.TestConnection(options);
             });
             Message = msg;
-            AppendExecutionLog(msg);
+            AppendRunLog(msg);
             _status.Set("ui.text.ftpconnectionsuccessful.success", msg);
             _operLogService.Write("ftp-test", nameof(TestFtpAsync), JsonConvert.SerializeObject(new { ftp = FtpSummary }, JsonOptions), msg, string.Empty, true, (int)watch.ElapsedMilliseconds, true, _runtime.InitDb);
         }
         catch (Exception ex)
         {
             Message = "ui.text.ftpconnectionfailed3.error" + ex.Message;
-            AppendExecutionLog(Message);
+            AppendRunLog(Message);
             _status.Set("ui.text.ftpconnectionfailed2.error", Message);
             _operLogService.Write("ftp-test", nameof(TestFtpAsync), JsonConvert.SerializeObject(new { ftp = FtpSummary }, JsonOptions), string.Empty, ex.Message, false, (int)watch.ElapsedMilliseconds, true, _runtime.InitDb, ex);
         }
@@ -865,7 +854,7 @@ public partial class TaktSerialViewModel : ObservableObject
         OnPropertyChanged(nameof(ScheduleButtonText));
         OnPropertyChanged(nameof(ScheduleButtonToolTip));
         OnPropertyChanged(nameof(MessageText));
-        RetranslateExecutionLogs();
+        RetranslateRunLogs();
         ScheduleTimeText = TaktLocalizer.T(TaktHangfireScheduler.DisplayText);
         CompressScheduleTimeText = TaktLocalizer.T(TaktHangfireScheduler.CompressDisplayText);
         ScheduleStateText = TaktLocalizer.T(IsScheduleOn ? "ui.text.started.message" : "ui.text.notstarted.message");

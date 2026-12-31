@@ -31,8 +31,8 @@ namespace Takt.Serial.Localization;
 /// XAML 文案由 TaktDynamicResource 随语言字典刷新。
 /// Binding 写入的状态、提示、只读日志同样按种子翻译。
 /// 输入框提示文本始终按当前语言回写。
-/// 不改写可编辑输入框内容和表格单元格业务数据。
-/// 翻译管理表的翻译键、翻译值和各语言列按库中原文显示。
+/// 不改写可编辑输入框内容。
+/// 表格只翻译表头。数据行单元格、单元格溢出提示按绑定原文显示，不随界面语言改写。
 /// </remarks>
 public static class TaktUiLocalizer
 {
@@ -377,14 +377,13 @@ public static class TaktUiLocalizer
         if (node is TextBlock textBlock
             && !IsInsideInputChrome(textBlock)
             && !IsInsidePagerBar(textBlock)
-            && !IsInsideTranslationManageData(textBlock)
+            && !IsInsideDataRow(textBlock)
             && !HasDynamicResource(textBlock, TextBlock.TextProperty))
         {
             if (!IsInsideSystemInfo(textBlock) || ShouldTranslateSystemInfo(textBlock.Text))
             {
                 WatchText(textBlock);
-                if (!IsInsideDataRow(textBlock) || ShouldTranslateDataRow(textBlock.Text))
-                    TranslateStored(textBlock, TextSourceProperty, textBlock.Text, value => textBlock.Text = value);
+                TranslateStored(textBlock, TextSourceProperty, textBlock.Text, value => textBlock.Text = value);
             }
         }
 
@@ -459,7 +458,7 @@ public static class TaktUiLocalizer
         {
             if (ToolTipService.GetToolTip(element) is string tip && !HasDynamicResource(element, ToolTipService.ToolTipProperty))
             {
-                if (!IsInsideTranslationManageData(element)
+                if (!IsInsideDataRowCell(element)
                     && (!IsInsideSystemInfo(element) || ShouldTranslateSystemInfo(tip)))
                 {
                     WatchToolTip(element);
@@ -560,11 +559,9 @@ public static class TaktUiLocalizer
             return;
         if (IsInsidePagerBar(textBlock))
             return;
-        if (IsInsideTranslationManageData(textBlock))
+        if (IsInsideDataRow(textBlock))
             return;
         if (IsInsideSystemInfo(textBlock) && !ShouldTranslateSystemInfo(textBlock.Text))
-            return;
-        if (IsInsideDataRow(textBlock) && !ShouldTranslateDataRow(textBlock.Text))
             return;
 
         _updating = true;
@@ -595,7 +592,7 @@ public static class TaktUiLocalizer
             return;
         if (ToolTipService.GetToolTip(element) is not string tip)
             return;
-        if (IsInsideTranslationManageData(element))
+        if (IsInsideDataRowCell(element))
             return;
         if (IsInsideSystemInfo(element) && !ShouldTranslateSystemInfo(tip))
             return;
@@ -807,32 +804,19 @@ public static class TaktUiLocalizer
     }
 
     /// <summary>
-    /// 判断节点是否位于翻译管理表的数据行内。
+    /// 判断节点是否为数据行内的单元格内容。
     /// </summary>
     /// <param name="node">
     /// 当前节点。
     /// </param>
     /// <returns>
-    /// 位于翻译管理表数据行内时为 true。
+    /// 位于数据行内且不是操作按钮时为 true。
     /// </returns>
     /// <remarks>
-    /// 翻译键、翻译值和各语言列必须按库中原文显示，不能随当前界面语言改写。
+    /// 单元格文字和溢出提示保持绑定原文。操作列按钮的提示文本仍按当前语言刷新。
     /// </remarks>
-    private static bool IsInsideTranslationManageData(DependencyObject node)
-    {
-        if (!IsInsideDataRow(node))
-            return false;
-
-        var current = VisualTreeHelper.GetParent(node);
-        while (current is not null)
-        {
-            if (current is TaktTranslationManageView)
-                return true;
-            current = VisualTreeHelper.GetParent(current);
-        }
-
-        return false;
-    }
+    private static bool IsInsideDataRowCell(DependencyObject node)
+        => IsInsideDataRow(node) && node is not Button;
 
     /// <summary>
     /// 判断节点是否位于系统信息页。
@@ -869,26 +853,10 @@ public static class TaktUiLocalizer
     /// 含翻译键时为 true。
     /// </returns>
     /// <remarks>
-    /// 打印机状态等字段写入的是翻译键，仍按当前语言展开。采集到的主机、设备原文保持原样。
+    /// 非表格标签中的翻译键仍按当前语言展开。表格单元格按原文显示。
     /// </remarks>
     private static bool ShouldTranslateSystemInfo(string? text)
         => !TaktStringHelper.IsNullOrEmpty(text) && text.Contains("ui.text.", StringComparison.Ordinal);
-
-    /// <summary>
-    /// 判断数据行单元格是否应按种子翻译。
-    /// </summary>
-    /// <param name="text">
-    /// 单元格当前文案。
-    /// </param>
-    /// <returns>
-    /// 精确命中种子，或文案中含翻译键时为 true。
-    /// </returns>
-    /// <remarks>
-    /// 执行日志会把翻译键与路径、异常拼在一起。业务数据不含 ui.text.，保持原样。
-    /// </remarks>
-    private static bool ShouldTranslateDataRow(string? text)
-        => TaktLocalizer.IsKnown(text)
-            || (!TaktStringHelper.IsNullOrEmpty(text) && text.Contains("ui.text.", StringComparison.Ordinal));
 
     /// <summary>
     /// 按首次原文翻译当前值。

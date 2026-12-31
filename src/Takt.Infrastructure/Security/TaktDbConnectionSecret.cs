@@ -84,11 +84,11 @@ public static class TaktDbConnectionSecret
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
         if (TaktStringHelper.IsNullOrEmpty(plainPassword))
-            throw new InvalidOperationException("数据库密码不能为空。");
+            throw new InvalidOperationException("ui.text.databasepasswordempty.required");
 
         var cipher = TaktDpapi.Protect(plainPassword);
         if (TaktStringHelper.IsNullOrEmpty(cipher))
-            throw new InvalidOperationException("数据库密码不能为空。");
+            throw new InvalidOperationException("ui.text.databasepasswordempty.required");
         return ReplacePassword(connectionString, cipher);
     }
 

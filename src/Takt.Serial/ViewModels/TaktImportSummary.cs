@@ -11,6 +11,7 @@
 // ========================================
 
 using Takt.Serial.Localization;
+using Takt.Serial.Services;
 
 namespace Takt.Serial.ViewModels;
 
@@ -112,7 +113,7 @@ public sealed class TaktImportSummary
         Total++;
         Errors++;
         if (ErrorLines.Count < MaxErrorLines)
-            ErrorLines.Add("ui.text.no.message" + lineNumber + "ui.text.rows.message" + message);
+            ErrorLines.Add(TaktLocalizer.Fill("ui.text.importrowerror.fragment", ("row", lineNumber.ToString())) + message);
     }
 
     /// <summary>
@@ -137,5 +138,43 @@ public sealed class TaktImportSummary
             return text;
 
         return text + Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, ErrorLines);
+    }
+
+    /// <summary>
+    /// 弹出导入结果。
+    /// </summary>
+    /// <param name="dialogs">
+    /// 弹窗服务。
+    /// </param>
+    /// <param name="isUpload">
+    /// 是否为上传；上传时首行改用上传文案。
+    /// </param>
+    /// <returns>
+    /// 对话框关闭后完成的任务。
+    /// </returns>
+    /// <remarks>
+    /// 全部成功时标题为提示；存在错误时标题为警告，错误明细用红色显示。
+    /// </remarks>
+    public Task ShowAsync(ITaktDialogService dialogs, bool isUpload = false)
+    {
+        var action = isUpload ? "upload" : "import";
+        var state = Errors == 0 ? "done.success" : Inserted + Updated == 0 ? "none.error" : "partial.error";
+        var body = string.Join(
+            Environment.NewLine,
+            "ui.text.dialog" + action + state,
+            "ui.text.dialogimporttotal.label：" + Total,
+            "ui.text.dialogcreate.title：" + Inserted,
+            "ui.text.updated.message：" + Updated,
+            "ui.text.error.error：" + Errors);
+        if (Errors == 0)
+            return dialogs.ShowInfoAsync("ui.text.importresults.message", body);
+
+        var errors = ErrorLines.Count == 0
+            ? null
+            : "ui.text.dialogimporterrors.label" + string.Concat(ErrorLines.Select(x => Environment.NewLine + "  " + x.ReplaceLineEndings(" ")));
+        var note = TaktLocalizer.Fill("ui.text.msgimportfailedcount.message", ("count", Errors.ToString())) + Environment.NewLine + TaktLocalizer.T("ui.text.msgimportfixandretry.message");
+        if (Errors > MaxErrorLines)
+            note += Environment.NewLine + TaktLocalizer.Fill("ui.text.dialogimporterrorslimit.message", ("count", MaxErrorLines.ToString()));
+        return dialogs.ShowWarningAsync("ui.text.importresults.message", body, errors, note);
     }
 }

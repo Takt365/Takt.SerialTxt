@@ -400,8 +400,11 @@ public partial class TaktTranslationManageViewModel : ObservableObject
         };
         foreach (var culture in Cultures)
             fields.Add(new TaktDialogField(CultureLabel(culture), string.Empty, false, true, pattern: TaktRegexHelper.TransValuePattern));
-        fields.Add(new TaktDialogField("ui.text.module.label", "Frontend"));
+        fields.Add(new TaktDialogField("ui.text.module.label", TaktTransModuleDict.Frontend, false, true, dict: TaktQueryDicts.TransModuleDict));
         fields.Add(new TaktDialogField("ui.text.description.label", string.Empty));
+        fields.Add(new TaktDialogField("ui.text.sequencenumber.label", "0", pattern: TaktSortOrder.Pattern));
+        fields.Add(new TaktDialogField("ui.text.extfield.label", string.Empty));
+        fields.Add(new TaktDialogField("ui.text.remark.label", string.Empty));
 
         var values = await _dialogs.PromptFieldsAsync("ui.text.newtranslation.label", fields);
         if (values is null)
@@ -462,8 +465,12 @@ public partial class TaktTranslationManageViewModel : ObservableObject
         };
         foreach (var culture in Cultures)
             fields.Add(new TaktDialogField(CultureLabel(culture), row.GetValue(culture.CultureCode), false, true, pattern: TaktRegexHelper.TransValuePattern));
-        fields.Add(new TaktDialogField("ui.text.module.label", row.Module));
+        fields.Add(new TaktDialogField("ui.text.module.label", row.Module, false, true, dict: TaktQueryDicts.TransModuleDict));
         fields.Add(new TaktDialogField("ui.text.description.label", row.Description ?? string.Empty));
+        var first = FindFirstTranslation(row.TransKey);
+        fields.Add(new TaktDialogField("ui.text.sequencenumber.label", row.SortOrder.ToString(), pattern: TaktSortOrder.Pattern));
+        fields.Add(new TaktDialogField("ui.text.extfield.label", first?.ExtField ?? string.Empty));
+        fields.Add(new TaktDialogField("ui.text.remark.label", first?.Remark ?? string.Empty));
 
         var values = await _dialogs.PromptFieldsAsync("ui.text.edittranslation.label", fields);
         if (values is null)
@@ -563,7 +570,7 @@ public partial class TaktTranslationManageViewModel : ObservableObject
         {
             var choice = await _dialogs.ShowImportAsync(
                 "ui.text.importtranslation.label",
-                "ui.text.pleasedownloadthetemplatefirstfillin.status");
+                "ui.text.msgimportstepdownload.message\nui.text.msgimportstepfill.message");
             if (choice == TaktImportDialogChoice.DownloadTemplate)
             {
                 await DownloadTemplateAsync();
@@ -603,7 +610,7 @@ public partial class TaktTranslationManageViewModel : ObservableObject
             TaktCultureDictionary.Apply();
             StatusText = summary.Format();
             WriteLog("ImportTranslation", file.Path, StatusText, summary.Errors == 0, (int)sw.ElapsedMilliseconds);
-            await _dialogs.ShowInfoAsync("ui.text.importresults.message", StatusText);
+            await summary.ShowAsync(_dialogs);
         }
         catch (Exception ex)
         {
@@ -687,6 +694,23 @@ public partial class TaktTranslationManageViewModel : ObservableObject
     private bool HasSelection() => SelectedRow is not null;
 
     /// <summary>
+    /// 取翻译键下排序最前的一条记录。
+    /// </summary>
+    /// <param name="key">
+    /// 翻译键。
+    /// </param>
+    /// <returns>
+    /// 排序最前的记录；不存在时为 null。
+    /// </returns>
+    /// <remarks>
+    /// 编辑窗体用这条记录显示各语言共用的排序号、扩展字段与备注。未改动时各语言保留各自原值。
+    /// </remarks>
+    private TaktSerialTxtTranslationDto? FindFirstTranslation(string key)
+        => _all.Where(x => string.Equals(x.TransKey, key, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(x => x.SortOrder)
+            .FirstOrDefault();
+
+    /// <summary>
     /// 保存新增或编辑的全部语言值。
     /// </summary>
     /// <param name="method">
@@ -711,6 +735,20 @@ public partial class TaktTranslationManageViewModel : ObservableObject
 
             var module = values[1 + Cultures.Count].Trim();
             var description = values[2 + Cultures.Count].Trim();
+            var sortOrder = TaktSortOrder.Parse(values[3 + Cultures.Count]);
+            string? extField = values[4 + Cultures.Count];
+            string? remark = values[5 + Cultures.Count];
+            var first = isNew ? null : FindFirstTranslation(key);
+            if (first is not null)
+            {
+                if (sortOrder == first.SortOrder)
+                    sortOrder = 0;
+                if (string.Equals(extField, (first.ExtField ?? string.Empty).Trim(), StringComparison.Ordinal))
+                    extField = null;
+                if (string.Equals(remark, (first.Remark ?? string.Empty).Trim(), StringComparison.Ordinal))
+                    remark = null;
+            }
+
             for (var i = 0; i < Cultures.Count; i++)
             {
                 var transValue = values[1 + i];
@@ -722,7 +760,10 @@ public partial class TaktTranslationManageViewModel : ObservableObject
                     TransKey = key,
                     TransValue = transValue,
                     Module = module,
-                    Description = description
+                    Description = description,
+                    SortOrder = sortOrder,
+                    ExtField = extField,
+                    Remark = remark
                 }).GetAwaiter().GetResult();
             }
 
@@ -834,7 +875,7 @@ public partial class TaktTranslationManageViewModel : ObservableObject
     {
         if (_rbac.TryDemand(permCode, out var deny))
             return true;
-        await _dialogs.ShowErrorAsync("ui.text.insufficientPerms.message", deny);
+        await _dialogs.ShowErrorAsync("ui.text.insufficientperms.message", deny);
         return false;
     }
 

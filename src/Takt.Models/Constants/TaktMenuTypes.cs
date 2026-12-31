@@ -83,7 +83,7 @@ public static class TaktMenuTypes
         if (string.Equals(value, Button, StringComparison.OrdinalIgnoreCase)
             || string.Equals(value, ButtonName, StringComparison.OrdinalIgnoreCase))
             return Button;
-        throw new InvalidOperationException("菜单类型必须是目录、菜单或按钮。");
+        throw new InvalidOperationException("ui.text.menutypeallowed.invalid");
     }
 
     /// <summary>
@@ -108,21 +108,5 @@ public static class TaktMenuTypes
             || string.Equals(value, ButtonName, StringComparison.OrdinalIgnoreCase))
             return ButtonName;
         return value;
-    }
-
-    /// <summary>
-    /// 是否目录或菜单。
-    /// </summary>
-    /// <param name="menuType">
-    /// 菜单类型编码或字典名称。
-    /// </param>
-    /// <returns>
-    /// 目录或菜单时为 true。
-    /// </returns>
-    public static bool IsContainer(string? menuType)
-    {
-        var value = DisplayName(menuType);
-        return string.Equals(value, DirectoryName, StringComparison.Ordinal)
-            || string.Equals(value, MenuName, StringComparison.Ordinal);
     }
 }

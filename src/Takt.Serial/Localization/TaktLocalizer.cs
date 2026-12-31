@@ -102,7 +102,7 @@ internal static class TaktLocalizer
     /// 能解析为已知键时为 true。
     /// </returns>
     /// <remarks>
-    /// 表格单元格只翻译能精确命中的种子文案，业务数据保持原样。
+    /// 表格单元格按绑定原文显示，不在此处改写。
     /// </remarks>
     public static bool IsKnown(string? text)
     {
@@ -135,7 +135,7 @@ internal static class TaktLocalizer
             return FinishTranslation(ExpandEmbeddedKeys(zh, translate: false), translate: false);
 
         var translated = IsKnownKey(key)
-            ? PreferResolvedText(_translation.GetText(key, SeedText(key)), key)
+            ? _translation.GetText(key)
             : ExpandEmbeddedKeys(zh, translate: true);
         return FinishTranslation(translated, translate: true);
     }
@@ -146,28 +146,20 @@ internal static class TaktLocalizer
     /// <param name="key">
     /// 翻译键。
     /// </param>
-    /// <param name="fallback">
-    /// 缺省原文。
-    /// </param>
     /// <returns>
-    /// 翻译值或 fallback。
+    /// 翻译值；全部没有时为翻译键。
     /// </returns>
     /// <remarks>
     /// 登录前资源键取资源文件。登录成功后按翻译表取值。翻译服务尚未绑定时，其余键按当前语言种子取值，避免界面露出翻译键。
     /// </remarks>
-    public static string Key(string key, string fallback)
+    public static string Key(string key)
     {
         if (ShouldReadPreLoginText() && TaktPreLoginText.TryGet(UiCulture(), key, out var preLogin))
             return FinishTranslation(preLogin, translate: _translation is not null);
 
-        if (_translation is not null)
-            return FinishTranslation(PreferResolvedText(_translation.GetText(key, fallback), key), translate: true);
-
-        var seed = TaktTranslationSeed.Text(CurrentCulture, key);
-        var text = TaktStringHelper.IsNullOrWhiteSpace(seed) || string.Equals(seed, key, StringComparison.Ordinal)
-            ? fallback
-            : seed;
-        return FinishTranslation(text, translate: false);
+        return _translation is not null
+            ? FinishTranslation(_translation.GetText(key), translate: true)
+            : FinishTranslation(SeedText(key), translate: false);
     }
 
     /// <summary>
@@ -454,10 +446,9 @@ internal static class TaktLocalizer
                 continue;
             }
 
-            var source = SeedText(key);
             var replacement = !translate || _translation is null
-                ? source
-                : PreferResolvedText(_translation.GetText(key, source), key);
+                ? SeedText(key)
+                : _translation.GetText(key);
             builder.Append(replacement);
 
             var next = start + key.Length;
@@ -579,72 +570,6 @@ internal static class TaktLocalizer
     }
 
     /// <summary>
-    /// 译文仍是翻译键时改用种子文案。
-    /// </summary>
-    /// <param name="translated">
-    /// 翻译服务返回值。
-    /// </param>
-    /// <param name="key">
-    /// 翻译键。
-    /// </param>
-    /// <returns>
-    /// 可显示的译文。
-    /// </returns>
-    private static string PreferResolvedText(string? translated, string key)
-    {
-        if (IsDisplayText(translated, key))
-            return translated!;
-
-        var seed = SeedText(key);
-        return IsDisplayText(seed, key) ? seed : (translated ?? key);
-    }
-
-    /// <summary>
-    /// 判断译文是否已经可以显示。
-    /// </summary>
-    /// <param name="value">
-    /// 待检查文案。
-    /// </param>
-    /// <param name="key">
-    /// 翻译键。
-    /// </param>
-    /// <returns>
-    /// 非空、不等于键名且不再含翻译键时为 true。
-    /// </returns>
-    private static bool IsDisplayText(string? value, string key)
-        => !TaktStringHelper.IsNullOrWhiteSpace(value)
-            && !string.Equals(value, key, StringComparison.Ordinal)
-            && !value.Contains("ui.text.", StringComparison.Ordinal)
-            && !IsForbiddenEnglishMix(value);
-
-    /// <summary>
-    /// 判断英文界面是否夹了中文或日文。
-    /// </summary>
-    /// <param name="value">
-    /// 待检查文案。
-    /// </param>
-    /// <returns>
-    /// 当前为 en-US 且含汉字或假名时为 true。
-    /// </returns>
-    /// <remarks>
-    /// 默认语言是 en-US。中文、日文界面允许夹英文。
-    /// </remarks>
-    private static bool IsForbiddenEnglishMix(string? value)
-    {
-        if (!string.Equals(CurrentCulture, "en-US", StringComparison.OrdinalIgnoreCase)
-            || TaktStringHelper.IsNullOrWhiteSpace(value))
-            return false;
-
-        foreach (var ch in value)
-        {
-            if (ch >= 0x3040 && ch <= 0x30FF || ch >= 0x4E00 && ch <= 0x9FFF)
-                return true;
-        }
-
-        return false;
-    }
-
-    /// <summary>
     /// 译文里仍有翻译键时再展开一次。
     /// </summary>
     /// <param name="text">
@@ -658,18 +583,7 @@ internal static class TaktLocalizer
     /// </returns>
     private static string FinishTranslation(string text, bool translate)
     {
-        if (TaktStringHelper.IsNullOrEmpty(text))
-            return text;
-        if (text.Contains("ui.text.", StringComparison.Ordinal))
-            text = ExpandEmbeddedKeys(text, translate);
-        if (!IsForbiddenEnglishMix(text))
-            return text;
-
-        var key = ResolveAny(text);
-        if (!IsKnownKey(key))
-            return text;
-        var seed = SeedText(key);
-        return IsDisplayText(seed, key) ? seed : text;
+        return ExpandEmbeddedKeys(text, translate);
     }
 
     /// <summary>

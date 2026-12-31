@@ -6,7 +6,7 @@
   <img src="src/Takt.Serial/Assets/takt-serial.png" alt="シリアルデータ" width="96" />
 </p>
 
-<p align="center"><strong>タクトを算出 · バランスを調整 · 生産ラインを安定化</strong></p>
+<p align="center"><strong>タクト · バランス · 安定稼働</strong></p>
 
 内部データベース `LeanSerial` から出荷番号を展開し、業務テーブルを同期し、固定長 `sndta.txt` を書き出して FTP へアップロードします。
 

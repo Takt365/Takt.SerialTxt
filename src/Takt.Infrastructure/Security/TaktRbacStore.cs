@@ -10,12 +10,10 @@
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
-using Takt.Models.Constants;
 using Takt.Models.Entities.Auth;
 using Takt.Models.Ports;
 using Takt.Models.Rbac;
 using Takt.Models.Repositories;
-using Takt.Models.Security;
 
 namespace Takt.Infrastructure.Security;
 
@@ -25,11 +23,10 @@ namespace Takt.Infrastructure.Security;
 /// <remarks>
 /// 通过通用仓储读取用户、角色、角色用户、角色菜单和菜单目录。
 /// 授权快照中的权限编码取自菜单行的 Permission。
-/// 授予目录或菜单时，派生其下目录、菜单与按钮的权限标识。
+/// 只读取角色菜单表中逐条授予的权限标识。
 /// </remarks>
 public sealed class TaktRbacStore : ITaktRbacStore
 {
-    private readonly ITaktDbContext _dbContext;
     private readonly ITaktRepository<TaktSerialTxtUser> _userRepository;
     private readonly ITaktRepository<TaktSerialTxtRole> _roleRepository;
     private readonly ITaktRepository<TaktSerialTxtUserRole> _userRoleRepository;
@@ -39,9 +36,6 @@ public sealed class TaktRbacStore : ITaktRbacStore
     /// <summary>
     /// 构造 RBAC 数据存储。
     /// </summary>
-    /// <param name="dbContext">
-    /// 全局唯一数据上下文。
-    /// </param>
     /// <param name="userRepository">
     /// 用户仓储。
     /// </param>
@@ -58,31 +52,17 @@ public sealed class TaktRbacStore : ITaktRbacStore
     /// 菜单仓储。
     /// </param>
     public TaktRbacStore(
-        ITaktDbContext dbContext,
         ITaktRepository<TaktSerialTxtUser> userRepository,
         ITaktRepository<TaktSerialTxtRole> roleRepository,
         ITaktRepository<TaktSerialTxtUserRole> userRoleRepository,
         ITaktRepository<TaktSerialTxtRoleMenu> roleMenuRepository,
         ITaktRepository<TaktSerialTxtMenu> menuRepository)
     {
-        _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
         _userRepository = userRepository ?? throw new ArgumentNullException(nameof(userRepository));
         _roleRepository = roleRepository ?? throw new ArgumentNullException(nameof(roleRepository));
         _userRoleRepository = userRoleRepository ?? throw new ArgumentNullException(nameof(userRoleRepository));
         _roleMenuRepository = roleMenuRepository ?? throw new ArgumentNullException(nameof(roleMenuRepository));
         _menuRepository = menuRepository ?? throw new ArgumentNullException(nameof(menuRepository));
-    }
-
-    /// <summary>
-    /// 准备权限表与内置角色。
-    /// </summary>
-    /// <param name="userName">
-    /// 应用用户名。
-    /// </param>
-    public void Prepare(string userName)
-    {
-        _dbContext.EnsureLogTables();
-        EnsureBuiltinRoles(userName);
     }
 
     /// <summary>
@@ -98,9 +78,9 @@ public sealed class TaktRbacStore : ITaktRbacStore
     {
         var snapshot = ReadUser(userName);
         snapshot.Roles = ReadRoles(userName);
-        var Perms = ReadPerms(snapshot.Roles.Select(role => role.RoleCode).ToList());
-        snapshot.Grants = Perms.Grants;
-        snapshot.Perms = Perms.Perms;
+        var perms = ReadPerms(snapshot.Roles.Select(role => role.RoleCode).ToList());
+        snapshot.Grants = perms.Grants;
+        snapshot.Perms = perms.Perms;
         return snapshot;
     }
 
@@ -206,10 +186,6 @@ public sealed class TaktRbacStore : ITaktRbacStore
         var menuByCode = menus
             .GroupBy(x => x.MenuCode, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(x => x.Key, x => x.First(), StringComparer.OrdinalIgnoreCase);
-        var children = menus
-            .Where(x => x.ParentId != TaktPermCodes.RootParentId && x.Id != x.ParentId)
-            .GroupBy(x => x.ParentId)
-            .ToDictionary(x => x.Key, x => x.ToList());
 
         var snapshotGrants = new List<TaktRbacGrant>();
         foreach (var row in grants)
@@ -224,20 +200,6 @@ public sealed class TaktRbacStore : ITaktRbacStore
                 PermCode = menu.Permission,
                 IsGranted = row.IsGranted,
             });
-            if (row.IsGranted == 0 || !TaktMenuTypes.IsContainer(menu.MenuType))
-                continue;
-            foreach (var descendant in Descendants(menu.Id, children))
-            {
-                if (string.IsNullOrWhiteSpace(descendant.Permission))
-                    continue;
-                snapshotGrants.Add(new TaktRbacGrant
-                {
-                    RoleCode = row.RoleCode,
-                    RoleName = roleName,
-                    PermCode = descendant.Permission,
-                    IsGranted = 1,
-                });
-            }
         }
 
         return new TaktRbacSnapshot
@@ -254,72 +216,4 @@ public sealed class TaktRbacStore : ITaktRbacStore
         };
     }
 
-    /// <summary>
-    /// 收集指定菜单下的全部子孙节点。
-    /// </summary>
-    /// <param name="menuId">
-    /// 父菜单 Id。
-    /// </param>
-    /// <param name="children">
-    /// 父 Id 到子节点。
-    /// </param>
-    /// <returns>
-    /// 子孙菜单行。
-    /// </returns>
-    private static List<TaktSerialTxtMenu> Descendants(
-        long menuId,
-        IReadOnlyDictionary<long, List<TaktSerialTxtMenu>> children)
-    {
-        var result = new List<TaktSerialTxtMenu>();
-        var stack = new Stack<long>();
-        stack.Push(menuId);
-        while (stack.Count > 0)
-        {
-            var current = stack.Pop();
-            if (!children.TryGetValue(current, out var rows))
-                continue;
-            foreach (var row in rows)
-            {
-                result.Add(row);
-                stack.Push(row.Id);
-            }
-        }
-
-        return result;
-    }
-
-    /// <summary>
-    /// 写入缺失的三种内置角色。
-    /// </summary>
-    /// <param name="userName">
-    /// 写入 CreatedBy 的用户名。
-    /// </param>
-    /// <remarks>
-    /// super=超级用户，enduser=终端用户，guest=来宾用户。
-    /// </remarks>
-    private void EnsureBuiltinRoles(string userName)
-    {
-        var existing = _roleRepository.GetListAsync(x => true, true)
-            .ConfigureAwait(false).GetAwaiter().GetResult()
-            .Select(x => x.RoleCode)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var insert = new List<TaktSerialTxtRole>();
-        foreach (var item in TaktUserRoles.All)
-        {
-            if (existing.Contains(item.RoleCode))
-                continue;
-            insert.Add(new TaktSerialTxtRole
-            {
-                RoleCode = item.RoleCode,
-                RoleName = item.RoleName,
-                IsBuiltin = item.IsBuiltin,
-                IsEnabled = item.IsEnabled,
-                SortOrder = item.SortOrder,
-                CreatedBy = TaktActor.Stamp(userName)
-            });
-        }
-
-        if (insert.Count > 0)
-            _roleRepository.CreateRangeAsync(insert).ConfigureAwait(false).GetAwaiter().GetResult();
-    }
 }

@@ -221,7 +221,7 @@ public sealed partial class TaktSystemInfoViewModel : ObservableObject
     {
         if (!_rbac.TryDemand(TaktPermCodes.ActionSystemReload, out var deny))
         {
-            _appStatus.Set("ui.text.insufficientPerms.message", deny);
+            _appStatus.Set("ui.text.insufficientperms.message", deny);
             return;
         }
 
@@ -464,8 +464,8 @@ public sealed partial class TaktSystemInfoViewModel : ObservableObject
             Name = Display(p.Name),
             DriverName = Display(p.DriverName),
             PortName = Display(p.PortName),
-            DefaultText = TaktLocalizer.T(p.IsDefault ? "ui.text.yes.message" : "ui.text.no2.message"),
-            Status = TaktLocalizer.T(p.Status)
+            DefaultText = p.IsDefault ? "是" : "否",
+            Status = p.Status
         }));
         GpuEmptyVisibility = GpuRows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         PrinterEmptyVisibility = PrinterRows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;

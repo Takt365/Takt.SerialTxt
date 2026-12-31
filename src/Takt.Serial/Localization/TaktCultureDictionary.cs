@@ -122,10 +122,9 @@ internal static class TaktCultureDictionary
             && !stored.Contains("ui.text.", StringComparison.Ordinal))
             return stored;
 
-        var seed = TaktTranslationSeed.Text(cultureCode, key);
         return _translation is null
-            ? seed
-            : _translation.GetText(cultureCode, key, seed);
+            ? TaktTranslationSeed.Text(cultureCode, key)
+            : _translation.GetText(cultureCode, key);
     }
 
     /// <summary>

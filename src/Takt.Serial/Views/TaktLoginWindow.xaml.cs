@@ -186,6 +186,22 @@ public sealed partial class TaktLoginWindow : Window
             return;
         }
 
+        if (e.PropertyName == nameof(TaktLoginViewModel.UserNameError))
+        {
+            if (string.IsNullOrEmpty(ViewModel.UserNameError))
+            {
+                txtUserName.ClearValue(Control.BorderBrushProperty);
+                txtUserName.ClearValue(Control.BorderThicknessProperty);
+            }
+            else
+            {
+                txtUserName.BorderBrush = tbUserNameError.Foreground;
+                txtUserName.BorderThickness = new Thickness(1);
+            }
+
+            return;
+        }
+
         if (e.PropertyName != nameof(TaktLoginViewModel.IsBusy))
             return;
 

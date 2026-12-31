@@ -157,17 +157,25 @@ public static class TaktPermCodes
     public const string MenuLog = "dir:serialtxt:log:list";
 
     /// <summary>
+    /// 登录日志菜单。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：menu:serialtxt:loglogin:list。
+    /// </remarks>
+    public const string MenuLogLogin = "menu:serialtxt:loglogin:list";
+
+    /// <summary>
     /// 操作日志。
     /// </summary>
     public const string MenuLogOper = "menu:serialtxt:logoper:list";
 
     /// <summary>
-    /// 处理日志。
+    /// 文件日志。
     /// </summary>
-    public const string MenuLogProcess = "menu:serialtxt:logprocess:list";
+    public const string MenuLogFile = "menu:serialtxt:logfile:list";
 
     /// <summary>
-    /// 运行日志。
+    /// 执行日志。
     /// </summary>
     public const string MenuLogRun = "menu:serialtxt:logrun:list";
 
@@ -608,6 +616,46 @@ public static class TaktPermCodes
     public const string ActionTranslationExport = "btn:serialtxt:translation:export";
 
     /// <summary>
+    /// 查询登录日志。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：btn:serialtxt:loglogin:query。
+    /// </remarks>
+    public const string ActionLogLoginQuery = "btn:serialtxt:loglogin:query";
+
+    /// <summary>
+    /// 重置登录日志。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：btn:serialtxt:loglogin:reset。
+    /// </remarks>
+    public const string ActionLogLoginReset = "btn:serialtxt:loglogin:reset";
+
+    /// <summary>
+    /// 刷新登录日志。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：btn:serialtxt:loglogin:reload。
+    /// </remarks>
+    public const string ActionLogLoginReload = "btn:serialtxt:loglogin:reload";
+
+    /// <summary>
+    /// 导出登录日志。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：btn:serialtxt:loglogin:export。
+    /// </remarks>
+    public const string ActionLogLoginExport = "btn:serialtxt:loglogin:export";
+
+    /// <summary>
+    /// 删除登录日志。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：btn:serialtxt:loglogin:delete。
+    /// </remarks>
+    public const string ActionLogLoginDelete = "btn:serialtxt:loglogin:delete";
+
+    /// <summary>
     /// 操作日志查询。
     /// </summary>
     public const string ActionLogOperQuery = "btn:serialtxt:logoper:query";
@@ -628,44 +676,68 @@ public static class TaktPermCodes
     public const string ActionLogOperExport = "btn:serialtxt:logoper:export";
 
     /// <summary>
-    /// 处理日志查询。
+    /// 删除操作日志。
     /// </summary>
-    public const string ActionLogProcessQuery = "btn:serialtxt:logprocess:query";
+    /// <remarks>
+    /// 权限码：btn:serialtxt:logoper:delete。
+    /// </remarks>
+    public const string ActionLogOperDelete = "btn:serialtxt:logoper:delete";
 
     /// <summary>
-    /// 处理日志重置。
+    /// 文件日志查询。
     /// </summary>
-    public const string ActionLogProcessReset = "btn:serialtxt:logprocess:reset";
+    public const string ActionLogFileQuery = "btn:serialtxt:logfile:query";
 
     /// <summary>
-    /// 处理日志刷新。
+    /// 文件日志重置。
     /// </summary>
-    public const string ActionLogProcessReload = "btn:serialtxt:logprocess:reload";
+    public const string ActionLogFileReset = "btn:serialtxt:logfile:reset";
 
     /// <summary>
-    /// 处理日志导出。
+    /// 文件日志刷新。
     /// </summary>
-    public const string ActionLogProcessExport = "btn:serialtxt:logprocess:export";
+    public const string ActionLogFileReload = "btn:serialtxt:logfile:reload";
 
     /// <summary>
-    /// 运行日志查询。
+    /// 文件日志导出。
+    /// </summary>
+    public const string ActionLogFileExport = "btn:serialtxt:logfile:export";
+
+    /// <summary>
+    /// 删除文件日志。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：btn:serialtxt:logfile:delete。
+    /// </remarks>
+    public const string ActionLogFileDelete = "btn:serialtxt:logfile:delete";
+
+    /// <summary>
+    /// 执行日志查询。
     /// </summary>
     public const string ActionLogRunQuery = "btn:serialtxt:logrun:query";
 
     /// <summary>
-    /// 运行日志重置。
+    /// 执行日志重置。
     /// </summary>
     public const string ActionLogRunReset = "btn:serialtxt:logrun:reset";
 
     /// <summary>
-    /// 运行日志刷新。
+    /// 执行日志刷新。
     /// </summary>
     public const string ActionLogRunReload = "btn:serialtxt:logrun:reload";
 
     /// <summary>
-    /// 运行日志导出。
+    /// 执行日志导出。
     /// </summary>
     public const string ActionLogRunExport = "btn:serialtxt:logrun:export";
+
+    /// <summary>
+    /// 删除执行日志。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：btn:serialtxt:logrun:delete。
+    /// </remarks>
+    public const string ActionLogRunDelete = "btn:serialtxt:logrun:delete";
 
     /// <summary>
     /// 重置执行日志查询。
@@ -729,9 +801,10 @@ public static class TaktPermCodes
         "Dirs" => MenuDirs,
         "System" => MenuSystem,
         "Log" => MenuLog,
+        "LoginLog" => MenuLogLogin,
         "OperLog" => MenuLogOper,
-        "ProcessLog" => MenuLogProcess,
-        "RuntimeLog" => MenuLogRun,
+        "FileLog" => MenuLogFile,
+        "RunLog" => MenuLogRun,
         "Schedule" => MenuSchedule,
         "Report" => MenuReport,
         "Perm" => MenuPerm,

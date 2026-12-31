@@ -89,7 +89,7 @@ public sealed class TaktBackupCompressJob
 
         try
         {
-            var result = _serialService.CompressScheduled(_page.AppendExecutionLog);
+            var result = _serialService.CompressScheduled(_page.AppendRunLog);
             if (result.Skipped)
             {
                 DeferBusy(result.Message.TrimEnd('。') + "ui.text.postpone.fragment"

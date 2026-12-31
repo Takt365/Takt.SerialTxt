@@ -16,32 +16,35 @@ namespace Takt.Models.Constants;
 /// 角色默认菜单授予初始化种子。
 /// </summary>
 /// <remarks>
-/// super 授予全部顶级菜单。
-/// enduser 授予除身份认证及其按钮以外的菜单编码。
-/// guest 授予 DIR_SERIALTXT_HELP。
-/// 授予目录或菜单时，鉴权派生其下目录、菜单与按钮的权限标识。
+/// 每个目录、菜单与按钮都单独写入一条授予。
+/// super 授予全部菜单编码。
+/// enduser 授予身份认证目录及其全部下级、日志删除按钮以外的菜单编码。
+/// guest 授予系统帮助目录及其全部下级的菜单编码。
 /// </remarks>
 public static class TaktRoleGrantSeed
 {
     /// <summary>
     /// 超级用户默认授予。
     /// </summary>
-    public static readonly string[] Super =
-    [
-        TaktPermCodes.MenuCodeHome,
-        "DIR_SERIALTXT_SETTINGS",
-        "MENU_SERIALTXT_SCHEDULE",
-        "MENU_SERIALTXT_REPORT",
-        TaktPermCodes.MenuCodeIdentity,
-        TaktPermCodes.MenuCodeLocale,
-        "DIR_SERIALTXT_LOG",
-        TaktPermCodes.MenuCodeHelp
-    ];
+    /// <returns>
+    /// 超级用户菜单编码。
+    /// </returns>
+    public static IReadOnlyList<string> SuperCodes() =>
+        TaktMenuSeed.Catalog
+            .Select(x => x.MenuCode)
+            .ToArray();
 
     /// <summary>
     /// 来宾用户默认授予。
     /// </summary>
-    public static readonly string[] Guest = [TaktPermCodes.MenuCodeHelp];
+    /// <returns>
+    /// 来宾用户菜单编码。
+    /// </returns>
+    public static IReadOnlyList<string> GuestCodes() =>
+        TaktMenuSeed.Catalog
+            .Where(x => IsUnder(x.MenuCode, TaktPermCodes.MenuCodeHelp))
+            .Select(x => x.MenuCode)
+            .ToArray();
 
     /// <summary>
     /// 终端用户默认授予。
@@ -51,13 +54,50 @@ public static class TaktRoleGrantSeed
     /// </returns>
     public static IReadOnlyList<string> EndUserCodes() =>
         TaktMenuSeed.Catalog
-            .Where(x =>
-            {
-                var path = x.MenuPath ?? x.MenuCode;
-                return !string.Equals(x.MenuCode, TaktPermCodes.MenuCodeIdentity, StringComparison.OrdinalIgnoreCase)
-                    && !string.Equals(path, TaktPermCodes.MenuCodeIdentity, StringComparison.OrdinalIgnoreCase)
-                    && !path.StartsWith(TaktPermCodes.MenuCodeIdentity + "/", StringComparison.OrdinalIgnoreCase);
-            })
+            .Where(x => !IsUnder(x.MenuCode, TaktPermCodes.MenuCodeIdentity) && !IsLogDelete(x.Permission))
             .Select(x => x.MenuCode)
             .ToArray();
+
+    /// <summary>
+    /// 判断菜单是否为指定顶级菜单或其下级。
+    /// </summary>
+    /// <param name="menuCode">
+    /// 菜单编码。
+    /// </param>
+    /// <param name="rootCode">
+    /// 顶级菜单编码。
+    /// </param>
+    /// <returns>
+    /// 属于该顶级菜单时为 true。
+    /// </returns>
+    private static bool IsUnder(string menuCode, string rootCode)
+    {
+        var item = TaktMenuSeed.Catalog.First(x => string.Equals(x.MenuCode, menuCode, StringComparison.OrdinalIgnoreCase));
+        while (item.MenuLevel > 1)
+        {
+            var path = item.MenuPath!;
+            var parentCode = path[..path.LastIndexOf('/')];
+            item = TaktMenuSeed.Catalog.First(x => string.Equals(x.MenuCode, parentCode, StringComparison.OrdinalIgnoreCase));
+        }
+
+        return string.Equals(item.MenuCode, rootCode, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// 判断是否为日志删除权限。
+    /// </summary>
+    /// <param name="permission">
+    /// 权限编码。
+    /// </param>
+    /// <returns>
+    /// 日志删除权限为 true。
+    /// </returns>
+    /// <remarks>
+    /// 日志删除默认只授予 super。
+    /// </remarks>
+    private static bool IsLogDelete(string? permission)
+        => permission is TaktPermCodes.ActionLogLoginDelete
+            or TaktPermCodes.ActionLogRunDelete
+            or TaktPermCodes.ActionLogOperDelete
+            or TaktPermCodes.ActionLogFileDelete;
 }

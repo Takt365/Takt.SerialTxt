@@ -6,7 +6,7 @@
   <img src="src/Takt.Serial/Assets/takt-serial.png" alt="Serial Data" width="96" />
 </p>
 
-<p align="center"><strong>Calculate takt · Balance the line · Stabilize production</strong></p>
+<p align="center"><strong>Takt · Balance · Stability</strong></p>
 
 Expand shipment serial numbers from the internal database `LeanSerial`, sync the business tables, write fixed-length `sndta.txt`, and upload it to FTP.
 

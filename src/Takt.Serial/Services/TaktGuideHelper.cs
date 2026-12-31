@@ -10,6 +10,7 @@
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
+using Takt.Models.Enums;
 using Takt.Models.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -131,9 +132,17 @@ public static class TaktGuideHelper
     public static async Task ShowLicenseAsync(XamlRoot xamlRoot)
     {
         ArgumentNullException.ThrowIfNull(xamlRoot);
-        var body = TaktLocalizer.T(TaktBrand.LicenseSummary) + Environment.NewLine + Environment.NewLine
-                   + LocalizedCopyright();
-        await ShowTextDialogAsync(xamlRoot, TaktLocalizer.T("ui.text.viewlicense.menu"), body);
+        var panel = new StackPanel { Spacing = 12 };
+        panel.Children.Add(TaktDialogLayout.CreateBody(
+            TaktDialogLayout.SplitLines(TaktLocalizer.T(TaktBrand.LicenseSummary)), null, 280));
+        panel.Children.Add(new TextBlock
+        {
+            Text = LocalizedCopyright(),
+            TextWrapping = TextWrapping.WrapWholeWords,
+            FontSize = 12,
+            Opacity = 0.65
+        });
+        await ShowTextDialogAsync(xamlRoot, TaktLocalizer.T("ui.text.dialoglicense.title"), panel);
     }
 
     /// <summary>
@@ -148,7 +157,10 @@ public static class TaktGuideHelper
     public static async Task ShowTermsAsync(XamlRoot xamlRoot)
     {
         ArgumentNullException.ThrowIfNull(xamlRoot);
-        await ShowTextDialogAsync(xamlRoot, TaktLocalizer.T("ui.text.termsofservice.message"), TranslateLines(TaktBrand.TermsOfService));
+        await ShowTextDialogAsync(
+            xamlRoot,
+            TaktLocalizer.T("ui.text.dialogterms.title"),
+            TaktDialogLayout.CreateBody(TaktDialogLayout.SplitLines(TranslateLines(TaktBrand.TermsOfService)), null, 360));
     }
 
     /// <summary>
@@ -163,7 +175,10 @@ public static class TaktGuideHelper
     public static async Task ShowLicenseStatusAsync(XamlRoot xamlRoot)
     {
         ArgumentNullException.ThrowIfNull(xamlRoot);
-        await ShowTextDialogAsync(xamlRoot, TaktLocalizer.T("ui.text.licensestatus.message"), TranslateLicenseStatus());
+        await ShowTextDialogAsync(
+            xamlRoot,
+            TaktLocalizer.T("ui.text.dialoglicense.title"),
+            TaktDialogLayout.CreateDetailCard(TaktDialogLayout.SplitLines(TranslateLicenseStatus())));
     }
 
     /// <summary>
@@ -184,9 +199,12 @@ public static class TaktGuideHelper
             Text = TaktLocalizer.T(TaktBrand.ProductName),
             Style = (Style)Application.Current.Resources["SubtitleTextBlockStyle"]
         });
-        panel.Children.Add(new TextBlock { Text = TaktLocalizer.T("ui.text.engineering.message") + TaktBrand.ProjectName });
-        panel.Children.Add(new TextBlock { Text = LocalizedVersion() });
-        panel.Children.Add(new TextBlock { Text = TaktLocalizer.T("ui.text.developer.message") + TaktBrand.DeveloperName });
+        panel.Children.Add(TaktDialogLayout.CreateDetailCard(
+        [
+            TaktLocalizer.T("ui.text.engineering.message") + TaktBrand.ProjectName,
+            TaktLocalizer.T("ui.text.dialogversion.label") + "：" + TaktAppCopyright.Version,
+            TaktLocalizer.T("ui.text.developer.message") + TaktBrand.DeveloperName
+        ]));
         panel.Children.Add(new TextBlock
         {
             Text = TaktLocalizer.T(TaktBrand.Tagline),
@@ -201,6 +219,8 @@ public static class TaktGuideHelper
         {
             Text = LocalizedCopyright(),
             TextWrapping = TextWrapping.WrapWholeWords,
+            FontSize = 12,
+            Opacity = 0.65,
             Margin = new Thickness(0, 8, 0, 0)
         });
 
@@ -221,15 +241,7 @@ public static class TaktGuideHelper
         actions.Children.Add(statusButton);
         panel.Children.Add(actions);
 
-        var dialog = new ContentDialog
-        {
-            XamlRoot = xamlRoot,
-            Title = TaktBrand.AboutMenuLabel,
-            Content = panel,
-            CloseButtonText = TaktLocalizer.T("ui.text.close.message"),
-            DefaultButton = ContentDialogButton.Close
-        };
-        ApplyDialogCloseStyle(dialog, "CloseButtonStyle");
+        var dialog = TaktMessageBox.CreateOk(xamlRoot, TaktBrand.AboutMenuLabel, TaktDialogIcon.Info, panel);
 
         termsButton.Click += (_, _) =>
         {
@@ -242,7 +254,6 @@ public static class TaktGuideHelper
             dialog.Hide();
         };
 
-        TaktThemeHelper.ApplyToContentDialog(dialog);
         await TaktContentDialogHelper.ShowAsync(dialog);
 
         if (string.Equals(pending, PendingTerms, StringComparison.Ordinal))
@@ -326,28 +337,11 @@ public static class TaktGuideHelper
     /// 对话框关闭后完成的任务。
     /// </returns>
     /// <remarks>
-    /// 关闭按钮使用 CloseButtonStyle。同一时刻只允许一个 ContentDialog。
+    /// 使用统一消息框，点确定关闭。同一时刻只允许一个 ContentDialog。
     /// </remarks>
-    private static async Task ShowTextDialogAsync(XamlRoot xamlRoot, string title, string body)
+    private static async Task ShowTextDialogAsync(XamlRoot xamlRoot, string title, UIElement body)
     {
-        var dialog = new ContentDialog
-        {
-            XamlRoot = xamlRoot,
-            Title = title,
-            Content = new ScrollViewer
-            {
-                Content = new TextBlock
-                {
-                    Text = body,
-                    TextWrapping = TextWrapping.WrapWholeWords
-                },
-                MaxHeight = 360
-            },
-            CloseButtonText = TaktLocalizer.T("ui.text.close.message"),
-            DefaultButton = ContentDialogButton.Close
-        };
-        ApplyDialogCloseStyle(dialog, "CloseButtonStyle");
-        TaktThemeHelper.ApplyToContentDialog(dialog);
+        var dialog = TaktMessageBox.CreateOk(xamlRoot, title, TaktDialogIcon.Info, body);
         await TaktContentDialogHelper.ShowAsync(dialog);
     }
 
@@ -421,15 +415,6 @@ public static class TaktGuideHelper
             .Replace("{DateTime.Now:yyyy}", DateTime.Now.Year.ToString(), StringComparison.Ordinal);
 
     /// <summary>
-    /// 当前语言的版本行。
-    /// </summary>
-    /// <returns>
-    /// 如 Version 0.1.0.0。
-    /// </returns>
-    private static string LocalizedVersion()
-        => TaktLocalizer.Format("ui.text.versionversion.message", "Version", TaktAppCopyright.Version);
-
-    /// <summary>
     /// 给按钮套用资源样式。
     /// </summary>
     /// <param name="button">
@@ -446,24 +431,5 @@ public static class TaktGuideHelper
         if (Application.Current?.Resources.TryGetValue(styleKey, out var styleObj) == true
             && styleObj is Style style)
             button.Style = style;
-    }
-
-    /// <summary>
-    /// 给对话框关闭按钮套用资源样式。
-    /// </summary>
-    /// <param name="dialog">
-    /// 目标对话框。
-    /// </param>
-    /// <param name="styleKey">
-    /// 关闭按钮样式资源键。关闭动作使用 CloseButtonStyle。
-    /// </param>
-    /// <remarks>
-    /// 资源缺失时保留对话框默认关闭按钮外观。
-    /// </remarks>
-    private static void ApplyDialogCloseStyle(ContentDialog dialog, string styleKey)
-    {
-        if (Application.Current?.Resources.TryGetValue(styleKey, out var styleObj) == true
-            && styleObj is Style style)
-            dialog.CloseButtonStyle = style;
     }
 }

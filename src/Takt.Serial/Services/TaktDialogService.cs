@@ -11,6 +11,7 @@
 // ========================================
 
 using Takt.Models.Helpers;
+using Takt.Models.Enums;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using Microsoft.UI.Text;
@@ -106,43 +107,70 @@ public sealed class TaktDialogService : ITaktDialogService
     /// 显示成功提示。
     /// </summary>
     /// <param name="title">
-    /// 标题。
+    /// 调用方主题键，仅在正文为空时显示。
     /// </param>
     /// <param name="message">
-    /// 正文。
+    /// 正文。首行为主要信息，其余行作为明细。
+    /// </param>
+    /// <param name="note">
+    /// 注意事项，以红色显示在正文下方；可空。
     /// </param>
     /// <returns>
     /// 对话框关闭后完成的任务。
     /// </returns>
     /// <remarks>
-    /// 按 microsoft-ui-xaml ContentDialog：XamlRoot、Title、Content、CloseButtonText、ShowAsync。
+    /// 窗口标题统一为提示；需要用户先处理的前置条件为注意。
     /// </remarks>
-    public Task ShowInfoAsync(string title, string message)
-        => ShowMessageAsync(title, message, "ui.text.tips.message");
+    public Task ShowInfoAsync(string title, string message, string? note = null)
+        => ShowMessageAsync(title, TaktDialogLayout.ResolveInfoTitle(message), TaktDialogLayout.ResolveIcon(TaktDialogLayout.ResolveInfoTitle(message)), root => TaktDialogLayout.CreateInfoBody(title, message, note, root));
 
     /// <summary>
     /// 显示错误提示。
     /// </summary>
     /// <param name="title">
-    /// 标题。
+    /// 失败的操作，作为正文首行。
     /// </param>
     /// <param name="message">
-    /// 正文。
+    /// 失败原因。
     /// </param>
     /// <returns>
     /// 对话框关闭后完成的任务。
     /// </returns>
     /// <remarks>
-    /// 与成功提示使用同一 ContentDialog 风格，默认标题为错误。
+    /// 与成功提示使用同一 ContentDialog 风格。操作失败标题为警告，校验或前置条件不满足标题为注意。
     /// </remarks>
     public Task ShowErrorAsync(string title, string message)
-        => ShowMessageAsync(title, message, "ui.text.error.error");
+        => ShowMessageAsync(title, TaktDialogLayout.ResolveErrorTitle(message), TaktDialogLayout.ResolveErrorIcon(message), root => TaktDialogLayout.CreateErrorBody(title, message, root));
+
+    /// <summary>
+    /// 显示警告提示，用于操作已执行但存在错误的情况。
+    /// </summary>
+    /// <param name="title">
+    /// 调用方主题键，仅在正文为空时显示。
+    /// </param>
+    /// <param name="message">
+    /// 正文。首行为主要信息，其余行作为明细。
+    /// </param>
+    /// <param name="errors">
+    /// 错误明细，逐行以红色显示在明细下方；可空。
+    /// </param>
+    /// <param name="note">
+    /// 注意事项，以红色显示在正文下方；可空。
+    /// </param>
+    /// <returns>
+    /// 对话框关闭后完成的任务。
+    /// </returns>
+    /// <remarks>
+    /// 窗口标题固定为警告。
+    /// </remarks>
+    public Task ShowWarningAsync(string title, string message, string? errors = null, string? note = null)
+        => ShowMessageAsync(title, TaktDialogLayout.WarningTitle, TaktDialogIcon.Warning, root => TaktDialogLayout.CreateWarningBody(title, message, errors, note, root));
 
     /// <summary>
     /// 确认框。按钮顺序与颜色由 TaktButtonIcons 统一：取消在左、确认在右。
     /// </summary>
     /// <param name="title">
-    /// 标题。
+    /// 动作键，窗口标题据此统一为删除、导入、同步或警告。
     /// </param>
     /// <param name="message">
     /// 正文。
@@ -153,6 +181,9 @@ public sealed class TaktDialogService : ITaktDialogService
     /// <param name="closeButtonText">
     /// 取消按钮文案。
     /// </param>
+    /// <param name="note">
+    /// 注意事项，以红色显示在正文下方；可空。
+    /// </param>
     /// <returns>
     /// 用户点确认则为 true。
     /// </returns>
@@ -160,7 +191,8 @@ public sealed class TaktDialogService : ITaktDialogService
         string title,
         string message,
         string primaryButtonText = "ui.text.confirm.confirm",
-        string closeButtonText = "ui.text.cancel.label")
+        string closeButtonText = "ui.text.cancel.label",
+        string? note = null)
     {
         var xamlRoot = ResolveXamlRoot();
         if (xamlRoot is null)
@@ -169,21 +201,17 @@ public sealed class TaktDialogService : ITaktDialogService
             return false;
         }
 
-        var dialog = CreateDialog(xamlRoot);
-        dialog.Title = TaktStringHelper.IsNullOrWhiteSpace(title) ? "ui.text.confirm.confirm" : title.Trim();
         var commands = TaktDialogCommandBar.Create(
             primaryButtonText,
             ResolvePrimaryHintKey(primaryButtonText),
             closeButtonText,
             ResolveConfirmCancelHint(title));
-        dialog.Content = TaktDialogCommandBar.Wrap(
-            new TextBlock
-            {
-                Text = TaktSecretSanitizer.Mask(message),
-                TextWrapping = TextWrapping.WrapWholeWords
-            },
+        var dialog = TaktMessageBox.Create(
+            xamlRoot,
+            TaktDialogLayout.ResolveConfirmTitle(title),
+            TaktDialogLayout.ResolveConfirmIcon(title, note),
+            TaktDialogLayout.CreateConfirmBody(title, message, note, xamlRoot),
             commands);
-        commands.Bind(dialog);
         try
         {
             LocalizeDialog(dialog);
@@ -234,18 +262,15 @@ public sealed class TaktDialogService : ITaktDialogService
         var inputs = new List<Control?>(fields.Count);
         TryFindBrush("SystemFillColorCriticalBrush", out var critical);
 
-        var body = new StackPanel { Spacing = 4 };
+        var form = new TaktFormLayout();
         for (var index = 0; index < fields.Count; index++)
         {
             var field = fields[index];
-            var row = new Grid { ColumnSpacing = 12 };
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(120) });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             var label = new TextBlock
             {
                 Text = TaktLocalizer.T(field.Label),
-                VerticalAlignment = VerticalAlignment.Top,
-                Margin = new Thickness(0, 8, 0, 0)
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 4)
             };
             if (TryFindStyle("TaktQueryLabelStyle", out var labelStyle))
                 label.Style = labelStyle;
@@ -355,24 +380,23 @@ public sealed class TaktDialogService : ITaktDialogService
             var cell = new StackPanel();
             cell.Children.Add(editor);
             cell.Children.Add(error);
-            Grid.SetColumn(cell, 1);
-            row.Children.Add(label);
-            row.Children.Add(cell);
-            body.Children.Add(row);
+            cell.Children.Insert(0, label);
+            form.Add(cell, field.IsAvatar);
             errors.Add(error);
             inputs.Add(input);
         }
         var dialog = CreateDialog(xamlRoot);
-        dialog.Title = TaktStringHelper.IsNullOrWhiteSpace(title) ? "ui.text.enter.message" : title.Trim();
+        var fieldBody = form.Build(dialog, xamlRoot);
+        dialog.Title = ResolveFormTitle(title);
         var commands = TaktDialogCommandBar.Create(
             primaryButtonText,
             ResolvePrimaryHintKey(primaryButtonText),
             closeButtonText,
             ResolveFormCancelHint(title));
-        dialog.Content = TaktDialogCommandBar.Wrap(body, commands);
+        dialog.Content = TaktDialogCommandBar.Wrap(fieldBody, commands);
         commands.Bind(dialog, () =>
         {
-            var valid = true;
+            var invalid = new List<int>();
             for (var i = 0; i < fields.Count; i++)
             {
                 var message = ValidateField(fields[i], readers[i]());
@@ -383,10 +407,11 @@ public sealed class TaktDialogService : ITaktDialogService
                 }
 
                 ShowFieldError(errors[i], inputs[i], message, critical);
-                valid = false;
+                invalid.Add(i);
             }
 
-            return valid;
+            form.RevealInvalid(invalid);
+            return invalid.Count == 0;
         });
 
         try
@@ -863,7 +888,7 @@ public sealed class TaktDialogService : ITaktDialogService
         body.Children.Add(error);
 
         var dialog = CreateTransferDialog(xamlRoot);
-        dialog.Title = TaktStringHelper.IsNullOrWhiteSpace(title) ? "ui.text.enter.message" : title.Trim();
+        dialog.Title = ResolveFormTitle(title);
         var commands = TaktDialogCommandBar.Create(
             primaryButtonText,
             ResolvePrimaryHintKey(primaryButtonText),
@@ -915,8 +940,6 @@ public sealed class TaktDialogService : ITaktDialogService
             return TaktImportDialogChoice.Cancel;
         }
 
-        var dialog = CreateDialog(xamlRoot);
-        dialog.Title = TaktStringHelper.IsNullOrWhiteSpace(title) ? "ui.text.import.label" : title.Trim();
         var commands = TaktDialogCommandBar.Create(
             "ui.text.upload.message",
             "ui.text.upload.hint",
@@ -924,14 +947,12 @@ public sealed class TaktDialogService : ITaktDialogService
             TaktLocalizer.DiscardAndCloseHint("ui.text.import.label"),
             "ui.text.templatedownload.label",
             "ui.text.templatedownload.hint");
-        dialog.Content = TaktDialogCommandBar.Wrap(
-            new TextBlock
-            {
-                Text = TaktSecretSanitizer.Mask(message),
-                TextWrapping = TextWrapping.WrapWholeWords
-            },
+        var dialog = TaktMessageBox.Create(
+            xamlRoot,
+            "ui.text.dialogimport.title",
+            TaktDialogIcon.Question,
+            TaktDialogLayout.CreateReminderBody(title, message, xamlRoot),
             commands);
-        commands.Bind(dialog);
         try
         {
             LocalizeDialog(dialog);
@@ -951,7 +972,7 @@ public sealed class TaktDialogService : ITaktDialogService
     }
 
     /// <summary>
-    /// 导出框。主按钮全部(行数)，次按钮当前(行数)，右上角关闭视为取消。颜色由 TaktButtonIcons 统一。
+    /// 导出框。主按钮全部(行数)，次按钮当前(行数)，另有取消按钮。使用统一消息框。
     /// </summary>
     /// <param name="title">
     /// 标题。
@@ -977,22 +998,19 @@ public sealed class TaktDialogService : ITaktDialogService
             return TaktExportDialogChoice.Cancel;
         }
 
-        var dialog = CreateDialog(xamlRoot);
-        dialog.Title = TaktStringHelper.IsNullOrWhiteSpace(title) ? "ui.text.export.label" : title.Trim();
         var commands = TaktDialogCommandBar.Create(
             "ui.text.all2.message" + allCount + ")",
             "ui.text.all.hint",
-            cancelText: null,
-            secondaryText: "ui.text.current.message" + currentCount + ")",
-            secondaryHintKey: "ui.text.current.hint");
-        dialog.Content = TaktDialogCommandBar.Wrap(
-            new TextBlock
-            {
-                Text = TaktSecretSanitizer.Mask(message),
-                TextWrapping = TextWrapping.WrapWholeWords
-            },
+            "ui.text.cancel.label",
+            "ui.text.cancel.hint",
+            "ui.text.current.message" + currentCount + ")",
+            "ui.text.current.hint");
+        var dialog = TaktMessageBox.Create(
+            xamlRoot,
+            title == "ui.text.download.label" ? "ui.text.dialogdownload.title" : "ui.text.dialogexport.title",
+            TaktDialogIcon.Question,
+            TaktDialogLayout.CreateInfoBody(title, message, null, xamlRoot),
             commands);
-        commands.Bind(dialog);
         try
         {
             LocalizeDialog(dialog);
@@ -1015,22 +1033,24 @@ public sealed class TaktDialogService : ITaktDialogService
     /// 显示统一消息提示框。
     /// </summary>
     /// <param name="title">
-    /// 标题。
+    /// 调用方主题键，用于日志。
     /// </param>
-    /// <param name="message">
-    /// 正文。
+    /// <param name="category">
+    /// 分类标题键。
     /// </param>
-    /// <param name="fallbackTitle">
-    /// 标题为空时使用的默认标题。
+    /// <param name="icon">
+    /// 左侧图标类别。
+    /// </param>
+    /// <param name="createBody">
+    /// 按窗口根创建分层正文。
     /// </param>
     /// <returns>
     /// 对话框关闭后完成的任务。
     /// </returns>
     /// <remarks>
-    /// 按 microsoft-ui-xaml ContentDialog：设置 XamlRoot、Title、Content、CloseButtonText 后调用 ShowAsync。
-    /// CloseButtonText 为关闭。关闭按钮使用 CloseButtonStyle。正文可滚动、可选中。
+    /// 使用统一消息框：左侧图标、右侧正文，底部只有确定按钮。正文可滚动、可选中。
     /// </remarks>
-    private async Task ShowMessageAsync(string title, string message, string fallbackTitle)
+    private async Task ShowMessageAsync(string title, string category, TaktDialogIcon icon, Func<XamlRoot, UIElement> createBody)
     {
         var xamlRoot = ResolveXamlRoot();
         if (xamlRoot is null)
@@ -1039,12 +1059,7 @@ public sealed class TaktDialogService : ITaktDialogService
             return;
         }
 
-        var dialog = CreateDialog(xamlRoot);
-        dialog.Title = TaktStringHelper.IsNullOrWhiteSpace(title) ? fallbackTitle : title.Trim();
-        dialog.Content = CreateMessageBody(TaktSecretSanitizer.Mask(message), xamlRoot);
-        dialog.CloseButtonText = "ui.text.close.message";
-        dialog.CloseButtonStyle = RequireStyle("CloseButtonStyle");
-        dialog.DefaultButton = ContentDialogButton.Close;
+        var dialog = TaktMessageBox.CreateOk(xamlRoot, category, icon, createBody(xamlRoot));
         try
         {
             LocalizeDialog(dialog);
@@ -1084,41 +1099,19 @@ public sealed class TaktDialogService : ITaktDialogService
     }
 
     /// <summary>
-    /// 消息框正文：可滚动可选中文本。
+    /// 按表单动作选择分类标题。
     /// </summary>
-    /// <param name="message">
-    /// 正文。
-    /// </param>
-    /// <param name="xamlRoot">
-    /// 当前窗口根。
+    /// <param name="title">
+    /// 调用方传入的动作键。
     /// </param>
     /// <returns>
-    /// 可滚动正文。
+    /// 新增、编辑或分配标题键。
     /// </returns>
-    /// <remarks>
-    /// 高度按窗口高度限制在 180 到 360。
-    /// </remarks>
-    private static UIElement CreateMessageBody(string message, XamlRoot xamlRoot)
+    private static string ResolveFormTitle(string? title)
     {
-        var rootH = xamlRoot.Size.Height;
-        var maxBodyHeight = rootH > 0
-            ? Math.Clamp(rootH * 0.4, 180, 360)
-            : 280;
-
-        return new ScrollViewer
-        {
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-            MaxHeight = maxBodyHeight,
-            Content = new TextBlock
-            {
-                Text = TaktLocalizer.T(message),
-                TextWrapping = TextWrapping.WrapWholeWords,
-                IsTextSelectionEnabled = true,
-                FontSize = 14,
-                LineHeight = 24
-            }
-        };
+        var key = (title ?? string.Empty).Trim();
+        var text = TaktLocalizer.T(key);
+        return TaktDialogLayout.ResolveFormTitle(key, IsCreateDialog(key, text), IsEditDialog(key, text));
     }
 
     /// <summary>
@@ -1163,22 +1156,6 @@ public sealed class TaktDialogService : ITaktDialogService
         }
 
         return _xamlRoot;
-    }
-
-    /// <summary>
-    /// 读取必需样式。
-    /// </summary>
-    /// <param name="key">
-    /// 资源键。
-    /// </param>
-    /// <returns>
-    /// 找到的样式。
-    /// </returns>
-    private static Style RequireStyle(string key)
-    {
-        if (TryFindStyle(key, out var style))
-            return style;
-        throw new InvalidOperationException("ui.text.buttonstylenotfound.message" + key + "`。");
     }
 
     /// <summary>

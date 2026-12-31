@@ -25,7 +25,7 @@ namespace Takt.Serial.Controls;
 /// ContentDialog 标题栏关闭。
 /// </summary>
 /// <remarks>
-/// 所有对话框共用高级查询同一套关闭：紧靠右上角，48×48，距上边 0，距右边 0。
+/// 统一消息框以外的对话框共用高级查询同一套关闭：紧靠右上角，48×48，距上边 0，距右边 0。
 /// 标题与关闭同一行，标题靠左，关闭靠右。默认透明，滑过才是红色。文案为关闭的底部命令按钮去掉，取消按钮保留。
 /// </remarks>
 internal static class TaktContentDialogChrome
@@ -77,6 +77,31 @@ internal static class TaktContentDialogChrome
             new PropertyMetadata(null));
 
     /// <summary>
+    /// 是否不使用标题栏关闭。
+    /// </summary>
+    private static readonly DependencyProperty ExcludedProperty =
+        DependencyProperty.RegisterAttached(
+            "Excluded",
+            typeof(bool),
+            typeof(TaktContentDialogChrome),
+            new PropertyMetadata(false));
+
+    /// <summary>
+    /// 标记对话框不使用右上角关闭。
+    /// </summary>
+    /// <param name="dialog">
+    /// 统一消息框。
+    /// </param>
+    /// <remarks>
+    /// 须在套用主题与显示之前调用。
+    /// </remarks>
+    public static void Exclude(ContentDialog dialog)
+    {
+        ArgumentNullException.ThrowIfNull(dialog);
+        dialog.SetValue(ExcludedProperty, true);
+    }
+
+    /// <summary>
     /// 给对话框挂上右上角关闭，并去掉单独的底部关闭按钮。
     /// </summary>
     /// <param name="dialog">
@@ -85,6 +110,9 @@ internal static class TaktContentDialogChrome
     public static void Attach(ContentDialog dialog)
     {
         ArgumentNullException.ThrowIfNull(dialog);
+        if (dialog.GetValue(ExcludedProperty) is true)
+            return;
+
         HideStandaloneCloseButton(dialog);
         if (dialog.GetValue(AttachedProperty) is true)
             return;
@@ -218,7 +246,7 @@ internal static class TaktContentDialogChrome
         if (string.Equals(value, translated, StringComparison.Ordinal))
             return true;
 
-        var keyed = TaktLocalizer.Key("ui.text.close.message", "ui.text.close.message");
+        var keyed = TaktLocalizer.Key("ui.text.close.message");
         return string.Equals(value, keyed, StringComparison.Ordinal);
     }
 
@@ -340,7 +368,7 @@ internal static class TaktContentDialogChrome
             Glyph = "\uE711",
             FontSize = 16
         };
-        ToolTipService.SetToolTip(close, TaktLocalizer.Key("ui.text.close.message", "ui.text.close.message"));
+        ToolTipService.SetToolTip(close, TaktLocalizer.Key("ui.text.close.message"));
         close.Click += (_, _) => dialog.Hide();
         return close;
     }

@@ -296,12 +296,15 @@ public partial class TaktCultureManageViewModel : ObservableObject
                 new TaktDialogField("ui.text.culturename.label", string.Empty, false, true),
                 new TaktDialogField("ui.text.localname.label", string.Empty),
                 new TaktDialogField("ui.text.cultureicon.label", string.Empty),
-                new TaktDialogField("ui.text.dateformat.label", string.Empty, false, true),
-                new TaktDialogField("ui.text.currencycode.label", string.Empty, false, true),
-                new TaktDialogField("ui.text.calendar.label", string.Empty, false, true),
+                new TaktDialogField("ui.text.dateformat.label", string.Empty, false, true, dict: TaktQueryDicts.DateFormatDict),
+                new TaktDialogField("ui.text.currencycode.label", string.Empty, false, true, dict: TaktQueryDicts.CurrencyDict),
+                new TaktDialogField("ui.text.calendar.label", string.Empty, false, true, dict: TaktQueryDicts.CalendarDict),
                 new TaktDialogField("ui.text.default.label", "0", false, true, dict: TaktQueryDicts.FlagDict),
                 new TaktDialogField("ui.text.builtin.label", "0", false, true, dict: TaktQueryDicts.FlagDict),
-                new TaktDialogField("ui.text.enabled.label", "1", false, true, dict: TaktQueryDicts.FlagDict)
+                new TaktDialogField("ui.text.enabled.label", "1", false, true, dict: TaktQueryDicts.FlagDict),
+                new TaktDialogField("ui.text.sequencenumber.label", "0", pattern: TaktSortOrder.Pattern),
+                new TaktDialogField("ui.text.extfield.label", string.Empty),
+                new TaktDialogField("ui.text.remark.label", string.Empty)
             ]);
         if (values is null)
             return;
@@ -360,12 +363,15 @@ public partial class TaktCultureManageViewModel : ObservableObject
                 new TaktDialogField("ui.text.culturename.label", row.CultureName, false, true),
                 new TaktDialogField("ui.text.localname.label", row.NativeName ?? string.Empty),
                 new TaktDialogField("ui.text.cultureicon.label", row.CultureIcon ?? string.Empty),
-                new TaktDialogField("ui.text.dateformat.label", row.DateFormat, false, true),
-                new TaktDialogField("ui.text.currencycode.label", row.CurrencyCode, false, true),
-                new TaktDialogField("ui.text.calendar.label", row.Calendar, false, true),
+                new TaktDialogField("ui.text.dateformat.label", row.DateFormat, false, true, dict: TaktQueryDicts.DateFormatDict),
+                new TaktDialogField("ui.text.currencycode.label", row.CurrencyCode, false, true, dict: TaktQueryDicts.CurrencyDict),
+                new TaktDialogField("ui.text.calendar.label", row.Calendar, false, true, dict: TaktQueryDicts.CalendarDict),
                 new TaktDialogField("ui.text.default.label", row.IsDefault.ToString(), false, true, dict: TaktQueryDicts.FlagDict),
                 new TaktDialogField("ui.text.builtin.label", row.IsBuiltin.ToString(), true, true, dict: TaktQueryDicts.FlagDict),
-                new TaktDialogField("ui.text.enabled.label", row.IsEnabled.ToString(), false, true, dict: TaktQueryDicts.FlagDict)
+                new TaktDialogField("ui.text.enabled.label", row.IsEnabled.ToString(), false, true, dict: TaktQueryDicts.FlagDict),
+                new TaktDialogField("ui.text.sequencenumber.label", row.SortOrder.ToString(), pattern: TaktSortOrder.Pattern),
+                new TaktDialogField("ui.text.extfield.label", row.ExtField ?? string.Empty),
+                new TaktDialogField("ui.text.remark.label", row.Remark ?? string.Empty)
             ]);
         if (values is null)
             return;
@@ -431,7 +437,7 @@ public partial class TaktCultureManageViewModel : ObservableObject
         {
             var choice = await _dialogs.ShowImportAsync(
                 "ui.text.importculture.label",
-                "ui.text.pleasedownloadthetemplatefirstfillin.status");
+                "ui.text.msgimportstepdownload.message\nui.text.msgimportstepfill.message");
             if (choice == TaktImportDialogChoice.DownloadTemplate)
             {
                 await DownloadTemplateAsync();
@@ -471,7 +477,7 @@ public partial class TaktCultureManageViewModel : ObservableObject
             TaktCultureDictionary.Apply();
             StatusText = summary.Format();
             WriteLog("ImportCulture", file.Path, StatusText, summary.Errors == 0, (int)sw.ElapsedMilliseconds);
-            await _dialogs.ShowInfoAsync("ui.text.importresults.message", StatusText);
+            await summary.ShowAsync(_dialogs);
         }
         catch (Exception ex)
         {
@@ -580,7 +586,10 @@ public partial class TaktCultureManageViewModel : ObservableObject
                 DateFormat = values[4].Trim(),
                 CurrencyCode = values[5].Trim(),
                 Calendar = values[6].Trim(),
-                IsEnabled = ParseFlag(values[9], "ui.text.enabled.label")
+                IsEnabled = ParseFlag(values[9], "ui.text.enabled.label"),
+                SortOrder = TaktSortOrder.Parse(values[10]),
+                ExtField = values[11],
+                Remark = values[12]
             }).GetAwaiter().GetResult();
             ReloadCore();
             TaktCultureDictionary.Apply();
@@ -659,7 +668,7 @@ public partial class TaktCultureManageViewModel : ObservableObject
     {
         if (_rbac.TryDemand(permCode, out var deny))
             return true;
-        await _dialogs.ShowErrorAsync("ui.text.insufficientPerms.message", deny);
+        await _dialogs.ShowErrorAsync("ui.text.insufficientperms.message", deny);
         return false;
     }
 

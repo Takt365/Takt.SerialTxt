@@ -23,7 +23,6 @@ using Takt.Models.Dtos.Biz;
 using Takt.Models.Entities;
 using Takt.Models.Entities.Auth;
 using Takt.Models.Common;
-using Takt.Models.Options;
 using Takt.Models.Repositories;
 using Takt.Models.Security;
 using Takt.Models;
@@ -53,28 +52,14 @@ public sealed class TaktSerialTxtCultureService : ITaktSerialTxtCultureService
     internal const string DefaultCulture = "en-US";
 
     /// <summary>
-    /// 翻译种子原文语言。
-    /// </summary>
-    /// <remarks>
-    /// zh-CN。缺译文时回落 DefaultCulture。
-    /// </remarks>
-    internal const string SourceTextCulture = "zh-CN";
-
-    /// <summary>
     /// 语言配置文件名。
     /// </summary>
     internal const string PersistFileName = "TaktCulture.xml";
 
     private readonly object _gate = new();
-    private readonly TaktDbOptions _dbOptions;
-    private readonly ITaktDbContext _dbContext;
-    private List<TaktSerialTxtCulture> _cultures = [];
+    private List<TaktSerialTxtCulture> _cultures = TaktCultureSeed.Rows().ToList();
     private string _currentUser = string.Empty;
     private string? _osUiCulture;
-    /// <summary>
-    /// 登录前是否已装入种子或数据库语言信息。
-    /// </summary>
-    private bool _localCatalogPrepared;
     /// <summary>
     /// 本次进程是否已由用户手动切换语言。
     /// </summary>
@@ -86,20 +71,12 @@ public sealed class TaktSerialTxtCultureService : ITaktSerialTxtCultureService
     /// <param name="repository">
     /// 通用实体仓储。
     /// </param>
-    /// <param name="dbOptions">
-    /// 数据库配置，含 Database:DbType。
-    /// </param>
-    /// <param name="dbContext">
-    /// 全局唯一数据上下文。
-    /// </param>
     /// <remarks>
     /// 构造时即按系统界面语言选定当前语言，后续取译文只使用该语言。
     /// </remarks>
-    public TaktSerialTxtCultureService(ITaktRepository<TaktSerialTxtCulture> repository, TaktDbOptions dbOptions, ITaktDbContext dbContext)
+    public TaktSerialTxtCultureService(ITaktRepository<TaktSerialTxtCulture> repository)
     {
         _serialTxtCultureRepository = repository ?? throw new ArgumentNullException(nameof(repository));
-        _dbOptions = dbOptions ?? throw new ArgumentNullException(nameof(dbOptions));
-        _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
         PrepareLocalCatalog(CultureInfo.InstalledUICulture.Name);
     }
 
@@ -120,7 +97,7 @@ public sealed class TaktSerialTxtCultureService : ITaktSerialTxtCultureService
     /// 仅在语言信息尚未从数据库加载时使用种子 en-US / ja-JP / zh-CN / zh-HK。
     /// osUiCulture 来自本机信息 OsUiCulture，对应 CultureInfo.InstalledUICulture。
     /// 用户尚未在本次进程切换语言时，每次调用都重新核对系统界面语言。
-    /// 登录页选定的语言在随后 EnsureAndLoad 中保留。
+    /// 登录页选定的语言在随后 Load 中保留。
     /// </remarks>
     /// <param name="osUiCulture">
     /// 操作系统界面语言。
@@ -135,12 +112,6 @@ public sealed class TaktSerialTxtCultureService : ITaktSerialTxtCultureService
         var changed = false;
         lock (_gate)
         {
-            if (!_localCatalogPrepared)
-            {
-                _cultures = TaktCultureSeed.Rows().ToList();
-                _localCatalogPrepared = true;
-            }
-
             if (!_userChosenThisSession)
             {
                 var next = ResolveCurrent(_cultures);
@@ -155,7 +126,7 @@ public sealed class TaktSerialTxtCultureService : ITaktSerialTxtCultureService
     }
 
     /// <summary>
-    /// 建表、加载语言信息；已选定且仍是否启用的语言保留，否则按系统界面语言选定。
+    /// 从数据库加载语言信息；已选定且仍启用的语言保留，否则按系统界面语言选定。
     /// </summary>
     /// <param name="userName">
     /// 应用用户名。
@@ -163,72 +134,26 @@ public sealed class TaktSerialTxtCultureService : ITaktSerialTxtCultureService
     /// <param name="osUiCulture">
     /// 操作系统界面语言。
     /// </param>
-    public void EnsureAndLoad(string userName, string? osUiCulture)
+    public void Load(string userName, string? osUiCulture)
     {
         _osUiCulture = osUiCulture;
         _currentUser = userName.Trim();
-        try
-        {
-            var db = _dbContext;
-            db.EnsureLogTables();
-            var rows = _serialTxtCultureRepository.GetListAsync(x => x.IsDeleted == 0, x => x.SortOrder, false).GetAwaiter().GetResult();
-            var previous = CurrentCulture;
-            lock (_gate)
-            {
-                var keepPrevious = _localCatalogPrepared;
-                _cultures = rows;
-                var enabledPrevious = rows.FirstOrDefault(x =>
-                    x.IsEnabled != 0
-                    && string.Equals(x.CultureCode, previous, StringComparison.OrdinalIgnoreCase));
-                CurrentCulture = keepPrevious && enabledPrevious is not null
-                    ? enabledPrevious.CultureCode
-                    : ResolveCurrent(rows);
-                _localCatalogPrepared = true;
-            }
-
-            ApplyCulture(CurrentCulture);
-            if (!string.Equals(previous, CurrentCulture, StringComparison.OrdinalIgnoreCase))
-                CultureChanged?.Invoke(this, EventArgs.Empty);
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "语言表加载失败，本次会话保持当前语言");
-            lock (_gate)
-            {
-                if (!_localCatalogPrepared)
-                {
-                    _cultures = TaktCultureSeed.Rows().ToList();
-                    CurrentCulture = ResolveCurrent(_cultures);
-                    _localCatalogPrepared = true;
-                }
-            }
-
-            ApplyCulture(CurrentCulture);
-        }
-    }
-
-    /// <summary>
-    /// 是否启用中的语言信息。
-    /// </summary>
-    /// <returns>
-    /// 已是否启用语言。
-    /// </returns>
-    private IReadOnlyList<TaktSerialTxtCultureDto> ListCultures()
-    {
+        var rows = _serialTxtCultureRepository.GetListAsync(x => x.IsDeleted == 0, x => x.SortOrder, false).GetAwaiter().GetResult();
+        var previous = CurrentCulture;
         lock (_gate)
-            return _cultures.Where(x => x.IsEnabled != 0).Adapt<List<TaktSerialTxtCultureDto>>();
-    }
+        {
+            _cultures = rows;
+            var enabledPrevious = rows.FirstOrDefault(x =>
+                x.IsEnabled != 0
+                && string.Equals(x.CultureCode, previous, StringComparison.OrdinalIgnoreCase));
+            CurrentCulture = enabledPrevious is not null
+                ? enabledPrevious.CultureCode
+                : ResolveCurrent(rows);
+        }
 
-    /// <summary>
-    /// 未删除的全部语言信息，含停用项。
-    /// </summary>
-    /// <returns>
-    /// 语言行。
-    /// </returns>
-    private IReadOnlyList<TaktSerialTxtCultureDto> ListAllCultures()
-    {
-        lock (_gate)
-            return _cultures.Adapt<List<TaktSerialTxtCultureDto>>();
+        ApplyCulture(CurrentCulture);
+        if (!string.Equals(previous, CurrentCulture, StringComparison.OrdinalIgnoreCase))
+            CultureChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>
@@ -291,8 +216,6 @@ public sealed class TaktSerialTxtCultureService : ITaktSerialTxtCultureService
         if (culture.IsEnabled == 0)
             EnsureEnabledRemaining(code);
 
-        var db = _dbContext;
-        db.EnsureLogTables();
         var existing = _serialTxtCultureRepository.GetListAsync(x => x.CultureCode == code, true).GetAwaiter().GetResult().FirstOrDefault();
         var currentMax = _serialTxtCultureRepository.GetMaxIntAsync(x => true, x => x.SortOrder, true).GetAwaiter().GetResult();
         if (existing is null)
@@ -309,7 +232,7 @@ public sealed class TaktSerialTxtCultureService : ITaktSerialTxtCultureService
                 IsDefault = culture.IsDefault,
                 IsBuiltin = culture.IsBuiltin,
                 IsEnabled = culture.IsEnabled,
-                SortOrder = TaktSortOrder.Next(currentMax),
+                SortOrder = TaktSortOrder.KeepOrNext(culture.SortOrder, currentMax),
                 ExtField = culture.ExtField,
                 Remark = culture.Remark,
                 CreatedBy = TaktActor.Stamp(_currentUser)
@@ -327,8 +250,9 @@ public sealed class TaktSerialTxtCultureService : ITaktSerialTxtCultureService
             existing.IsEnabled = culture.IsEnabled;
             existing.IsDeleted = 0;
             existing.DeletedBy = null;
+            existing.DeletedIpAddr = null;
             existing.DeletedAt = null;
-            existing.SortOrder = TaktSortOrder.KeepOrNext(existing.SortOrder, currentMax);
+            existing.SortOrder = TaktSortOrder.KeepOrNext(culture.SortOrder > 0 ? culture.SortOrder : existing.SortOrder, currentMax);
             existing.ApplyBaseFields(culture.ExtField, culture.Remark);
             existing.UpdatedBy = TaktActor.Stamp(_currentUser);
             existing.UpdatedAt = DateTime.Now;
@@ -338,7 +262,7 @@ public sealed class TaktSerialTxtCultureService : ITaktSerialTxtCultureService
         if (culture.IsDefault != 0)
             ClearOtherDefaults(code);
 
-        EnsureAndLoad(_currentUser, CurrentCulture);
+        Load(_currentUser, CurrentCulture);
     }
 
     /// <summary>
@@ -356,8 +280,6 @@ public sealed class TaktSerialTxtCultureService : ITaktSerialTxtCultureService
         if (code.Length == 0)
             throw new InvalidOperationException("ui.text.culturecodecannotbeempty.required");
 
-        var db = _dbContext;
-        db.EnsureLogTables();
         var existing = _serialTxtCultureRepository.FirstAsync(x => x.IsDeleted == 0 && x.CultureCode == code).GetAwaiter().GetResult()
             ?? throw new InvalidOperationException("ui.text.culturedoesnotexist.message" + code);
         if (existing.IsBuiltin != 0)
@@ -370,7 +292,7 @@ public sealed class TaktSerialTxtCultureService : ITaktSerialTxtCultureService
         existing.UpdatedBy = existing.DeletedBy;
         existing.UpdatedAt = existing.DeletedAt;
         _serialTxtCultureRepository.UpdateAsync(existing).GetAwaiter().GetResult();
-        EnsureAndLoad(_currentUser, CurrentCulture);
+        Load(_currentUser, CurrentCulture);
     }
 
     /// <summary>
@@ -529,10 +451,10 @@ public sealed class TaktSerialTxtCultureService : ITaktSerialTxtCultureService
         if (mapped is not null)
             return mapped.CultureCode;
 
-        var fallback = enabled.FirstOrDefault(x =>
+        var standard = enabled.FirstOrDefault(x =>
             string.Equals(x.CultureCode, DefaultCulture, StringComparison.OrdinalIgnoreCase))
             ?? enabled.FirstOrDefault();
-        return fallback?.CultureCode ?? DefaultCulture;
+        return standard?.CultureCode ?? DefaultCulture;
     }
 
     /// <summary>
@@ -665,10 +587,7 @@ public sealed class TaktSerialTxtCultureService : ITaktSerialTxtCultureService
         => Task.Run(() =>
         {
             TaktDtoValidator.EnsureValid(dto);
-            var culture = new TaktSerialTxtCultureDto();
-            var keptId = culture.Id;
-            dto.Adapt(culture);
-            culture.Id = keptId;
+            var culture = dto.Adapt<TaktSerialTxtCultureDto>();
             SaveCulture(culture);
             return GetByCode(culture.CultureCode) ?? throw new InvalidOperationException("ui.text.culturedoesnotexist2.message");
         });
@@ -735,10 +654,7 @@ public sealed class TaktSerialTxtCultureService : ITaktSerialTxtCultureService
     public Task<(int success, int fail, List<string> errors)> ImportSerialTxtCultureAsync(Stream fileStream, string? sheetName = null)
         => Task.Run(() => TaktExcelHelper.ImportFile<TaktSerialTxtCultureImportDto>(fileStream, sheetName, TaktDtoValidator.EnsureValid, row =>
             {
-                var culture = new TaktSerialTxtCultureDto();
-                var keptId = culture.Id;
-            row.Adapt(culture);
-            culture.Id = keptId;
+                var culture = row.Adapt<TaktSerialTxtCultureDto>();
                 SaveCulture(culture);
             }));
 

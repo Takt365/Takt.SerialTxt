@@ -224,14 +224,14 @@ public static class TaktGridToolbarHelper
             "btnAdvancedQueryReset",
             "InfoButtonStyle",
             "\uE777",
-            TaktLocalizer.Key("ui.text.reset.label", "ui.text.reset.label"),
-            TaktLocalizer.Key("ui.text.reset.hint", "ui.text.reset.label"));
+            TaktLocalizer.Key("ui.text.reset.label"),
+            TaktLocalizer.Key("ui.text.reset.hint"));
         var queryButton = CreateAdvancedQueryCommandButton(
             "btnAdvancedQuerySubmit",
             "QueryButtonStyle",
             "\uE721",
-            TaktLocalizer.Key("ui.text.query2.label", "ui.text.query2.label"),
-            TaktLocalizer.Key("ui.text.query2.hint", "ui.text.query2.label"));
+            TaktLocalizer.Key("ui.text.query2.label"),
+            TaktLocalizer.Key("ui.text.query2.hint"));
         resetButton.HorizontalAlignment = HorizontalAlignment.Left;
         queryButton.HorizontalAlignment = HorizontalAlignment.Right;
 
@@ -937,7 +937,7 @@ public static class TaktGridToolbarHelper
     private static TextBlock CreateAdvancedQueryTitle()
         => new()
         {
-            Text = TaktLocalizer.Key("ui.text.advancedquery.hint", "ui.text.advancedquery.hint"),
+            Text = TaktLocalizer.T("ui.text.dialogadvancedquery.title"),
             FontSize = 20,
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
             VerticalAlignment = VerticalAlignment.Center,

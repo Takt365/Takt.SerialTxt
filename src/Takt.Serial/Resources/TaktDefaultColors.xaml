@@ -106,6 +106,8 @@
 
       <!-- 系统 / 焦点 -->
       <SolidColorBrush x:Key="SystemFillColorCriticalBrush" Color="#FFDB4437"/>
+      <SolidColorBrush x:Key="TaktReminderTextBrush" Color="#FF1565C0"/>
+      <SolidColorBrush x:Key="TaktWarningTextBrush" Color="#FFC62828"/>
       <SolidColorBrush x:Key="FocusStrokeColorOuterBrush" Color="#FF1976D2"/>
       <SolidColorBrush x:Key="ContentDialogBackground" Color="#FFFFFFFF"/>
       <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#FFE0E0E0"/>
@@ -209,6 +211,8 @@
 
       <!-- 系统 / 焦点 -->
       <SolidColorBrush x:Key="SystemFillColorCriticalBrush" Color="#FFDB4437"/>
+      <SolidColorBrush x:Key="TaktReminderTextBrush" Color="#FF64B5F6"/>
+      <SolidColorBrush x:Key="TaktWarningTextBrush" Color="#FFFF8A80"/>
       <SolidColorBrush x:Key="FocusStrokeColorOuterBrush" Color="#FF60A5FA"/>
       <SolidColorBrush x:Key="ContentDialogBackground" Color="#FF2C2C2C"/>
       <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#FF3F3F3F"/>
@@ -300,6 +304,8 @@
       <SolidColorBrush x:Key="InfoVariantFillColorSecondaryBrush" Color="#FF8184F3"/>
       <SolidColorBrush x:Key="InfoVariantTextFillColorPrimaryBrush" Color="#FFFFFFFF"/>
       <SolidColorBrush x:Key="SystemFillColorCriticalBrush" Color="#FFDB4437"/>
+      <SolidColorBrush x:Key="TaktReminderTextBrush" Color="#FF1565C0"/>
+      <SolidColorBrush x:Key="TaktWarningTextBrush" Color="#FFC62828"/>
       <SolidColorBrush x:Key="FocusStrokeColorOuterBrush" Color="#FF1976D2"/>
       <SolidColorBrush x:Key="ContentDialogBackground" Color="#FFFFFFFF"/>
       <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#FFE0E0E0"/>
