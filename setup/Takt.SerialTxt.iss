@@ -1,7 +1,7 @@
 ; Takt.SerialTxt — Inno Setup 7 安装脚本（.NET 8 及以上；win-x86_64，ARM=win-arm64）
 ; MyAppName / MyAppVersion / MyPublishTfm / MyPublishRid / MySetupTag 由 package.bat 从 Directory.Build.props 传入
 #ifndef MyAppVersion
-  #define MyAppVersion "0.1.0.0"
+  #define MyAppVersion "0.1.0.1"
 #endif
 #ifndef MyAppName
   #define MyAppName "序号数据"
