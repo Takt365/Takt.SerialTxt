@@ -1,11 +1,11 @@
 ---
-description: 用户提示同步到远程时，全局检测四个项目并依次推送到对应 GitHub
+description: 用户提示同步到远程时，全局检测五个项目并依次推送到对应 GitHub
 alwaysApply: true
 ---
 
 # 同步到远程
 
-用户说「同步到远程」或同等意思时，必须先全局检测更新，再按固定顺序分别同步四个独立仓库。不要只同步当前打开的项目。
+用户说「同步到远程」或同等意思时，必须先全局检测更新，再按固定顺序分别同步五个独立仓库。不要只同步当前打开的项目。
 
 ## 仓库
 
@@ -15,14 +15,23 @@ alwaysApply: true
 2. `Takt.SerialTxt` → `https://github.com/Takt365/Takt.SerialTxt`
 3. `Takt.EcnTxt` → `https://github.com/Takt365/Takt.EcnTxt`
 4. `Takt.SerialScan` → `https://github.com/Takt365/Takt.SerialScan`
+5. `Takt.DataSync` → `https://github.com/Takt365/Takt.DataSync`
 
 工作区根目录 `Takt365` 不是 git 仓库。每个项目各自 `origin` 指向对应 GitHub。
 
 ## 每次同步
 
-1. 四个项目都执行：`git fetch origin`，核对 `master` 与 `origin/master`，列出本地未提交改动。
+1. 五个项目都执行：`git fetch origin`，核对 `master` 与 `origin/master`，列出本地未提交改动。
 2. 远程 `master` 若领先本地，先报告，禁止 force push。
 3. 有源码改动的项目先编译到 0 错误，再提交。
 4. 提交当前工程全部应入库改动。禁止提交 `appsettings.json`、真实 `*Mail.xml`、真实 `*FtpSetting.xml`、`bin/`、`obj/`、`artifacts/`。
-5. 将当前分支推到该项目 `origin`。无改动则跳过提交，仍确认远程已对齐。
-6. 四个项目全部处理完后，回报每个仓库的提交哈希、推送结果和远程地址。
+5. 本次有提交的项目必须递增 Release 版本：以该仓库最新 `v*` 标签为准，将最后一段加 1。若 `Directory.Build.props` 的 `Version` 已高于最新标签，沿用该已递增版本，不再加 1。把确定后的版本号回填到：
+   - `Directory.Build.props` 的 `Version`、`AssemblyVersion`、`FileVersion`、`InformationalVersion`
+   - `README.md`、`README.zh-CN.md`、`README.zh-HK.md`、`README.ja-JP.md` 中的版本号
+   - `setup/*.iss` 的 `MyAppVersion`
+   - `Docs/Guides` 四语 `index.html` 中已有的版本号
+   - `src/*/app.manifest` 的 `assemblyIdentity version`
+6. 版本回填后先编译到 0 错误，再单独提交版本回填。
+7. 将当前分支推到该项目 `origin`。无改动则跳过提交，仍确认远程已对齐。
+8. 本次有提交的项目，在版本回填提交上创建并推送标签 `v{Version}`，标签必须与 `Directory.Build.props` 的 `Version` 一致，触发 `release.yml` 更新 GitHub Release。
+9. 五个项目全部处理完后，回报每个仓库的提交哈希、推送结果、版本号、标签、Release 和远程地址。
